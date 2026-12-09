@@ -223,10 +223,10 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         # Imported old ZIPs must receive the icon-aware shared screen adapter.
         from build_tools import core_template,runtime_script
         with package_io.open_package(core_template())as current:
-            for name in('CFUtil.lua','CFAssets.lua','CFRegistry.lua','CFPiles.lua','CFUI.lua','CFMachines.lua','CFSpawn.lua','CFStory.lua','CFStoryNative.lua','main.lua'):
+            for name in('CFUtil.lua','CFAssets.lua','CFRegistry.lua','CFPiles.lua','CFUI.lua','CFMachines.lua','CFSpawn.lua','CFStoryNative.lua','main.lua'):
                 relative=MOD+'/Scripts/'+name
                 (stage/relative).write_bytes(current.read(relative))
-        for name in ('CFQuests.lua','CFVisuals.lua'):
+        for name in ('CFQuests.lua','CFVisuals.lua','CFStory.lua','CFDarknetClients.lua','CFQuestChat.lua'):
             shutil.copy2(runtime_script(name),stage/MOD/'Scripts'/name)
         # Only the final enabled denomination identities consume a renderer slot.
         # The same tag's ordinary/collectible artwork shares that slot. Bake once
@@ -291,11 +291,10 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
             if draft is not None or not p.get('icon'):
                 make_icon(p['symbol'],dest/FILENAME,(draft or{}).get('icon_image',''))
                 p['icon']=FILENAME
-            (dest/'currency.lua').write_text(dump_pack(p),encoding='utf-8')
             choice=story_data.settings(project.get('story_quests',{}).get(p['id'],p.get('story_quests')))
-            changed=choice!=story_data.settings(p.get('story_quests'))
-            p['story_quests']=choice;dest=root/p['id'];rows=story_data.plan(p)
-            if changed or rows:(dest/'currency.lua').write_text(dump_pack(p),encoding='utf-8')
+            p['story_quests']=story_data.darknet_clients.stage(choice,dest)
+            (dest/'currency.lua').write_text(dump_pack(p),encoding='utf-8')
+            rows=story_data.plan(p)
             if rows:(dest/'story.lua').write_text(story_data.dump_plan(rows),encoding='utf-8')
             elif (dest/'story.lua').exists():(dest/'story.lua').unlink()
         (root/'packs.lua').write_text('return {'+','.join(map(quote,ids))+'}\n',encoding='utf-8')

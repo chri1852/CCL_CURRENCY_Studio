@@ -1,7 +1,7 @@
 """Relocate a fixed-width native preset seed and build its shared Zen container."""
 import hashlib,json,shutil,struct,subprocess
 from pathlib import Path
-import story_data
+import story_data,quest_chat
 PREFIX='CurrencyFrameworkStories_1002_P'
 SEED='0'*32
 
@@ -28,6 +28,8 @@ def build(packs,work,retoc,progress=lambda text:None):
     raw=raw.replace(b'F'*32,hashlib.sha256(chapter['reference'].encode()).hexdigest()[:32].encode())
     raw=raw.replace(b'D'*32,hashlib.sha256((chapter['reference']+'-brief').encode()).hexdigest()[:32].encode())
     (assets/(name+suffix)).write_bytes(raw)
+   if 'chat_asset'in chapter:
+    quest_chat.write_assets(work/'Assets/CashCleanerSimulator/Content',chapter)
    count+=1
  if not count:return []
  package=work/'Package';package.mkdir(exist_ok=True);utoc=package/(PREFIX+'.utoc')

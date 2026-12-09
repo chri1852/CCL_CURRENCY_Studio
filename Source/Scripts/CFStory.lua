@@ -1,5 +1,7 @@
 -- Finite authored chains backed by real cooked QuestPreset assets.
 local U=require('CFUtil');local A=require('CFAssets');local R=require('CFRegistry');local H=require('UEHelpers')
+local clients=require('CFDarknetClients')
+local phone=require('CFQuestChat')
 local S={chains={},ready=false,references={},byReference={},presets={}};local busy=false
 local function each(array,fn)for i=1,array:GetArrayNum()do fn(U.unwrap(array[i]))end end
 local function reference(info)return info.Description:ToString():match('Contract reference: ([%w_%-]+)%.')end
@@ -45,6 +47,7 @@ local function configure(p,chapter)
  local loader=H.GetKismetSystemLibrary()
  local preset=A.retain(loader:LoadAsset_Blocking(loader:Conv_SoftObjPathToSoftObjRef(loader:MakeSoftObjectPath(chapter.asset))));local q=preset.questTemplate
  assert(U.valid(q)and q.Objectives:GetArrayNum()==1,'Invalid native story preset')
+ clients.bind(p,q)
  local text=A.load('/Script/Engine.Default__KismetTextLibrary');local k=H.GetKismetSystemLibrary()
  q.Info.Difficulty=chapter.difficulty;q.Info.bReputationLevelRequirementSet=chapter.reputation_level_required~=false;q.Info.ReputationLevelRequirement=chapter.reputation_level
  q.Info.bLimitedAvailability=false;q.Info.bLimitedTime=false;q.Info.StartingObjectsDeliveryDuration=0;q.Info.bCustomRewardsDescriptionSet=false
@@ -87,6 +90,7 @@ function S.create(world,subsystem,p,chapter)
  -- temporary/completed instance forever prevents normal teardown and reuse.
  local q=S.presets[chapter.tag]:ConstructQuest(subsystem,FName('CFStory_'..p.id..'_'..chapter.chapter),true)
  assert(U.valid(q)and q:IsInitialized(),'Native story construction failed')
+ clients.bind(p,q,world)
  if chapter.generation=='native'then require('CFStoryNative').generate(world,q,p,chapter)end
  U.log('Native story constructed: '..chapter.reference)
  subsystem:RegisterQuest(q);assert(S.status(subsystem,chapter.tag)=='existing','Native story registration failed')
@@ -165,6 +169,7 @@ function S.reconcile(world)
    states[tag]='existing';S.repairShipment(q);S.restoreShipment(world,q)
    -- Repair old saved pack contracts without replacing the quest or progress.
    for _,chain in ipairs(S.chains)do for _,chapter in ipairs(chain.chapters)do if chapter.tag==tag then
+    clients.bind(chain.pack,q,world)
     q.Info.bReputationLevelRequirementSet=chapter.reputation_level_required~=false
     q.Info.ReputationLevelRequirement=chapter.reputation_level
     local objective=q.Objectives[1];local rules=objective.ValidationRules
@@ -187,6 +192,7 @@ end
 function S.install()
  for _,p in ipairs(R.packs)do if p.story_quests and p.story_quests.enabled then
   local chapters=assert(loadfile(p.root..'/story.lua'))();assert(#chapters==p.story_quests.count and #chapters<=100)
+  phone.add(p,chapters)
   for _,chapter in ipairs(chapters)do
    S.references[chapter.tag]=chapter.reference;S.byReference[chapter.reference]=chapter.tag;S.presets[chapter.tag]=configure(p,chapter)
   end
@@ -194,12 +200,25 @@ function S.install()
  end end
  S.ready=true
  if #S.chains>0 then
+  phone.installBranches()
   -- StartQuest is a native function: repair before it consumes a saved offer.
   -- This also covers immediate acceptance before the periodic reconcile/UI.
-  A.hook('/Script/CashCleanerSim.QuestSubsystem:StartQuest',function(context,id)
+  local start='/Script/CashCleanerSim.QuestSubsystem:StartQuest'
+  local function beforeStart(context,id)
    local subsystem=U.unwrap(context);local q=subsystem:FindQuestById(U.unwrap(id))
-   if U.valid(q)and S.owned(q)then S.restoreShipment(subsystem:GetWorld(),q)end
-  end)
+   if U.valid(q)and S.owned(q)then
+    S.restoreShipment(subsystem:GetWorld(),q)
+    phone.beforeStart(subsystem,q,savedTag(q.Info))
+   end
+  end
+  if phone.enabled()then
+   -- The native post hook exposes the result, so use the quest tracked in pre.
+   A.hook(start,beforeStart,function(context)
+    phone.afterStart(U.unwrap(context))
+   end)
+  else
+   A.hook(start,beforeStart)
+  end
   local pin='/Game/Core/UI/Smartphone/Applications/DarkNET/W_DarkNET_LocationPin.W_DarkNET_LocationPin_C'
   A.load(pin)
   A.hook(pin..':UpdateState',function(context)

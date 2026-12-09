@@ -497,6 +497,17 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             control.grid(row=row+1,column=col,sticky='ew',padx=4,pady=(4,2));control.bind('<<ComboboxSelected>>',lambda e:self.guarded(self.apply_quest_chapter));self.quest_controls[key]=control
         self.quest_trash=tk.BooleanVar(value=False)
         self.quest_trash_control=ttk.Checkbutton(editor,text='Include trash to remove',variable=self.quest_trash,command=lambda:self.guarded(self.apply_quest_chapter));self.quest_trash_control.grid(row=6,column=0,columnspan=3,sticky='w',padx=4,pady=(6,0))
+        self.quest_title=tk.StringVar()
+        ttk.Label(editor,text='Quest title').grid(row=8,column=0,sticky='w',padx=4,pady=(6,0))
+        self.quest_title_entry=ttk.Entry(editor,textvariable=self.quest_title,state='disabled')
+        self.quest_title_entry.grid(row=9,column=0,columnspan=2,sticky='ew',padx=4,pady=4)
+        self.quest_title_entry.bind('<Return>',lambda e:self.guarded(self.apply_quest_title))
+        self.quest_title_apply=ttk.Button(editor,text='Apply title',state='disabled',
+                                          command=lambda:self.guarded(self.apply_quest_title))
+        self.quest_title_apply.grid(row=9,column=2,sticky='w',padx=4)
+        self.quest_chat_button=ttk.Button(editor,text='Add phone chat…',state='disabled',
+                                          command=lambda:self.guarded(self.edit_quest_chat))
+        self.quest_chat_button.grid(row=9,column=2,sticky='e',padx=4)
         self.quest_range_status=tk.StringVar()
         ttk.Label(editor,textvariable=self.quest_range_status,style='Muted.TLabel',wraplength=780).grid(row=7,column=0,columnspan=3,sticky='w',padx=4,pady=(4,0))
         self.quest_status=tk.StringVar(value='Choose a base ZIP to configure story quests.')
@@ -507,12 +518,17 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         selection=self.quest_preview.selection();item=self.quest_chapters.get(selection[0])if selection else None
         for control in self.quest_controls.values():control.configure(state='readonly'if item else'disabled')
         self.quest_trash_control.configure(state='normal'if item else'disabled')
+        for control in (self.quest_title_entry,self.quest_title_apply,self.quest_chat_button):
+            control.configure(state='normal'if item else'disabled')
         if not item:
             for var in self.quest_fields.values():var.set('')
+            self.quest_title.set('')
             self.quest_range_status.set('')
             return
         pack,chapter=item;choice=self.story_choices.get(pack['id'],{});index=chapter['chapter']-1
         overrides=choice.get('chapters',[]);override=overrides[index]if index<len(overrides)else{}
+        self.quest_title.set(chapter['title'])
+        self.quest_chat_button.configure(text='Edit phone chat…'if 'phone_chat'in override else'Add phone chat…')
         self.quest_fields['amount'].set(format(override['amount'],',')if 'amount'in override else'Automatic amount')
         self.quest_fields['kind'].set(story_data.TASK_LABELS[override['kind']]if 'kind'in override else'Random quest type');self.quest_fields['level'].set(str(chapter['reputation_level'])if 'reputation_level'in override else'Automatic')
         level_hint='Entry level '+str(chapter['reputation_level'])if chapter['chapter']==1 else('Manual level '+str(chapter['reputation_level'])if chapter.get('reputation_level_required',True)else'Unlocks after the previous quest; no extra level requirement')
@@ -523,6 +539,32 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         delivery=override.get('delivery_container','random');self.quest_fields['delivery_container'].set('Random container'if delivery=='random'else story_data.CONTAINERS[delivery][0]);self.quest_trash.set(override.get('trash',False))
         for key in('marked_percent','fake_percent'):self.quest_fields[key].set(str(override[key])if key in override else'Automatic')
         self.quest_fields['plastic_block'].set('Plastic-wrapped blocks'if override.get('plastic_block')else'No extra requirement')
+
+    def edit_quest_chat(self):
+        selection=self.quest_preview.selection()
+        if not selection or selection[0]not in self.quest_chapters:return
+        pack,chapter=self.quest_chapters[selection[0]]
+        choice=copy.deepcopy(self.story_choices[pack['id']])
+        index=chapter['chapter']-1;rows=choice.setdefault('chapters',[])
+        while len(rows)<=index:rows.append({})
+        row=rows[index]
+        def save(chat):
+            if chat is None:row.pop('phone_chat',None)
+            else:row['phone_chat']=chat
+            self.story_choices[pack['id']]=story_data.settings(choice)
+            self.update_quest_preview()
+        story_data.quest_chat.edit(self,row.get('phone_chat',{}),save)
+
+    def apply_quest_title(self):
+        selected=self.quest_preview.selection()
+        if not selected or selected[0]not in self.quest_chapters:return
+        pack,chapter=self.quest_chapters[selected[0]]
+        choice=copy.deepcopy(self.story_choices[pack['id']])
+        index=chapter['chapter']-1;rows=choice.setdefault('chapters',[])
+        while len(rows)<=index:rows.append({})
+        rows[index]['title']=self.quest_title.get()
+        self.story_choices[pack['id']]=story_data.settings(choice)
+        self.update_quest_preview()
 
     def apply_quest_chapter(self):
         selection=self.quest_preview.selection()
@@ -554,7 +596,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.store_quests()
         if all_chapters:
             for choice in self.story_choices.values():
-                levels=[{k:v for k,v in row.items()if k=='reputation_level'}for row in choice.get('chapters',[])]
+                levels=[{k:v for k,v in row.items()if k in ('reputation_level','title','phone_chat')}for row in choice.get('chapters',[])]
                 choice['seed']=secrets.randbelow(2147483648)
                 if any(levels):choice['chapters']=levels
                 else:choice.pop('chapters',None)
@@ -564,7 +606,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             pack,chapter=self.quest_chapters[selected[0]];choice=self.story_choices[pack['id']];rows=choice.setdefault('chapters',[])
             while len(rows)<chapter['chapter']:rows.append({})
             row=rows[chapter['chapter']-1]
-            rows[chapter['chapter']-1]={'seed':secrets.randbelow(2147483648),**{k:v for k,v in row.items()if k=='reputation_level'}}
+            rows[chapter['chapter']-1]={'seed':secrets.randbelow(2147483648),**{k:v for k,v in row.items()if k in ('reputation_level','title','phone_chat')}}
         self.update_quest_preview()
 
     def store_quests(self):
@@ -586,11 +628,33 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             self.story_choices.setdefault(p['id'],copy.deepcopy(choice))
             enabled=tk.BooleanVar(value=choice.get('enabled',False));count=tk.StringVar(value=str(choice.get('count',3)))
             self.story_widgets[p['id']]=(enabled,count)
-            ttk.Checkbutton(self.quest_rows,text=p.get('code','')+' · '+p.get('name',''),variable=enabled,command=self.update_quest_preview).grid(row=i,column=0,sticky='w',padx=(0,18),pady=9)
+            toggle=ttk.Checkbutton(self.quest_rows,text=p.get('code','')+' · '+p.get('name',''),variable=enabled)
+            toggle.grid(row=i,column=0,sticky='w',padx=(0,18),pady=9)
+            client=choice.get('client')
+            button=ttk.Button(self.quest_rows,text='Edit Darknet client…' if client else 'Add Darknet client…',
+                              command=lambda id=p['id']:self.edit_darknet_client(id))
+            button.grid(row=i,column=3,sticky='w',padx=8)
+            if client:
+                ttk.Label(self.quest_rows,text=client['name']).grid(row=i,column=4,sticky='w')
+            button.configure(state='normal'if enabled.get()else'disabled')
+            def toggle_story(enabled=enabled,button=button):
+                button.configure(state='normal'if enabled.get()else'disabled')
+                self.update_quest_preview()
+            toggle.configure(command=toggle_story)
             ttk.Label(self.quest_rows,text='Story quests').grid(row=i,column=1,padx=(0,8))
             ttk.Spinbox(self.quest_rows,from_=1,to=story_data.MAX_STORY_QUESTS,textvariable=count,width=6,command=self.update_quest_preview).grid(row=i,column=2)
             count.trace_add('write',lambda *args:self.update_quest_preview())
         self.update_quest_preview()
+
+    def edit_darknet_client(self,id):
+        self.store_quests()
+        choice=self.story_choices[id]
+        if not choice['enabled']:return
+        def save(client):
+            if client is None:choice.pop('client',None)
+            else:choice['client']=client
+            self.refresh_quests()
+        story_data.darknet_clients.edit(self,choice.get('client'),save)
 
     def update_quest_preview(self):
         selection=self.quest_preview.selection();focus=selection[0]if selection else None
@@ -994,6 +1058,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                             if src.resolve()!=dest.resolve():shutil.copy2(src,dest)
                             note[key]=dest.relative_to(target.parent).as_posix()
             custom_frame_generation.copy_project_images(p, target.parent, assets)
+            story_data.darknet_clients.copy_project_images(p,target.parent,assets)
             base_path=self.base_path.get()
             if base_path:
                 src=Path(base_path);dest=package_io.save_base(src,assets)

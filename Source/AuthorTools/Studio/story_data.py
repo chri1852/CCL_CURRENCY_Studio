@@ -2,6 +2,8 @@
 import hashlib,heapq,math,random
 from functools import lru_cache
 from currency_data import DataError,quote
+import darknet_clients,quest_chat
+LUA_KEYWORDS=frozenset('and break do else elseif end false for function goto if in local nil not or repeat return then true until while'.split())
 MAX_STORY_QUESTS=100
 DEFAULT_ENTRY_LEVEL=14
 AMOUNTS=tuple(range(5000,350001,5000))
@@ -29,8 +31,17 @@ def settings(value=None):
  if not isinstance(chapters,list)or len(chapters)>MAX_STORY_QUESTS:raise DataError('Invalid story chapter settings')
  normalized=[];level_floor=DEFAULT_ENTRY_LEVEL
  for index,chapter in enumerate(chapters):
-  if not isinstance(chapter,dict)or set(chapter)-{'amount','kind','reputation_level','denomination','container','delivery_container','trash','marked_percent','fake_percent','seed','plastic_block'}:raise DataError('Invalid story chapter settings')
+  if not isinstance(chapter,dict)or set(chapter)-{'amount','kind','reputation_level','denomination','container','delivery_container','trash','marked_percent','fake_percent','seed','plastic_block','title','phone_chat'}:raise DataError('Invalid story chapter settings')
   row=dict(chapter)
+  if 'phone_chat'in row:row['phone_chat']=quest_chat.settings(row['phone_chat'])
+  if 'title'in row:
+   title=row.pop('title')
+   if not isinstance(title,str):raise DataError('Quest title must be text')
+   title=title.strip()
+   if title:
+    if not title.isprintable() or len(title.encode('utf-16-le'))//2>128:
+     raise DataError('Enter a single-line quest title of up to 128 characters.')
+    row['title']=title
   if 'seed'in row and(type(row['seed'])is not int or not 0<=row['seed']<=2147483647):raise DataError('Invalid chapter random seed')
   if 'plastic_block'in row and type(row['plastic_block'])is not bool:raise DataError('Invalid plastic block requirement')
   if 'amount'in row and(type(row['amount'])is not int or row['amount']not in AMOUNTS):raise DataError('Story amount must be 5,000 to 350,000 in steps of 5,000')
@@ -47,6 +58,7 @@ def settings(value=None):
    if key in row and(type(row[key])is not int or not 0<=row[key]<=200):raise DataError('Extra marked/fake bills must be 0–200 percent')
   normalized.append(row)
  result={'enabled':value.get('enabled',False),'count':count}
+ if 'client'in value:result['client']=darknet_clients.settings(value['client'])
  if 'seed'in value:
   if type(value['seed'])is not int or not 0<=value['seed']<=2147483647:raise DataError('Invalid story random seed')
   result['seed']=value['seed']
@@ -213,6 +225,7 @@ def plan(pack,choice=None):
    raise DataError(pack['code']+' chapter '+str(i+1)+': no valid amount in '+interval+' for these banknotes and packaging plus 5–15% extra. Choose a manual amount, another task/denomination, or include smaller banknotes.')
   value,d,single=choices[0]if len(choices)==1 else rng.choice(choices)
   kind,title,_,_,crypto,rep,_,client=pattern
+  title=override.get('title',title)
   primary_rows=[d]if single else rows
   primary=_allocate(value,[{**r,'value':r['value']*unit}for r in primary_rows],rng,not single,balanced=not single)
   for entry in primary:entry['value']//=unit;entry['count']*=unit
@@ -252,6 +265,12 @@ def plan(pack,choice=None):
   result.append({'tag':'Quest.Specific.Side.CurrencyFramework.P'+asset_key+'.Chapter'+number,'reference':reference,'asset_key':asset_key,'asset':'/Game/Core/Quests/Presets/Story/CurrencyFramework/'+asset_name+'.'+asset_name,'chapter':i+1,'kind':kind,'title':title,'description':'',
    'denomination':denomination,'value':value,'bill_count':bill_count,'wet':kind=='clean','rule':rule,'primary':primary,'extra':extra,'noise':noise,'extra_value':extra_value,'container':container,'container_rule':container_rule,'container_label':container_label,'marked_percent':percentages['marked'],'fake_percent':percentages['fake'],'plastic_block':plastic,'shipment':shipment,'delivery_container':CONTAINERS[delivery][2],'delivery_container_key':delivery,'delivery_container_label':CONTAINERS[delivery][0],'generation':'native','trash':override.get('trash',False),'contaminant':'Object.Modifier.Goo'if kind=='no_goo'else'Object.Modifier.Splatted'if kind=='no_ink'else'',
    'amount_min':band[0],'amount_max':band[-1],'difficulty':min(8,2+i%3+cycle),'reputation_level':level_floor,'reputation_level_required':i==0 or'reputation_level'in override,'crypto':min(600,crypto+cycle*50),'reputation':min(60,rep+cycle*5),'client':'/Game/Core/Clients/'+client+'.'+client})
+  if 'phone_chat'in override:
+   chat=override['phone_chat']
+   chat_asset=quest_chat.asset_path(asset_key,number)
+   result[-1].update(phone_chat=chat,chat_asset=chat_asset)
+   routes=quest_chat.routes(chat,chat_asset)
+   if routes:result[-1]['chat_routes']=routes
  return result
 
 def lua(value):
@@ -259,7 +278,12 @@ def lua(value):
  if type(value)is bool:return 'true'if value else'false'
  if isinstance(value,(int,float)):return repr(value)
  if isinstance(value,list):return '{'+','.join(lua(x)for x in value)+'}'
- if isinstance(value,dict):return '{'+','.join(k+'='+lua(v)for k,v in value.items())+'}'
+ if isinstance(value,dict):
+  fields=[]
+  for key,item in value.items():
+   name=key if isinstance(key,str)and key.isascii()and key.isidentifier()and key not in LUA_KEYWORDS else '['+lua(key)+']'
+   fields.append(name+'='+lua(item))
+  return '{'+','.join(fields)+'}'
  raise DataError('Unsupported story data')
 
-def dump_plan(rows):return '-- Stable story identities: keep pack ID and chapter numbers unchanged.\nreturn '+lua(rows)+'\n'
+def dump_plan(rows):return '-- Stable story identities: keep pack ID and chapter numbers unchanged.\nreturn '+lua([{k:v for k,v in row.items()if k!='phone_chat'}for row in rows])+'\n'

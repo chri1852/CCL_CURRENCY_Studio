@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 from currency_data import DataError
 from custom_frame_generation import resolve_paths
+import darknet_clients
 
 def load_project(name):
  path=Path(name).resolve();p=json.loads(path.read_text(encoding='utf-8-sig'))
@@ -14,4 +15,5 @@ def load_project(name):
    for key in('front','back','uv_front','uv_back','atlas','uv_atlas','ribbon_image'):
     if note.get(key)and not Path(note[key]).is_absolute():note[key]=str((path.parent/note[key]).resolve())
  resolve_paths(p,path.parent)
+ darknet_clients.resolve_paths(p,path.parent)
  return p
