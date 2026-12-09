@@ -16,6 +16,7 @@ import custom_frame_layout
 from builder import base_info,validate_project,composition_summary,pile_capacity,selected_base,selected_new,build,sha,MOD,FRONT,BACK,RIBBON
 from studio_version import VERSION,CREATOR
 import story_data,zip_import,banknotes,pile_budget,coin_data
+from currency_data import currency_tag
 import package_io,game_install
 from build_tools import core_template
 from game_ui import GameStudioMixin
@@ -110,7 +111,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         super().__init__()
         self.title('Currency Studio · Cash Cleaner Simulator');self.geometry('1280x900');self.minsize(1120,790)
         self.configure(bg='#eef3f5');self.currencies=[];self.current=None;self.note_index=None;self.base=None;self.base_selection={};self.story_choices={};self.story_widgets={};self.loaded_base_path=None;self.events=queue.Queue();self.photos=[];self.composition_photos=[];self.composition_rows={}
-        self.vars={k:tk.StringVar()for k in('id','code','name','symbol','icon_image','usd_rate','value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_donor','tape_color','ribbon_image','credits')}
+        self.vars={k:tk.StringVar()for k in('id','code','series','name','symbol','icon_image','usd_rate','value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_donor','tape_color','ribbon_image','credits')}
         self.base_edits={};self.editing_base=None;self.identity_entries={};self.frame_sets={};self.frame_preview_members={}
         self.collectible=tk.BooleanVar(value=False)
         self.is_vertical={side:tk.BooleanVar(value=False) for side in FACE_SETTINGS}
@@ -190,22 +191,22 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         _, self.frame_layout = custom_frame_generation.editor(self.frame_content, self.collection_frame_generation, lambda: self.frame_sets, self.frame_member_previews)
         self.currency_tab.columnconfigure(1,weight=1)
         ttk.Label(self.currency_tab,text="Currency details",style='Heading.TLabel').grid(row=0,column=0,columnspan=2,sticky='w',pady=(0,18))
-        fields=[('id',"Pack ID","For example, PLN2026. Keep this ID stable after installation."),('code',"Currency code","For example, PLN; registered as a separate game currency."),('name',"Name","Full name of this banknote set."),('symbol',"Symbol","In-game label, such as PLN, zł or ₴."),('usd_rate',"USD per unit","Game balance: enter 1 for parity with USD. Bundled UAH uses 1 UAH = 1 USD.")]
+        fields=[('id',"Pack ID","For example, PLN2026. Keep this ID stable after installation."),('code',"Currency code","For example, PLN; registered as a separate game currency."),('series',"Series (optional)","Letters or digits, for example 1992. The game still shows the code. Tags become code_series, so the currency works next to another mod's currency with the same code. Set it before the first release: tags never change after that."),('name',"Name","Full name of this banknote set."),('symbol',"Symbol","In-game label, such as PLN, zł or ₴."),('usd_rate',"USD per unit","Game balance: enter 1 for parity with USD. Bundled UAH uses 1 UAH = 1 USD.")]
         for row,(key,title,hint)in enumerate(fields,1):
             ttk.Label(self.currency_tab,text=title).grid(row=row*2-1,column=0,sticky='w',padx=(0,18),pady=(9,0))
             entry=ttk.Entry(self.currency_tab,textvariable=self.vars[key]);entry.grid(row=row*2-1,column=1,sticky='ew',pady=(9,0));self.identity_entries[key]=entry
             ttk.Label(self.currency_tab,text=hint,style='Muted.TLabel',wraplength=650).grid(row=row*2,column=1,sticky='w',pady=(4,8))
-        ttk.Label(self.currency_tab,text="Sources / license").grid(row=11,column=0,sticky='w',pady=12)
-        ttk.Entry(self.currency_tab,textvariable=self.vars['credits']).grid(row=11,column=1,sticky='ew')
-        ttk.Label(self.currency_tab,text='T3 screen icon').grid(row=12,column=0,sticky='w',pady=(10,0))
-        icon_row=ttk.Frame(self.currency_tab);icon_row.grid(row=12,column=1,sticky='ew',pady=(10,0));icon_row.columnconfigure(0,weight=1)
+        ttk.Label(self.currency_tab,text="Sources / license").grid(row=13,column=0,sticky='w',pady=12)
+        ttk.Entry(self.currency_tab,textvariable=self.vars['credits']).grid(row=13,column=1,sticky='ew')
+        ttk.Label(self.currency_tab,text='T3 screen icon').grid(row=14,column=0,sticky='w',pady=(10,0))
+        icon_row=ttk.Frame(self.currency_tab);icon_row.grid(row=14,column=1,sticky='ew',pady=(10,0));icon_row.columnconfigure(0,weight=1)
         ttk.Entry(icon_row,textvariable=self.vars['icon_image'],state='readonly').grid(row=0,column=0,sticky='ew')
         ttk.Button(icon_row,text='Choose PNG…',command=lambda:self.guarded(self.choose_icon)).grid(row=0,column=1,padx=6)
         ttk.Button(icon_row,text='Auto from symbol',command=lambda:self.vars['icon_image'].set('')).grid(row=0,column=2)
-        ttk.Label(self.currency_tab,text='Square PNG · 1:1 · recommended 128 × 128 px · transparent background.\nLeave empty to generate from Symbol. Native screen size: 55 × 55.',style='Muted.TLabel',wraplength=650).grid(row=13,column=1,sticky='w',pady=4)
-        self.icon_preview=ttk.Label(self.currency_tab,background='#243a50');self.icon_preview.grid(row=14,column=1,sticky='w',pady=4)
+        ttk.Label(self.currency_tab,text='Square PNG · 1:1 · recommended 128 × 128 px · transparent background.\nLeave empty to generate from Symbol. Native screen size: 55 × 55.',style='Muted.TLabel',wraplength=650).grid(row=15,column=1,sticky='w',pady=4)
+        self.icon_preview=ttk.Label(self.currency_tab,background='#243a50');self.icon_preview.grid(row=16,column=1,sticky='w',pady=4)
         for key in('symbol','icon_image'):self.vars[key].trace_add('write',self.preview_icon)
-        ttk.Label(self.currency_tab,text="Currencies automatically join quests, T3, the scanner, packs and piles.",style='Muted.TLabel',wraplength=720).grid(row=15,column=0,columnspan=2,sticky='w',pady=12)
+        ttk.Label(self.currency_tab,text="Currencies automatically join quests, T3, the scanner, packs and piles.",style='Muted.TLabel',wraplength=720).grid(row=17,column=0,columnspan=2,sticky='w',pady=12)
         self._notes_layout();self._build_layout();self._composition_layout();self._quests_layout()
         from coin_ui import CoinEditor
         self.coin_editor=CoinEditor(self)
@@ -430,7 +431,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         if id not in self.base_edits:
             import base_edit
             cache=workspace()/'StudioBaseCache'/self.base['sha256']/id;cache.mkdir(parents=True,exist_ok=True)
-            p={k:original[k]for k in('id','code','name','symbol','usd_rate')};p['native']=original.get('native',False);p['notes']=[]
+            p={k:original[k]for k in('id','code','name','symbol','usd_rate','tag')};p['native']=original.get('native',False);p['notes']=[]
             with package_io.open_package(self.loaded_base_path)as z:
                 import coin_assets
                 p['coins']=coin_assets.import_sources(original,z,MOD,cache/'Coins')
@@ -460,7 +461,9 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.coin_editor.load(p)
         custom_frame_generation.restore(p, self.collection_frame_generation, self.frame_layout)
         for key in('id','code','name','symbol','icon_image','usd_rate','credits'):self.vars[key].set(str(p.get(key,'')))
-        for key in('id','code'):self.identity_entries[key].state(['disabled'])
+        tag=currency_tag(p);root='Object.Property.Denomination.'+p['code']+'_'
+        self.vars['series'].set(tag[len(root):]if tag.startswith(root)else'')
+        for key in('id','code','series'):self.identity_entries[key].state(['disabled'])
         self.refresh_notes();self.show_note(0);self.tabs.select(self.currency_tab)
         self.update_native_controls()
         self.status.set('Editing base currency '+p['code']+'. Existing IDs and denominations are kept. Add a banknote for a new denomination.')
@@ -897,16 +900,16 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         if p is None:return
         self.store_note()
         custom_frame_generation.store(p, self.collection_frame_generation, self.frame_layout)
-        for key in(('name','symbol','icon_image','credits')if self.editing_base else('id','code','name','symbol','icon_image','credits')):p[key]=self.vars[key].get().strip()
+        for key in(('name','symbol','icon_image','credits')if self.editing_base else('id','code','series','name','symbol','icon_image','credits')):p[key]=self.vars[key].get().strip()
         try:p['usd_rate']=float(self.vars['usd_rate'].get().replace(',','.'))
         except ValueError:p['usd_rate']=0
     def show_currency(self,index):
         self.editing_base=None
-        for key in('id','code'):self.identity_entries[key].state(['!disabled'])
+        for key in('id','code','series'):self.identity_entries[key].state(['!disabled'])
         self.editing_enabled(True);self.current=index;self.note_index=None;p=self.currencies[index]
         self.coin_editor.load(p)
         custom_frame_generation.restore(p, self.collection_frame_generation, self.frame_layout)
-        for key in('id','code','name','symbol','icon_image','usd_rate','credits'):self.vars[key].set(str(p.get(key,'')))
+        for key in('id','code','series','name','symbol','icon_image','usd_rate','credits'):self.vars[key].set(str(p.get(key,'')))
         self.refresh_list();self.refresh_notes()
         if p['notes']:self.show_note(0)
         else:self.clear_note()
@@ -920,7 +923,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
     def add_note(self):
         if self.editing_currency()is None:self.add_currency()
         self.store_note();p=self.editing_currency();notes=p['notes'];notes.append({'value':1 if not notes else max(n['value']for n in notes)+1,'no_uv':True})
-        if self.editing_base and p['id']in self.base_selection:self.base_selection[p['id']].setdefault('denominations',[]).append('Object.Property.Denomination.'+p['code']+'.'+str(notes[-1]['value']))
+        if self.editing_base and p['id']in self.base_selection:self.base_selection[p['id']].setdefault('denominations',[]).append(currency_tag(p)+'.'+str(notes[-1]['value']))
         self.show_note(len(notes)-1)
     def remove_note(self):
         p=self.editing_currency()
@@ -930,13 +933,13 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             pack=next(x for x in self.base_packs()if x['id']==p['id']);choice=copy.deepcopy(self.base_choice(pack));choice['denominations']=[t for t in choice['denominations']if t!=banknotes.key(note)];self.base_selection[p['id']]=choice
             self.status.set('Existing banknote excluded from ZIP contents. Its identity remains in the project.');return
         if self.editing_base and p['id']in self.base_selection:
-            choice=self.base_selection[p['id']];tag=banknotes.key(note,'Object.Property.Denomination.'+p['code']);choice['denominations']=[t for t in choice.get('denominations',[])if t!=tag]
+            choice=self.base_selection[p['id']];tag=banknotes.key(note,currency_tag(p));choice['denominations']=[t for t in choice.get('denominations',[])if t!=tag]
         del p['notes'][self.note_index];self.note_index=None;self.refresh_notes();self.clear_note()
     def store_note(self):
         p=self.editing_currency()
         if p is None or self.note_index is None:return
         n=p['notes'][self.note_index]
-        previous=banknotes.key(n,'Object.Property.Denomination.'+p['code'])
+        previous=banknotes.key(n,currency_tag(p))
         for key in('front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','ribbon_image'):n[key]=self.vars[key].get().strip()
         try:n['value']=n['value']if n.get('base_tag')else int(self.vars['value'].get())
         except ValueError:n['value']=0
@@ -944,7 +947,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         for side,settings in FACE_SETTINGS.items():
             n.setdefault(settings,{})['isVertical']=self.is_vertical[side].get()
         if self.editing_base and not n.get('base_tag')and p['id']in self.base_selection:
-            choice=self.base_selection[p['id']];current=banknotes.key(n,'Object.Property.Denomination.'+p['code'])
+            choice=self.base_selection[p['id']];current=banknotes.key(n,currency_tag(p))
             choice['denominations']=[current if t==previous else t for t in choice.get('denominations',[])]
         n['tape_donor']=''if self.vars['tape_donor'].get()=="Auto"else self.vars['tape_donor'].get();n['no_uv']=self.no_uv.get()
         from native_currencies import CATALOG

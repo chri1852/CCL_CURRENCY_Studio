@@ -7,7 +7,7 @@ import copy,hashlib,json,math,re,shutil,subprocess,zipfile
 from datetime import datetime
 from pathlib import Path,PurePosixPath
 from PIL import Image,ImageOps,ImageDraw
-from currency_data import DataError,load_lua,validate_pack,dump_pack,quote,safe_relative
+from currency_data import DataError,load_lua,validate_pack,dump_pack,quote,safe_relative,currency_tag,validate_series
 from studio_version import VERSION,PILE_CAPACITY
 import story_data,story_assets,base_edit,frame_assets,native_currencies
 import custom_frame_generation
@@ -200,22 +200,22 @@ def validate_project(project,base):
             coin_roll_artwork.load(p['coin_roll_image'])
         coins=coin_data.validate([c for c in p.get('coins',[])if c.get('enabled',True)],p.get('code',''))
         if p.get('id','').casefold()in ids or p.get('code','').casefold()in codes:raise DataError("ID or code already exists in the base/project: "+p.get('code',''))
-        ids.add(p.get('id','').casefold());codes.add(p.get('code','').casefold())
+        ids.add(p.get('id','').casefold());codes.add(p.get('code','').casefold());validate_series(p)
         ds=sorted(p.get('notes',[]),key=banknotes.identity);rows=[]
         tapes={}
         for n in ds:
             if n.get('keep_native_uv')and(not p.get('native')or n.get('value')not in native_currencies.CATALOG[p['code']]['values']):raise DataError('Provide UV images for new denominations; native UV only exists for game banknotes')
-            value=n.get('value');rows.append({'value':value,'tag':'Object.Property.Denomination.'+p.get('code','')+'.'+str(value),'collectible':n.get('collectible',False),'texture':'Textures/B.png','uv':'Textures/U.png'})
+            value=n.get('value');rows.append({'value':value,'tag':currency_tag(p)+'.'+str(value),'collectible':n.get('collectible',False),'texture':'Textures/B.png','uv':'Textures/U.png'})
             validate_art(n)
             donor=n.get('tape_donor')or DONORS.get(value,'USD.10')
             entry={'tag':'Object.Property.Denomination.'+donor}
             if n.get('tape_color'):entry['color']=linear_color(n['tape_color'])
             tapes[value]=entry
-        pack={'schema_version':1,'id':p.get('id',''),'code':p.get('code',''),'native':p.get('native',False),'name':p.get('name',''),'symbol':p.get('symbol',''),'usd_rate':p.get('usd_rate',0),'tag':'Object.Property.Denomination.'+p.get('code',''),'denominations':rows,'pack_tapes':tapes,'fake_uv':'Textures/Fake.png'}
+        pack={'schema_version':1,'id':p.get('id',''),'code':p.get('code',''),'native':p.get('native',False),'name':p.get('name',''),'symbol':p.get('symbol',''),'usd_rate':p.get('usd_rate',0),'tag':currency_tag(p),'denominations':rows,'pack_tapes':tapes,'fake_uv':'Textures/Fake.png'}
         if not rows and coins:
             c=coins[0];n=coin_data.minor(c)
             import coin_artwork
-            pack['coins']=[dict(c,mesh=coin_artwork.catalogue()[c['shape']]['asset'],tag=coin_data.tag(p.get('code',''),c),minor_units=n,value=n//100,sub_value=n%100,texture='CoinTextures/A.png',roll_markings='CoinTextures/R.png',source_front='CoinTextures/F.png',source_back='CoinTextures/B.png')]
+            pack['coins']=[dict(c,mesh=coin_artwork.catalogue()[c['shape']]['asset'],tag=coin_data.tag(p.get('code',''),c,pack['tag']),minor_units=n,value=n//100,sub_value=n%100,texture='CoinTextures/A.png',roll_markings='CoinTextures/R.png',source_front='CoinTextures/F.png',source_back='CoinTextures/B.png')]
         validate_pack(pack)
     limit=pile_capacity(base)
     if summary['slots']>limit:raise DataError('A package supports at most '+str(limit)+' enabled denomination slots; selected '+str(summary['slots'])+'. Exclude currencies or banknotes.')
@@ -324,7 +324,7 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
             (dest/'currency.lua').write_text(dump_pack(kept),encoding='utf-8')
         for p in selected_new(project):
             progress("Preparing banknotes: "+p['code']);dest=root/p['id'];textures=dest/'Textures';textures.mkdir(parents=True)
-            pack={'schema_version':1,**{k:p[k]for k in('id','code','name','symbol','usd_rate')},'tag':'Object.Property.Denomination.'+p['code'],'denominations':[],'pack_tapes':{},'fake_uv':'Textures/Fake_NoUV.png'}
+            pack={'schema_version':1,**{k:p[k]for k in('id','code','name','symbol','usd_rate')},'tag':currency_tag(p),'denominations':[],'pack_tapes':{},'fake_uv':'Textures/Fake_NoUV.png'}
             if p.get('native'):pack['native']=True
             for note in sorted(p['notes'],key=banknotes.identity):
                 n=note['value'];name=p['code']+'_'+banknotes.stem(n,note.get('collectible',False));bc=textures/(name+'_BC.png');uv=textures/(name+'_UV.png')

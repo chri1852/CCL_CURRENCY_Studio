@@ -2,7 +2,7 @@
 import hashlib,heapq,math,random
 import coin_data
 from functools import lru_cache
-from currency_data import DataError,quote
+from currency_data import DataError,quote,currency_tag
 MAX_STORY_QUESTS=100
 DEFAULT_ENTRY_LEVEL=14
 AMOUNTS=tuple(range(5000,350001,5000))
@@ -183,7 +183,7 @@ def _amount_choices(amounts,rows,mode,single,unit,index,seed):
  return choices
 
 def coin_rows(pack):
- return [dict(c,tag=c.get('tag')or coin_data.tag(pack['code'],c),minor_units=coin_data.minor(c))for c in pack.get('_coin_drafts',pack.get('coins',[]))if c.get('enabled',True)]
+ return [dict(c,tag=c.get('tag')or coin_data.tag(pack['code'],c,currency_tag(pack)),minor_units=coin_data.minor(c))for c in pack.get('_coin_drafts',pack.get('coins',[]))if c.get('enabled',True)]
 
 def _coin_chapter(pack,config,override,i,seed,rng,coins,level_floor):
  band=automatic_amounts(config['count'],i,COIN_AMOUNTS)
@@ -216,7 +216,7 @@ def plan(pack,choice=None):
  rows=[dict(d)for d in sorted(pack.get('denominations',pack.get('notes',[])),key=lambda d:d['value'])if not d.get('collectible',False)]
  coins=coin_rows(pack)
  if not rows and not coins:raise DataError('Story quests need at least one included banknote or coin')
- for d in rows:d.setdefault('tag','Object.Property.Denomination.'+pack['code']+'.'+str(d['value']))
+ for d in rows:d.setdefault('tag',currency_tag(pack)+'.'+str(d['value']))
  seed=config.get('seed',int(hashlib.sha256(pack['id'].casefold().encode()).hexdigest()[:8],16)&2147483647)
  result=[];level_floor=DEFAULT_ENTRY_LEVEL
  for i in range(config['count']):

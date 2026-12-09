@@ -8,6 +8,22 @@ from pathlib import Path
 
 class DataError(ValueError):pass
 
+PREFIX='Object.Property.Denomination.'
+SERIES=re.compile(r'[A-Za-z0-9]{1,12}')
+def currency_tag(p):
+    """Root tag of a currency, its identity in the game (table rows, rate, saved banknotes and coins).
+    The code, or <code>_<series> when the author sets a series. The game still shows the code. The series lets a
+    currency work next to another mod's currency with the same code: one tag is one currency with one rate and
+    one set of denominations. A released pack keeps its stored tag."""
+    if p.get('tag'):return p['tag']
+    series=str(p.get('series')or'').strip()
+    return PREFIX+str(p.get('code',''))+('_'+series if series else'')
+def validate_series(p):
+    series=str(p.get('series')or'').strip()
+    if not series:return
+    if p.get('native'):raise DataError('A game currency keeps its own tags: no series')
+    if not SERIES.fullmatch(series):raise DataError('Series: 1-12 Latin letters or digits')
+
 TOKEN=re.compile(r'''\s+|--\[(=*)\[.*?\]\1\]|--[^\r\n]*|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_]\w*|[{}\[\]=,;]''',re.S)
 
 def load_lua(text):
@@ -71,7 +87,7 @@ def validate_pack(pack):
     rows=pack.get('denominations')
     if rows=={}:rows=[];pack['denominations']=rows
     import coin_data
-    coins=coin_data.validate(pack.get('coins',[]),pack['code'],runtime=True)
+    coins=coin_data.validate(pack.get('coins',[]),pack['code'],runtime=True,root=root)
     if 'coins'in pack:pack['coins']=coins
     if pack.get('coin_roll_markings'):safe_relative(pack['coin_roll_markings'])
     if pack.get('source_coin_roll_image'):safe_relative(pack['source_coin_roll_image'])
