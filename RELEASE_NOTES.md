@@ -1,47 +1,32 @@
-# Currency Studio 1.18.6 Beta — quest and tag compatibility
+# Currency Studio 1.18.7 Beta — currency series
 
-Changes since **1.18.5 Beta**. Framework **0.11.4-alpha**. Includes reviewed PRs
-#4 and #5 with integration fixes; no external currency mod is required.
+Changes since **1.18.6 Beta**. Framework **0.11.5-alpha**.
 
-- Authored collectible banknotes join the native random quest rare-money pool.
-  Existing weights and the game's rare-drop chance are preserved. Pack/stack
-  property-name strings stay alive for older UE4SS binding versions.
-- Startup tags now use a dedicated `Config/Tags/CurrencyFramework.ini` instead
-  of sharing `Config/Windows/WindowsGameplayTags.ini` with other mods. Imports
-  still read old packages. Banknote, coin and historical story tags are preserved.
-- Both quest currency handlers keep explicit requirements for other registered
-  currencies. Codes containing digits/underscores work; an early catalog-read
-  failure does not permanently cache an incomplete list.
-- Rebuilding an older package refreshes every current runtime Lua module. The
-  source CLI entry point now runs directly as documented.
-- One driver registered at module load schedules internal tasks. Installers do
-  not add engine delayed actions from inside delayed callbacks, avoiding the
-  startup hazard observed during joint-mod tests.
-
-## Important: duplicate currency IDs
-
-Two different packs using the same internal currency tag are still one currency
-to the game. In testing, More Currencies/NewCurrencyCore **1.3.6** explicitly
-restored its UAH rate to 45, overwriting our UAH1992 rate of 1. Disable one of
-those conflicting UAH packs. For a new separate series, choose a unique code
-such as UAH92; old saved UAH money/quests are not automatically migrated.
-This release does not introduce a bridge or transfer our logic to another mod.
+- Integrates the refreshed optional-Series PR #1, with composition, identity and UI fixes.
+- Author/import several series of one currency code in the same package. Notes,
+  coins, rates and quest requirements use each series' complete internal ID.
+- Reject duplicate Pack IDs and full currency IDs case-insensitively, including
+  code/series combinations that produce the same tag and clashes with base packs.
+- Generate distinct regular/collectible frame assets for each series; frames reject
+  bills belonging to another series. Existing non-series frame paths stay stable.
+- Scroll currency details at smaller sizes. Show series in currency, package and
+  quest lists; retain room for sidebar and top-bar controls at minimum window size.
 
 ## Upgrade
 
-Extract the complete new Studio folder. Open your existing currency project or
-package, rebuild the complete mod, and install it with the game closed. Updating
-the editor alone does not update an installed game mod. Keep the EXE, DLLs,
-CashStudioData and Documents together. Existing artwork need not be recreated.
+Extract the whole standalone ZIP into a fresh folder and run CurrencyStudio.exe.
+Open the complete installed package or its project, rebuild it and install the
+complete result with the game closed. Existing notes, coins, artwork and quests
+remain part of that package. Rebuilding only an empty core replaces the package.
 
-## Focused validation
+Optional Series is for new identities, set before publishing. Empty Series keeps
+legacy tags. Imported identities stay locked. No saved money/quest migration or
+automatic retagging is performed. Previously conflicting plain-UAH packs still
+need one conflicting pack disabled, or a separately authored identity for a new set.
 
-Source and actual EXE checks cover mixed notes/coins, coin-only packages, legacy
-upgrades, stock-currency changes, independent collectible artwork, coin templates,
-relief, wrappers, the source CLI and exact emitted runtime hashes.
-Four native runs passed with clean exit: standalone; More Currencies; More
-Currencies plus New Banknotes/NewDenoms; and the complete personal 9-currency,
-44-note, 7-coin set with only the external conflicting UAH disabled in a copy.
-Native shipments retained their currency, and a RUB5000 objective accepted a
-5000 note while rejecting a 100 note. User game files and saves were preserved.
-No full game release suite or new full-save cold-reload test was run.
+Focused source/UI and compiled EXE checks cover collisions, multiple series,
+ZIP imports, legacy identities, coin artwork and wrappers. Private native tests
+cover two series together, packs, independent frames, objectives, coin supplies
+and cold reload. No full automated game release or stress suite was run.
+
+Source/build and submitted-artifact details: README.md and NEXUS_REVIEW.md.

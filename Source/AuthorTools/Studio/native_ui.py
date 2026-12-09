@@ -32,7 +32,7 @@ class NativeCurrencyMixin:
   p=self.editing_currency();native=bool(p and p.get('native'))
   for key in('name','symbol','usd_rate'):self.identity_entries[key].state(['disabled'if native else'!disabled'])
   if native:
-   for key in('id','code'):self.identity_entries[key].state(['disabled'])
+   for key in('id','code','series'):self.identity_entries[key].state(['disabled'])
    values=native_currencies.CATALOG[p['code']]['values'];self.native_picker.configure(values=list(map(str,values)))
    if self.native_value.get()not in list(map(str,values)):self.native_value.set(str(values[0]))
    self.native_bar.pack(fill='x',pady=8,before=self.note_list)

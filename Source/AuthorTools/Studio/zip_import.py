@@ -9,7 +9,7 @@ import copy,hashlib,json,re,subprocess,zipfile
 from datetime import datetime
 from pathlib import Path
 from builder import base_info,MOD,TAGPAK,VIRTUAL,sha,read_tags,tag_entries,tags_file
-from currency_data import DataError,quote
+from currency_data import DataError,quote,currency_tag
 from build_tools import tool,authoring_path
 from custom_frame_generation import ARTWORK_DIR, SET_LINK, valid_set_id
 from currency_data import load_lua
@@ -25,7 +25,7 @@ def _source(path):
    if len({n.casefold()for n in names})!=len(names):raise DataError('Duplicate file paths in ZIP')
    manifest=json.loads(z.read(MANIFEST));entries={r['path']:r for r in manifest['files']}
    if len(entries)!=len(manifest['files']):raise DataError('Duplicate manifest entries')
-   packs=[];seen={k:set()for k in('id','code','tag')}
+   packs=[];seen={k:set()for k in('id','tag')}
    for pack in info['packs']:
     for key,values in seen.items():
      if pack[key].casefold()in values:raise DataError('Duplicate currency '+key+' in this ZIP')
@@ -46,7 +46,7 @@ def _source(path):
 def merge(base_zip,archives,output,resolve=None,reserved=(),progress=lambda text:None):
  """Resolve differing variants with callback -> keep/replace/cancel; None aborts.
 
- Duplicate identical packs are skipped. Incompatible IDs/codes/tags are errors.
+ Duplicate identical packs are skipped. Incompatible IDs/tags are errors.
  The caller's project and source archives are never changed.
  """
  sources=[_source(base_zip)]+[_source(p)for p in archives]
@@ -58,8 +58,8 @@ def merge(base_zip,archives,output,resolve=None,reserved=(),progress=lambda text
    p=incoming['pack']
    if source is not base:
     for draft in reserved:
-     if p['id'].casefold()==draft.get('id','').casefold()or p['code'].casefold()==draft.get('code','').casefold():raise DataError(p['code']+': ID or code is already used by a new currency in this project. Rename that new currency or import into a new package.')
-   matches=[(i,row)for i,row in enumerate(chosen)if any(row['pack'][key].casefold()==p[key].casefold()for key in('id','code','tag'))]
+     if p['id'].casefold()==draft.get('id','').casefold()or p['tag'].casefold()==currency_tag(draft).casefold():raise DataError(p['code']+': pack ID or currency ID is already used by a new currency in this project. Choose a different code or series.')
+   matches=[(i,row)for i,row in enumerate(chosen)if any(row['pack'][key].casefold()==p[key].casefold()for key in('id','tag'))]
    if not matches:
     chosen.append(incoming)
     if source is not base:added.append(p['id'])

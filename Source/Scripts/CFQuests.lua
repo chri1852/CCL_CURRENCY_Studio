@@ -4,7 +4,7 @@ local kinds={bills='MoneyBill',packs='MoneyPack',blocks='MoneyWrappedBlock',coin
 local function each(array,fn)for i=1,array:GetArrayNum()do fn(U.unwrap(array[i]),i)end end
 local function coinCurrency(world)
  local candidates={}
- local codes={'USD','EUR','JPY','GBP'};for _,p in ipairs(R.customPacks)do if #(p.coins or{})>0 then codes[#codes+1]=p.code end end
+ local codes={'USD','EUR','JPY','GBP'};for _,p in ipairs(R.customPacks)do if #(p.coins or{})>0 then codes[#codes+1]=p.tag:match('^Object%.Property%.Denomination%.(.+)$')end end
  for _,code in ipairs(codes)do
   local map={};R.lib:GetCoinDenominationsByCurrency(U.tag('Object.Property.Denomination.'..code),world,map)
   local entries=map.Denomination;local available=false

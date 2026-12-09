@@ -27,10 +27,10 @@ def minor(coin):
  return int(Decimal(coin_artwork.value(coin.get('value','')))*100)
 def amount(coin):
  n=minor(coin);return format(Decimal(n)/100,'f').rstrip('0').rstrip('.')if n%100 else str(n//100)
-def tag(code,coin):
+def tag(code,coin,root=None):
  n=minor(coin);suffix=NATIVE.get(code,{}).get(n,'Coin_'+str(n))
- return 'Object.Property.Denomination.'+code+'.'+suffix
-def validate(rows,code,runtime=False):
+ return(root or 'Object.Property.Denomination.'+code)+'.'+suffix
+def validate(rows,code,runtime=False,root=None):
  if rows=={}:rows=[]
  if not isinstance(rows,list)or len(rows)>MAX_COINS:raise DataError('A currency can include at most64 coin designs.')
  seen=set()
@@ -42,7 +42,7 @@ def validate(rows,code,runtime=False):
   if c.get('shape')not in coin_artwork.catalogue():raise DataError('Unknown coin shape.')
   if runtime:
    if c.get('mesh')!=coin_artwork.catalogue()[c['shape']]['asset']:raise DataError('Coin mesh does not match its native shape.')
-   if c.get('tag')!=tag(code,c)or c.get('value')!=n//100 or c.get('sub_value')!=n%100:raise DataError('Coin value/tag identity changed.')
+   if c.get('tag')!=tag(code,c,root)or c.get('value')!=n//100 or c.get('sub_value')!=n%100:raise DataError('Coin value/tag identity changed.')
    for p in ['texture','roll_markings','source_front','source_back']:safe_relative(c.get(p,''))
    if c.get('source_rim'):safe_relative(c['source_rim'])
    for key in ['normal','normal_preview','height_preview','source_height_map','source_normal_map','source_height_front','source_height_back']:

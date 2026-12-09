@@ -1,14 +1,14 @@
-# Nexus Mods source review — 1.18.6-beta
+# Nexus Mods source review — 1.18.7-beta
 
 Creator: **Crazy Metal with Codex/GPT**.
 
-- Source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v1.18.6-beta
+- Source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v1.18.7-beta
 - Build instructions: [README.md](README.md).
 - Changes: [RELEASE_NOTES.md](RELEASE_NOTES.md).
-- Archive: `CurrencyStudio-1.18.6-beta-Standalone.zip` (32,405,082 bytes).
-- ZIP SHA-256: `972a66bcbddff09662cb1306abc2503ef1dfd5f7ebe6c314ed53cfb70a65b53c`.
-- EXE SHA-256: `0a41531105bf8f817d09201c97828f438539c99a5470933f4e4622adf2745447`.
-- Application: 32 Python modules compiled with Nuitka;15 Lua runtime files; Framework 0.11.4-alpha.
+- Archive: `CurrencyStudio-1.18.7-beta-Standalone.zip` (32,415,052 bytes).
+- ZIP SHA-256: `0aac9bdc78b788b0a77878db599b41dba6042bd71974fecdbbdf9d1c92215e75`.
+- EXE SHA-256: `ba9c6e98448e0f0eb3fa50d2cb2448ddf8e935ca61d3b2abcfe5837d7db7520d`.
+- Application: 32 Python modules compiled with Nuitka;15 Lua runtime files; Framework 0.11.5-alpha.
 
 ## Build the reviewed code
 
@@ -17,11 +17,13 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
 # Build/provide repak and retoc in ThirdParty/bin as described in README.md.
 .\.venv\Scripts\python.exe -B Tools/prepare_resources.py --tools-dir ThirdParty/bin
+.\.venv\Scripts\python.exe -B Tools/test_currency_series.py
 .\.venv\Scripts\python.exe -B Tools/test_review_source.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_editor.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_relief.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_roll_artwork.py
 .\.venv\Scripts\python.exe -B Tools/build.py --tools-dir ThirdParty/bin --mode standalone
+.\.venv\Scripts\python.exe -B Tools/test_currency_series_exe.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_editor_exe.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_roll_artwork_exe.py
 ```
@@ -30,23 +32,22 @@ The submitted artifact was compiled as a development snapshot, then verified and
 bound to this exact source/resource tree. No byte-identical independent compiler
 rebuild is claimed. Output: Build/standalone/CurrencyStudio and its complete folder.
 
-## New in 1.18.6
+## New in 1.18.7
 
-Native collectible-drop pool registration, dedicated startup tag file with legacy
-ZIP import, coin-aware tag preservation, complete core runtime refresh, source CLI
-entry point and explicit foreign-currency quest pinning. Internal delayed tasks
-share a driver registered at module load rather than registering engine actions
-inside callbacks. No bridge, external-mod requirement, runtime downloader or
-updater is introduced. Native generation still creates shipments.
+Optional Series gives newly authored currency sets distinct gameplay tags while
+keeping their display code. Several series can be built/imported in one package.
+Final currency IDs and Pack IDs are checked case-insensitively. Regular and
+collectible frame assets are separate per series, with legacy class paths retained.
+The currency form scrolls; series labels and minimum-window controls stay usable.
+See [CURRENCY-SERIES.md](docs/CURRENCY-SERIES.md) for identity and save behavior.
 
-Four focused native configurations passed with clean exit, using the installed
-NewCurrencyCore 1.3.6 for joint checks. Same-tag UAH ownership conflict was also
-reproduced and documented: it requires disabling one conflicting pack or choosing
-a unique identity for a new series, not a runtime fight or silent save migration.
-Fresh compiled-editor checks cover 15 shapes/optional relief, coin wrappers,
-stock-currency banknotes and exact emitted runtime. Earlier broader saved-phone,
-material and stress evidence remains historical; no full game suite or new full
-save-file cold reload is claimed for this release.
+The exact Lua passed focused native checks with two UAH series and third-party
+NewCurrencyCore 1.3.6 enabled: currency/rate separation, native 100-bill packs,
+four distinct frame classes with insertion and cross-series rejection, bill/coin
+objectives, generic coin selection and story coin supplies. Five native objects
+retained their GUID/tag/currency after cold reload; both runs exited cleanly.
+No full automated game release or performance suite was run. Existing conflicting
+plain-UAH IDs are not silently migrated. No external mod is required.
 
 ## Changes and behavior
 

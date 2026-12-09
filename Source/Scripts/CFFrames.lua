@@ -6,9 +6,13 @@ local function notes(p)return p.frame_denominations or p.denominations end
 local function vec(x,y,z)return{X=x,Y=y,Z=z}end
 local function transform()return{Translation=vec(0,0,0),Rotation={X=0,Y=0,Z=0,W=1},Scale3D=vec(1,1,1)}end
 local function hash(text)local n=2166136261;for i=1,#text do n=((n~text:byte(i))*16777619)&0xffffffff end;return n end
-function F.path(p)local code=p.frame_collectible and string.format('R%08X',hash('collectible:'..p.code))or p.code;local name='BP_CFFrame_'..code..string.rep('_',16-#code);return'/Game/CurrencyFramework/Frames/'..name..'.'..name..'_C'end
+local function frameCode(p)
+ if p.tag and p.tag~='Object.Property.Denomination.'..p.code then return string.format('S%08X',hash('series:'..p.tag:lower()))end
+ return p.code
+end
+function F.path(p)local key=frameCode(p);local code=p.frame_collectible and string.format('R%08X',hash('collectible:'..key))or key;local name='BP_CFFrame_'..code..string.rep('_',16-#code);return'/Game/CurrencyFramework/Frames/'..name..'.'..name..'_C'end
 function F.product(p)return{A=0x43464652,B=hash(p.id),C=hash(p.code),D=p.frame_collectible and 2 or 1}end
-local function heading(p)return p.code..(p.frame_collectible and' COLLECTIBLE COLLECTION'or' BANKNOTE COLLECTION')end
+local function heading(p)local prefix='Object.Property.Denomination.'..p.code..'_';local label=p.tag and p.tag:sub(1,#prefix)==prefix and(p.code..' '..p.tag:sub(#prefix+1))or p.code;return label..(p.frame_collectible and' COLLECTIBLE COLLECTION'or' BANKNOTE COLLECTION')end
 local function guid(value)return string.format('%08X%08X%08X%08X',value.A&0xffffffff,value.B&0xffffffff,value.C&0xffffffff,value.D&0xffffffff)end
 function F.pack(a)return U.valid(a)and F.classes[a:GetClass():GetAddress()]or nil end
 local function title(a,p)
@@ -123,14 +127,14 @@ function F.market(ms,world)
 end
 function F.install()
  local ok,custom=pcall(require,'CFCustomFrames');if ok then customFrames=custom end
- F.byCode={};F.byVariant={};F.frames={}
+ F.byCode={};F.byTag={};F.byVariant={};F.frames={}
  local sets,order={},{}
  local function addFrames(p,regular,collectible)
   if #regular>0 then
-   F.frames[#F.frames+1]={id=p.id,code=p.code,name=p.name,root=p.root,artwork_dir=p.artwork_dir,frame_denominations=regular}
+   F.frames[#F.frames+1]={id=p.id,code=p.code,tag=p.tag,name=p.name,root=p.root,artwork_dir=p.artwork_dir,frame_denominations=regular}
   end
   if #collectible>0 then
-   F.frames[#F.frames+1]={id=p.id,code=p.code,name=p.name,root=p.root,artwork_dir=p.artwork_dir,frame_collectible=true,frame_denominations=collectible}
+   F.frames[#F.frames+1]={id=p.id,code=p.code,tag=p.tag,name=p.name,root=p.root,artwork_dir=p.artwork_dir,frame_collectible=true,frame_denominations=collectible}
   end
  end
  for _,p in ipairs(R.packs)do
@@ -160,8 +164,9 @@ function F.install()
  for _,p in ipairs(F.frames)do
   local path=F.path(p);local ok,class=pcall(A.load,path)
   if ok then
-   F.classes[class:GetAddress()]=p;F.byVariant[p.code..'/'..tostring(p.frame_collectible==true)]=class
-   if not p.frame_collectible then F.byCode[p.code]=class end
+   F.classes[class:GetAddress()]=p;F.byVariant[(p.tag or p.code)..'/'..tostring(p.frame_collectible==true)]=class
+   F.byVariant[p.code..'/'..tostring(p.frame_collectible==true)]=F.byVariant[p.code..'/'..tostring(p.frame_collectible==true)]or class
+   if not p.frame_collectible then F.byCode[p.code]=F.byCode[p.code]or class;if p.tag then F.byTag[p.tag]=class end end
    local storeName=p.frame_collectible and ('Art Compendium: '..p.name) or (p.name..' Banknote Compendium')
    k:SetTextPropertyByName(class:GetCDO(),FName('ObjectName'),FText(storeName))
    k:SetTextPropertyByName(class:GetCDO(),FName('ObjectDescription'),FText('Wall collection frame for '..p.name..'. Insert one '..(p.frame_collectible and'collectible'or'regular')..' banknote of each included denomination.'))

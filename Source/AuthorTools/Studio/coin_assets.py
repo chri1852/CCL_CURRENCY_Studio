@@ -14,7 +14,7 @@ def stage(pack,draft,dest):
   n=coin_data.minor(c);stem='Coin_'+str(n);folder=dest/'CoinTextures';folder.mkdir(exist_ok=True)
   atlas=coin_artwork.compose(c,folder/(stem+'-art.png'))
   filled=Image.new('RGBA',atlas.size,(167,174,184,255));filled.alpha_composite(atlas);filled.convert('RGB').save(folder/(stem+'-art.png'))
-  row=dict(tag=coin_data.tag(pack['code'],c),minor_units=n,value=n//100,sub_value=n%100,shape=c['shape'],mesh=coin_artwork.catalogue()[c['shape']]['asset'],texture='CoinTextures/'+stem+'-art.png')
+  row=dict(tag=coin_data.tag(pack['code'],c,pack.get('tag')),minor_units=n,value=n//100,sub_value=n%100,shape=c['shape'],mesh=coin_artwork.catalogue()[c['shape']]['asset'],texture='CoinTextures/'+stem+'-art.png')
   for side in ['front','back','rim']:
    if not c.get(side):continue
    path=folder/(stem+'-'+side+'.png');coin_artwork.image(c[side],2048 if side=='rim'else 1024).save(path);row['source_'+side]='CoinTextures/'+path.name
