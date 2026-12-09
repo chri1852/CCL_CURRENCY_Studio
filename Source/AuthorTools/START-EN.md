@@ -1,4 +1,4 @@
-# Currency Studio 1.18.7 Beta
+# Currency Studio 1.19.0 Beta
 
 Create/import a project or open an existing package. For coins, select a native
 shape and Front/Back/Rim pictures; optional Height Front/Back adds relief.
@@ -24,3 +24,7 @@ as UAH92. Saved money/quests are not automatically migrated when codes change.
 Optional Series separates new sets with the same code (UAH + 1992 => UAH_1992).
 Set it before publishing. Empty Series/imported packs preserve existing identities.
 No automatic saved-money or quest migration is performed. See CURRENCY-SERIES.md.
+
+Quests: add a Darknet client/portrait, optionally use it for random money jobs.
+Select a chapter to edit title, rewards, denomination amounts and phone chat.
+Replies can branch; End chat stops a route. See QUEST-EDITOR.md.

@@ -62,7 +62,7 @@ try:
  assert not info['packs'][0]['coins'][4].get('normal')
  runtime=Path(game['folder'])/builder.MOD/'Scripts'
  for src in(ROOT/'Source/Scripts').glob('*.lua'):assert (runtime/src.name).read_bytes()==src.read_bytes()
- assert len(list(runtime.glob('*.lua')))==15
+ assert {p.name for p in runtime.glob('*.lua')}=={p.name for p in(ROOT/'Source/Scripts').glob('*.lua')}
  assert len(list((Path(game['folder'])/'Content/Paks/~mods').glob('CurrencyFrameworkCoins_*')))==3
  native_project=json.loads((ROOT/'Build/latest-source-test.json').read_text())['native_project'];native_report=run/'banknote-regression.json'
  p=subprocess.run([str(exe),'--build-project',native_project,'--output',str(run/'Banknotes'),'--report',str(native_report)],cwd=run,env=env,capture_output=True,timeout=180)

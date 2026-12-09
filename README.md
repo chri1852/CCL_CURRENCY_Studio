@@ -3,10 +3,10 @@
 Visual currency editor and Currency Framework runtime for **Cash Cleaner Simulator**.
 Created by **Crazy Metal with Codex/GPT**.
 
-**Current version: 1.18.7 Beta — Windows x64 standalone folder.**
+**Current version: 1.19.0 Beta — Windows x64 standalone folder.**
 
-[Download the Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v1.18.7-beta)
-and choose **CurrencyStudio-1.18.7-beta-Standalone.zip** under Assets.
+[Download the Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v1.19.0-beta)
+and choose **CurrencyStudio-1.19.0-beta-Standalone.zip** under Assets.
 The automatically generated **Source code** archives are for building the program,
 not for running it. Python is not required for the ready-to-use release.
 
@@ -32,16 +32,16 @@ Use a fresh folder for the new release rather than mixing different distribution
 
 Public beta: bugs may occur. Back up your game saves.
 
-## Changes in 1.18.7 Beta
+## Changes in 1.19.0 Beta
 
-- Optional currency series: multiple UAH sets can coexist in one package.
-- Case-insensitive Pack ID and final currency ID validation, including ZIP imports.
-- Independent regular and collectible frame assets for each series.
-- Scrollable currency details, series labels and a usable minimum-size layout.
+- Custom Darknet clients with optional portraits, also usable for random money jobs.
+- Branching story conversations in the game's phone Messenger.
+- Chapter titles/rewards and multiple specific banknote requirements.
+- Coin chapter title/chat fixes and a complete runtime refresh for imported packs.
 
-See [currency series](docs/CURRENCY-SERIES.md) for examples and save compatibility.
-Existing packs keep their identities: the update does not automatically separate
-old currencies that already share one tag, or migrate saved money and quests.
+See [quest editor](docs/QUEST-EDITOR.md) for controls and saved-quest behavior.
+[Currency series](docs/CURRENCY-SERIES.md) remain supported; existing pack IDs,
+series and saved money are not renamed by this update.
 
 See [RELEASE_NOTES.md](RELEASE_NOTES.md) for upgrade instructions and
 [NEXUS_REVIEW.md](NEXUS_REVIEW.md) for source review and submitted hashes.
@@ -53,13 +53,13 @@ See [RELEASE_NOTES.md](RELEASE_NOTES.md) for upgrade instructions and
 - Changes existing USD/EUR/GBP/JPY artwork and adds denominations inside those
   currencies, preserving their identity and avoiding duplicate T3 currency entries.
 - Can keep the original UV artwork on existing game notes or use supplied UV images.
-- Integrates custom currencies with random jobs, optional story quests and T3 counters.
+- Integrates custom currencies with random jobs, optional authored story quests, custom clients/phone conversations and T3 counters.
 - Generates full-set regular frames and separate collectible frames when collectible notes are included. Optional custom artwork and shared multi-currency frame sets are available in **Collection Frame**.
 - Opens existing folders/ZIPs, builds a mod folder and optionally exports a ZIP.
 - Shows installed currencies, deploys complete packages and cleans the framework,
   with backups and rollback. Game installation is explicitly selected in Settings.
 
-The embedded Currency Framework core is **0.11.5-alpha**, with an automatic reserve of 1-64 distinct authored denomination values, selected once during each package build. Collectible variants share their denomination slot.
+The embedded Currency Framework core is **0.12.0-alpha**, with an automatic reserve of 1-64 distinct authored denomination values, selected once during each package build. Collectible variants share their denomination slot.
 Unchanged native notes do not consume those slots. Additional denominations of
 stock currencies remain in their existing T3 currency. Project artwork takes
 priority for the same value. Generated frames include the stock set plus
@@ -92,7 +92,7 @@ caches are not part of this repository.
 [NEXUS_REVIEW.md](NEXUS_REVIEW.md) documents the submitted artifact, its hashes
 and file/process behavior. [VALIDATION.md](VALIDATION.md) and
 [validation-summary.json](validation-summary.json) record the checks performed.
-Tag `v1.18.7-beta` identifies the release source snapshot.
+Tag `v1.19.0-beta` identifies the release source snapshot.
 [release-provenance.json](release-provenance.json) binds source and resource inputs
 to that release by SHA-256. Earlier releases retain their original tags.
 
@@ -159,11 +159,11 @@ modified by resource preparation or application compilation.
 ```
 
 Output: `Build/standalone/CurrencyStudio/CurrencyStudio.exe`. Keep the entire
-`CurrencyStudio` folder together. This is the mode used for release 1.18.7. All libraries
+`CurrencyStudio` folder together. This is the mode used for release 1.19.0. All libraries
 and data remain inspectable. CashStudioData stays inside the distribution,
 beside CurrencyStudio.exe. The core is a directory, not an embedded/nested ZIP.
 
-### Optional onefile build (not the 1.18.7 distribution)
+### Optional onefile build (not the 1.19.0 distribution)
 
 ```powershell
 .\.venv\Scripts\python.exe -B Tools/build.py --tools-dir ThirdParty/bin --mode onefile
@@ -195,7 +195,7 @@ After preparing the resources:
 # After compiling the standalone application:
 .\.venv\Scripts\python.exe -B Tools/test_coin_editor_exe.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_roll_artwork_exe.py
-# Onefile is optional and is not the published 1.18.7 format.
+# Onefile is optional and is not the published 1.19.0 format.
 .\.venv\Scripts\python.exe -B Tools/audit_repository.py
 ```
 

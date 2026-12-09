@@ -1,14 +1,14 @@
-# Nexus Mods source review — 1.18.7-beta
+# Nexus Mods source review — 1.19.0-beta
 
 Creator: **Crazy Metal with Codex/GPT**.
 
-- Source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v1.18.7-beta
+- Source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v1.19.0-beta
 - Build instructions: [README.md](README.md).
 - Changes: [RELEASE_NOTES.md](RELEASE_NOTES.md).
-- Archive: `CurrencyStudio-1.18.7-beta-Standalone.zip` (32,415,052 bytes).
-- ZIP SHA-256: `0aac9bdc78b788b0a77878db599b41dba6042bd71974fecdbbdf9d1c92215e75`.
-- EXE SHA-256: `ba9c6e98448e0f0eb3fa50d2cb2448ddf8e935ca61d3b2abcfe5837d7db7520d`.
-- Application: 32 Python modules compiled with Nuitka;15 Lua runtime files; Framework 0.11.5-alpha.
+- Archive: `CurrencyStudio-1.19.0-beta-Standalone.zip` (32,595,901 bytes).
+- ZIP SHA-256: `b5528460b48aea55d94f30f185c8a3651a4bf8a2d33b7c1b62df437446ee1e48`.
+- EXE SHA-256: `702c9f3b239101065c331b1f84393f1190e2a4a71a14c80328c035b8b15ba57a`.
+- Application: 36 Python modules compiled with Nuitka;17 Lua runtime files; Framework 0.12.0-alpha.
 
 ## Build the reviewed code
 
@@ -18,12 +18,14 @@ py -3.12 -m venv .venv
 # Build/provide repak and retoc in ThirdParty/bin as described in README.md.
 .\.venv\Scripts\python.exe -B Tools/prepare_resources.py --tools-dir ThirdParty/bin
 .\.venv\Scripts\python.exe -B Tools/test_currency_series.py
+.\.venv\Scripts\python.exe -B Tools/test_quest_authoring.py
 .\.venv\Scripts\python.exe -B Tools/test_review_source.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_editor.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_relief.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_roll_artwork.py
 .\.venv\Scripts\python.exe -B Tools/build.py --tools-dir ThirdParty/bin --mode standalone
 .\.venv\Scripts\python.exe -B Tools/test_currency_series_exe.py
+.\.venv\Scripts\python.exe -B Tools/test_quest_authoring_exe.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_editor_exe.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_roll_artwork_exe.py
 ```
@@ -32,22 +34,24 @@ The submitted artifact was compiled as a development snapshot, then verified and
 bound to this exact source/resource tree. No byte-identical independent compiler
 rebuild is claimed. Output: Build/standalone/CurrencyStudio and its complete folder.
 
-## New in 1.18.7
+## New in 1.19.0
 
-Optional Series gives newly authored currency sets distinct gameplay tags while
-keeping their display code. Several series can be built/imported in one package.
-Final currency IDs and Pack IDs are checked case-insensitively. Regular and
-collectible frame assets are separate per series, with legacy class paths retained.
-The currency form scrolls; series labels and minimum-window controls stay usable.
-See [CURRENCY-SERIES.md](docs/CURRENCY-SERIES.md) for identity and save behavior.
+The reviewed Quest Editor PR adds custom Darknet clients with optional PNG
+portraits, optional use of those clients for random jobs, branching conversations
+in the native phone Messenger, custom chapter titles/rewards and several specific
+banknote amount requirements in one chapter. Integration fixes preserve titles
+and conversations for coin chapters and remove overlapping currency controls.
+The editor bundles/refreshed all 17 Lua files together when rebuilding old packs.
+See [quest editor](docs/QUEST-EDITOR.md) for use and save compatibility.
 
-The exact Lua passed focused native checks with two UAH series and third-party
-NewCurrencyCore 1.3.6 enabled: currency/rate separation, native 100-bill packs,
-four distinct frame classes with insertion and cross-series rejection, bill/coin
-objectives, generic coin selection and story coin supplies. Five native objects
-retained their GUID/tag/currency after cold reload; both runs exited cleanly.
-No full automated game release or performance suite was run. Existing conflicting
-plain-UAH IDs are not silently migrated. No external mod is required.
+Generated-fixture source/editor and actual compiled CLI checks passed, including
+portable portraits, branching data, Lua keyword serialization and imported packs
+missing the two new runtime modules. Three focused native clean-exit runs used
+NewCurrencyCore 1.3.6: five shipment variants with genuine 5-15% buffers, objective
+validation, clients/portrait, a native generated random job, native phone replies
+and cold reload of active multi-objective progress, a pending conversation and a
+saved coin offer with pre-acceptance shipment repair. The previous private save
+was restored. No full game/stress suite was run; no external mod is required.
 
 ## Changes and behavior
 

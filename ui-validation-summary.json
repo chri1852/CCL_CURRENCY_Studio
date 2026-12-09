@@ -1,8 +1,10 @@
 {
   "result": "PASS",
-  "version": "1.18.7-beta",
-  "currency_form_scroll": true,
-  "minimum_size": "1120x790",
+  "version": "1.19.0-beta",
+  "quest_editor": true,
+  "client_dialog": true,
+  "phone_chat_dialog": true,
+  "portable_portraits": true,
   "series_labels": true,
   "coin_editor": true,
   "optional_relief": true,

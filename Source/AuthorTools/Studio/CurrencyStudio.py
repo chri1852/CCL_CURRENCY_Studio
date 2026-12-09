@@ -535,7 +535,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.bind_all('<MouseWheel>',scroll_quests,add='+')
         ttk.Label(f,text='Story quests for your currencies',style='Heading.TLabel').pack(anchor='w')
         ttk.Label(f,text='Enable a finite story chain for each currency and choose its length (1–100).\nChapters unlock in order, with one available chapter per currency. Progress uses the game save.',style='Muted.TLabel',wraplength=830).pack(anchor='w',pady=(6,14))
-        canvas=tk.Canvas(f,height=100,bg='#eef3f5',highlightthickness=0);canvas.pack(fill='x')
+        canvas=tk.Canvas(f,height=148,bg='#eef3f5',highlightthickness=0);canvas.pack(fill='x')
         scroll=ttk.Scrollbar(f,orient='vertical',command=canvas.yview);scroll.place(in_=canvas,relx=1,rely=0,relheight=1,anchor='ne');canvas.configure(yscrollcommand=scroll.set)
         self.quest_rows=ttk.Frame(canvas);window=canvas.create_window((0,0),window=self.quest_rows,anchor='nw')
         self.quest_rows.bind('<Configure>',lambda e:canvas.configure(scrollregion=canvas.bbox('all')))
@@ -574,7 +574,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.quest_title_apply.grid(row=9,column=2,sticky='w',padx=4)
         self.quest_chat_button=ttk.Button(editor,text='Add phone chat…',state='disabled',
                                           command=lambda:self.guarded(self.edit_quest_chat))
-        self.quest_chat_button.grid(row=9,column=2,sticky='e',padx=4)
+        self.quest_chat_button.grid(row=8,column=2,sticky='e',padx=4,pady=(6,0))
         from quest_requirements import RequirementsTable
         self.quest_requirements=RequirementsTable(editor,self.save_quest_requirements)
         self.quest_requirements.grid(row=10,column=0,columnspan=3,sticky='ew',padx=4,pady=(6,2))
@@ -757,25 +757,24 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             self.story_choices.setdefault(p['id'],copy.deepcopy(choice))
             enabled=tk.BooleanVar(value=choice.get('enabled',False));count=tk.StringVar(value=str(choice.get('count',3)))
             self.story_widgets[p['id']]=(enabled,count)
-            toggle=ttk.Checkbutton(self.quest_rows,text=p.get('code','')+' · '+p.get('name',''),variable=enabled)
-            toggle.grid(row=i,column=0,sticky='w',padx=(0,18),pady=9)
+            toggle=ttk.Checkbutton(self.quest_rows,text=currency_label(p)+' · '+p.get('name',''),variable=enabled)
+            toggle.grid(row=i*2,column=0,columnspan=2,sticky='w',padx=(0,12),pady=(8,0))
             client=choice.get('client')
             button=ttk.Button(self.quest_rows,text='Edit Darknet client…' if client else 'Add Darknet client…',
                               command=lambda id=p['id']:self.edit_darknet_client(id))
-            button.grid(row=i,column=3,sticky='w',padx=8)
+            button.grid(row=i*2+1,column=0,sticky='w',pady=(4,8))
             if client:
-                ttk.Label(self.quest_rows,text=client['name']).grid(row=i,column=4,sticky='w')
+                ttk.Label(self.quest_rows,text=client['name'],wraplength=200).grid(row=i*2+1,column=1,columnspan=2,sticky='w',padx=8)
             random_client=tk.BooleanVar(value=bool(client and choice.get('random_client')))
             def select_random_client(id=p['id'],var=random_client):
                 self.story_choices[id]['random_client']=var.get()
             random_button=ttk.Checkbutton(self.quest_rows,text='Use for random quests',
                                           variable=random_client,command=select_random_client)
-            random_button.grid(row=i,column=5,sticky='w',padx=8)
+            random_button.grid(row=i*2+1,column=3,sticky='w',padx=8)
             if not client:random_button.state(['disabled'])
             toggle.configure(command=self.update_quest_preview)
-            ttk.Checkbutton(self.quest_rows,text=currency_label(p)+' · '+p.get('name',''),variable=enabled,command=self.update_quest_preview).grid(row=i,column=0,sticky='w',padx=(0,18),pady=9)
-            ttk.Label(self.quest_rows,text='Story quests').grid(row=i,column=1,padx=(0,8))
-            ttk.Spinbox(self.quest_rows,from_=1,to=story_data.MAX_STORY_QUESTS,textvariable=count,width=6,command=self.update_quest_preview).grid(row=i,column=2)
+            ttk.Label(self.quest_rows,text='Story quests').grid(row=i*2,column=2,padx=(0,8),pady=(8,0))
+            ttk.Spinbox(self.quest_rows,from_=1,to=story_data.MAX_STORY_QUESTS,textvariable=count,width=6,command=self.update_quest_preview).grid(row=i*2,column=3,sticky='w',pady=(8,0))
             count.trace_add('write',lambda *args:self.update_quest_preview())
         self.update_quest_preview()
 

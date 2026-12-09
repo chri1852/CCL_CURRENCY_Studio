@@ -1,25 +1,32 @@
-# Validation — Currency Studio 1.18.7 Beta
+# Validation — Currency Studio 1.19.0 Beta
 
-Focused generated-fixture source/UI checks cover full-ID and Pack-ID collisions
-including letter case, two same-code series with notes/coins/collectibles, separate
-regular/collectible frames, ZIP merge/rebuild, portable projects, imported identity
-locking and the 1120x790 scrollable currency form. Legacy tags/frame paths remain.
-Fresh compiled CLI checks cover two series, coin-only, legacy, import/rebuild and
-rejected collisions with external Python blocked and exact emitted Lua hashes.
-Existing source and compiled coin checks passed for 15 shapes, optional relief,
-stock-banknote regressions, perfect/mixed wrappers and independent rare artwork.
+Source/editor smoke checks use generated note/coin/portrait fixtures: custom
+clients, rewards/titles, multi-denomination requirements, coin-title/chat support,
+branching chat settings, Lua reserved-word keys, portable project save/reopen,
+portrait ZIP import/rebuild and complete refresh of an older package missing the
+two new Lua modules. Dialog save controls were exercised. Series identities,
+legacy frames, stock-currency/collectible and coin/relief/wrapper regressions pass.
+Fresh compiled CLI checks build custom story, imported and random-client-only
+packages with external Python blocked. Output scripts match all 17 source files.
 
-The exact 15 Lua files passed two private native clean-menu/exit-0 runs with
-NewCurrencyCore 1.3.6 enabled: two UAH series plus foreign plain UAH, separate
-currency/rates and bill/coin objective validation, native 100-bill packs, four
-frame classes with native insertion and cross-series rejection, generic coin
-selection and story coin supplies. Cold reload restored five saved object GUIDs,
-tags and currencies. The previous private save was restored afterward.
+The exact runtime passed three focused native private runs with clean menu/exit0,
+including NewCurrencyCore 1.3.6. Five deliveries cover multiple requirements,
+100-note packs, plastic blocks, cleaning and coins, with genuine goal +5-15% and
+required denomination quantities. Native validation accepts a clean mixed return
+case for both objectives and rejects a wrong denomination in pure cases. Custom
+clients and portrait load; an actual generated random job uses the selected
+client. Accepting the authored story starts its phone chart; the first reply
+opens the nested branch with the same sender. After a cold reload, two active
+objectives retain partial progress100/0, the client and pending reply remain, and
+an available coin quest repairs empty starting objects immediately before
+acceptance. The previous private Slot2 was restored; actual game files unchanged.
 
-No full game release/stress suite or statistical rare-drop test was run. Older
-sorter/large-pile/broader quest results remain historical. No automatic migration
-of old plain-UAH identities is performed. Independent builds need not be byte
-identical; no antivirus certification or Nexus approval guarantee is claimed.
+Native generator shipments are inspected, not replaced with MoneyPile. No full
+game/performance suite, statistical generation study or complete play-through of
+every authored dialogue route is claimed. Probe syntax/introspection/fast-forward
+experiments and disk-pressure failures remain in diagnostic history. One probe
+crashed during an invalid reflection cast; it was removed from the probe, with no
+production-runtime change. No antivirus certification or Nexus approval guarantee.
 
-Standalone packaging verifies one top-level application EXE, zero appended
-payload, no nested ZIPs/private projects/diagnostics, archive CRC and file hashes.
+Standalone packaging checks one top-level application EXE, zero appended payload,
+no nested ZIPs/private projects/diagnostics, archive CRC and per-file hashes.

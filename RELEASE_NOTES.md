@@ -1,32 +1,25 @@
-# Currency Studio 1.18.7 Beta — currency series
+# Currency Studio 1.19.0 Beta — quest editor
 
-Changes since **1.18.6 Beta**. Framework **0.11.5-alpha**.
+Changes since **1.18.7 Beta**. Framework **0.12.0-alpha**.
 
-- Integrates the refreshed optional-Series PR #1, with composition, identity and UI fixes.
-- Author/import several series of one currency code in the same package. Notes,
-  coins, rates and quest requirements use each series' complete internal ID.
-- Reject duplicate Pack IDs and full currency IDs case-insensitively, including
-  code/series combinations that produce the same tag and clashes with base packs.
-- Generate distinct regular/collectible frame assets for each series; frames reject
-  bills belonging to another series. Existing non-series frame paths stay stable.
-- Scroll currency details at smaller sizes. Show series in currency, package and
-  quest lists; retain room for sidebar and top-bar controls at minimum window size.
+- Custom Darknet client names and optional PNG portraits for each currency's story chain.
+- Optionally use that client for random money jobs in the currency, even with its story chain disabled.
+- Author phone conversations: client/player messages, selectable replies, nested branches and End chat. Accepting a story quest starts its conversation in the native Messenger.
+- Set chapter titles, crypto/reputation rewards and multiple specific banknote amount requirements. Automatic generation and previous chapter unlocks remain available.
+- Preserve custom titles and conversations for coin chapters. Keep quest/client controls accessible without duplicate overlapping switches.
+- Refresh all 17 runtime Lua files together when rebuilding older packages; portable projects and imported client portraits are supported.
 
 ## Upgrade
 
-Extract the whole standalone ZIP into a fresh folder and run CurrencyStudio.exe.
-Open the complete installed package or its project, rebuild it and install the
-complete result with the game closed. Existing notes, coins, artwork and quests
-remain part of that package. Rebuilding only an empty core replaces the package.
+Extract the standalone ZIP into a fresh folder, keeping all accompanying files.
+Open your complete installed package/project in Studio, rebuild it and install the
+complete output with the game closed. Existing saved quest IDs/progress are kept;
+new requirements/rewards generally apply to newly created quests. A chat starts
+when its quest is accepted. Do not rename released pack IDs/currency series.
 
-Optional Series is for new identities, set before publishing. Empty Series keeps
-legacy tags. Imported identities stay locked. No saved money/quest migration or
-automatic retagging is performed. Previously conflicting plain-UAH packs still
-need one conflicting pack disabled, or a separately authored identity for a new set.
+Focused source/editor, compiled EXE and native smoke tests passed, including five
+delivery variants, selected clients, phone reply branching and cold reload of
+active progress, an available coin offer and a pending chat. No full game/stress
+suite or complete play-through of every possible authored conversation was run.
 
-Focused source/UI and compiled EXE checks cover collisions, multiple series,
-ZIP imports, legacy identities, coin artwork and wrappers. Private native tests
-cover two series together, packs, independent frames, objectives, coin supplies
-and cold reload. No full automated game release or stress suite was run.
-
-Source/build and submitted-artifact details: README.md and NEXUS_REVIEW.md.
+See docs/QUEST-EDITOR.md, README.md and NEXUS_REVIEW.md for use/build/review details.

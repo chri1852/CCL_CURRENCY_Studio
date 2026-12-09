@@ -253,6 +253,14 @@ def _coin_chapter(pack,config,override,i,seed,rng,coins,level_floor):
  key=hashlib.sha256(pack['id'].casefold().encode()).hexdigest()[:32];number=str(i+1).zfill(3);asset_name='DA_CFStory_'+key+'_C'+number
  return dict(tag='Quest.Specific.Side.CurrencyFramework.P'+key+'.Chapter'+number,reference='CF-'+pack['id']+'-'+number,asset_key=key,asset='/Game/Core/Quests/Presets/Story/CurrencyFramework/'+asset_name+'.'+asset_name,chapter=i+1,kind='coins',title='Small Change',description='',denomination=d['tag']if d else'',value=value,bill_count=0,wet=False,rule='cf-'+pack['id'].lower()+'-coins'+('-'+str(d['minor_units'])if d else''),primary=[],extra=[],noise=[],extra_value=0,container=container,container_rule=CONTAINERS[container][1],container_label=CONTAINERS[container][0],marked_percent=0,fake_percent=0,plastic_block=False,shipment=[],delivery_container=CONTAINERS[delivery][2],delivery_container_key=delivery,delivery_container_label=CONTAINERS[delivery][0],generation='native',trash=False,contaminant='',amount_min=band[0],amount_max=band[-1],difficulty=2,reputation_level=level_floor,reputation_level_required=i==0 or'reputation_level'in override,crypto=override.get('crypto',100),reputation=override.get('reputation',15),client='/Game/Core/Clients/DA_Client_BillWhisperer.DA_Client_BillWhisperer')
 
+def _customize_chapter(chapter,override):
+ chapter['title']=override.get('title',chapter['title'])
+ if 'phone_chat'in override:
+  chat=override['phone_chat'];chat_asset=quest_chat.asset_path(chapter['asset_key'],str(chapter['chapter']).zfill(3))
+  chapter.update(phone_chat=chat,chat_asset=chat_asset)
+  routes=quest_chat.routes(chat,chat_asset)
+  if routes:chapter['chat_routes']=routes
+
 def plan(pack,choice=None):
  config=settings(choice if choice is not None else pack.get('story_quests'))
  if not config['enabled']:return []
@@ -272,7 +280,7 @@ def plan(pack,choice=None):
    if requirements:raise DataError('Clear the specific banknote requirements before selecting Coin collection')
    if not coins:raise DataError('Coin collection requires at least one included coin')
    if override.get('plastic_block'):raise DataError('Plastic-wrapped blocks are only available for banknote quests')
-   result.append(_coin_chapter(pack,config,override,i,chapter_seed,rng,coins,level_floor));continue
+   result.append(_coin_chapter(pack,config,override,i,chapter_seed,rng,coins,level_floor));_customize_chapter(result[-1],override);continue
   if not rows:raise DataError('This quest type requires an included banknote; select Coin collection')
   pattern=next((p for p in PATTERNS if p[0]==override.get('kind')),PATTERNS[(i+chapter_seed)%len(PATTERNS)])
   cycle=i//len(PATTERNS)
@@ -368,12 +376,7 @@ def plan(pack,choice=None):
    'denomination':denomination,'value':value,'bill_count':bill_count,'coin_filler':rng.randint(4,16)if coins else 0,'wet':kind=='clean','rule':rule,'primary':primary,'extra':extra,'noise':noise,'extra_value':extra_value,'container':container,'container_rule':container_rule,'container_label':container_label,'marked_percent':percentages['marked'],'fake_percent':percentages['fake'],'plastic_block':plastic,'shipment':shipment,'delivery_container':CONTAINERS[delivery][2],'delivery_container_key':delivery,'delivery_container_label':CONTAINERS[delivery][0],'generation':'native','trash':override.get('trash',False),'contaminant':'Object.Modifier.Goo'if kind=='no_goo'else'Object.Modifier.Splatted'if kind=='no_ink'else'',
    'amount_min':band[0],'amount_max':band[-1],'difficulty':min(8,2+i%3+cycle),'reputation_level':level_floor,'reputation_level_required':i==0 or'reputation_level'in override,'crypto':override.get('crypto',min(600,crypto+cycle*50)),'reputation':override.get('reputation',min(60,rep+cycle*5)),'client':'/Game/Core/Clients/'+client+'.'+client})
   if objectives:result[-1]['objectives']=objectives
-  if 'phone_chat'in override:
-   chat=override['phone_chat']
-   chat_asset=quest_chat.asset_path(asset_key,number)
-   result[-1].update(phone_chat=chat,chat_asset=chat_asset)
-   routes=quest_chat.routes(chat,chat_asset)
-   if routes:result[-1]['chat_routes']=routes
+  _customize_chapter(result[-1],override)
  return result
 
 def lua(value):
