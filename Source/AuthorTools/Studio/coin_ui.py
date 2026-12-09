@@ -1,5 +1,6 @@
 """Currency-linked coin artwork editor with portable templates and previews."""
 from pathlib import Path
+from ui_widgets import widget_under_pointer
 from tkinter import ttk,filedialog,StringVar,messagebox
 from PIL import Image,ImageTk,ImageOps
 import coin_artwork as coins
@@ -71,7 +72,7 @@ class CoinEditor:
   for variable in self.paths.values():variable.trace_add('write',self.changed)
   for variable in self.height_paths.values():variable.trace_add('write',self.height_changed)
   def wheel(event):
-   widget=app.winfo_containing(event.x_root,event.y_root)
+   widget=widget_under_pointer(app,event)
    if widget is not None and str(widget).startswith(str(self.details))and not isinstance(widget,ttk.Combobox):
     self.canvas.yview_scroll(-int(event.delta/120),'units');return 'break'
   app.bind_all('<MouseWheel>',wheel,add='+')

@@ -58,7 +58,7 @@ def read_portrait(path):
 
 def stage(choice, directory):
     target = directory / PORTRAIT
-    client = choice.get('client') if choice['enabled'] else None
+    client = choice.get('client') if choice['enabled'] or choice.get('random_client') else None
     if not client:
         target.unlink(missing_ok=True)
         return {key: value for key, value in choice.items() if key != 'client'}

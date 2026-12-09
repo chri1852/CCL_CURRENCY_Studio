@@ -1,6 +1,7 @@
 """Windows desktop currency editor. Run with Python 3.10+ and Pillow."""
 import copy,json,os,queue,shutil,sys,threading,tempfile,hashlib,io,zipfile
 from pathlib import Path
+from ui_widgets import widget_under_pointer
 sys.dont_write_bytecode=True
 from studio_paths import data_directory,migrate_legacy
 PORTABLE_CACHE=data_directory(Path(__compiled__.containing_dir).resolve()if __compiled__.onefile else Path(__file__).resolve().parent)if'__compiled__'in globals()else None
@@ -240,7 +241,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             self.note_details_label.configure(wraplength=max(150,event.width-self.remove_note_button.winfo_reqwidth()-20))
         canvas.bind('<Configure>',size_details)
         def wheel(event):
-            widget=self.winfo_containing(event.x_root,event.y_root)
+            widget=widget_under_pointer(self,event)
             if widget is not None and str(widget).startswith(str(content)):
                 canvas.yview_scroll(-int(event.delta/120),'units');return 'break'
             if widget is not None and str(widget).startswith(str(self.frame_content)):
@@ -391,7 +392,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         previews.bind('<Configure>',lambda event:self.composition_canvas.configure(scrollregion=self.composition_canvas.bbox('all')))
         self.composition_canvas.bind('<Configure>',self.resize_composition_previews)
         def wheel(event):
-            widget=self.winfo_containing(event.x_root,event.y_root)
+            widget=widget_under_pointer(self,event)
             if widget is self.composition_canvas or(widget is not None and str(widget).startswith(str(previews))):
                 self.composition_canvas.yview_scroll(-int(event.delta/120),'units');return 'break'
         self.bind_all('<MouseWheel>',wheel,add='+')
@@ -506,9 +507,9 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         horizontal=ttk.Scrollbar(f,orient='horizontal',command=self.quest_preview.xview);horizontal.pack(fill='x');self.quest_preview.configure(xscrollcommand=horizontal.set)
         self.quest_chapters={};self.quest_preview.bind('<<TreeviewSelect>>',self.select_quest_chapter)
         editor=ttk.LabelFrame(f,text='Selected chapter',padding=8);editor.pack(fill='x',pady=(10,0))
-        self.quest_fields={key:tk.StringVar()for key in('amount','kind','level','denomination','container','delivery_container','marked_percent','fake_percent','plastic_block')};self.quest_controls={}
+        self.quest_fields={key:tk.StringVar()for key in('kind','level','container','delivery_container','marked_percent','fake_percent','plastic_block')};self.quest_controls={}
         percentages=('Automatic',)+tuple(str(n)for n in range(16))+('20','25','50','75','100','150','200')
-        definitions=(('amount','Amount (currency units)',('Automatic amount',)+tuple(format(n,',')for n in story_data.AMOUNTS)),('kind','Quest type',('Random quest type',)+tuple(story_data.TASK_LABELS.values())),('level','Minimum reputation level',('Automatic',)+tuple(str(n)for n in range(101))),('denomination','Required denomination',('Random requirement','Any included denomination')),('container','Required return container',('Random container',)+tuple(v[0]for v in story_data.CONTAINERS.values())),('plastic_block','Additional packaging',('No extra requirement','Plastic-wrapped blocks')),('marked_percent','Extra marked bills (%)',percentages),('fake_percent','Extra counterfeit bills (%)',percentages),('delivery_container','Incoming delivery container',('Random container',)+tuple(v[0]for v in story_data.CONTAINERS.values())))
+        definitions=(('kind','Quest type',('Random quest type',)+tuple(story_data.TASK_LABELS.values())),('level','Minimum reputation level',('Automatic',)+tuple(str(n)for n in range(101))),('container','Required return container',('Random container',)+tuple(v[0]for v in story_data.CONTAINERS.values())),('plastic_block','Additional packaging',('No extra requirement','Plastic-wrapped blocks')),('marked_percent','Extra marked bills (%)',percentages),('fake_percent','Extra counterfeit bills (%)',percentages),('delivery_container','Incoming delivery container',('Random container',)+tuple(v[0]for v in story_data.CONTAINERS.values())))
         for n,(key,label,values)in enumerate(definitions):
             row,col=divmod(n,3);row*=2
             editor.columnconfigure(col,weight=1);ttk.Label(editor,text=label).grid(row=row,column=col,sticky='w',padx=4,pady=(4,0))
@@ -528,6 +529,27 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.quest_chat_button=ttk.Button(editor,text='Add phone chat…',state='disabled',
                                           command=lambda:self.guarded(self.edit_quest_chat))
         self.quest_chat_button.grid(row=9,column=2,sticky='e',padx=4)
+        from quest_requirements import RequirementsTable
+        self.quest_requirements=RequirementsTable(editor,self.save_quest_requirements)
+        self.quest_requirements.grid(row=10,column=0,columnspan=3,sticky='ew',padx=4,pady=(6,2))
+        rewards=ttk.Frame(editor)
+        rewards.grid(row=11,column=0,columnspan=3,sticky='w',padx=4,pady=(6,0))
+        self.quest_reward_values={}
+        self.quest_reward_entries=[]
+        validate=self.register(lambda value:not value or (value.isascii() and value.isdecimal()))
+        for column,(key,label) in enumerate((('crypto','Crypto reward'),('reputation','Reputation reward'))):
+            variable=tk.StringVar()
+            self.quest_reward_values[key]=variable
+            ttk.Label(rewards,text=label).grid(row=0,column=column,sticky='w')
+            entry=ttk.Entry(rewards,width=14,textvariable=variable,state='disabled',
+                            validate='key',validatecommand=(validate,'%P'))
+            entry.grid(row=1,column=column,sticky='w',padx=(0,8))
+            entry.bind('<Return>',lambda e:self.guarded(self.apply_quest_rewards))
+            self.quest_reward_entries.append(entry)
+        self.quest_reward_button=ttk.Button(rewards,text='Apply rewards',state='disabled',
+                                            command=lambda:self.guarded(self.apply_quest_rewards))
+        self.quest_reward_button.grid(row=1,column=2,sticky='w')
+        ttk.Label(rewards,text='Blank uses generated reward',style='Muted.TLabel').grid(row=1,column=3,sticky='w',padx=8)
         self.quest_range_status=tk.StringVar()
         ttk.Label(editor,textvariable=self.quest_range_status,style='Muted.TLabel',wraplength=780).grid(row=7,column=0,columnspan=3,sticky='w',padx=4,pady=(4,0))
         self.quest_status=tk.StringVar(value='Choose a base ZIP to configure story quests.')
@@ -540,7 +562,12 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.quest_trash_control.configure(state='normal'if item else'disabled')
         for control in (self.quest_title_entry,self.quest_title_apply,self.quest_chat_button):
             control.configure(state='normal'if item else'disabled')
+        for control in (*self.quest_reward_entries,self.quest_reward_button):
+            control.configure(state='normal'if item else'disabled')
+        for variable in self.quest_reward_values.values():
+            variable.set('')
         if not item:
+            self.quest_requirements.load(None,None,{})
             for var in self.quest_fields.values():var.set('')
             self.quest_title.set('')
             self.quest_range_status.set('')
@@ -551,20 +578,36 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             self.quest_controls[key].configure(state='disabled'if coin_only else'readonly')
         overrides=choice.get('chapters',[]);override=overrides[index]if index<len(overrides)else{}
         self.quest_title.set(chapter['title'])
+        for key,variable in self.quest_reward_values.items():
+            variable.set(str(override[key])if key in override else'')
         self.quest_chat_button.configure(text='Edit phone chat…'if 'phone_chat'in override else'Add phone chat…')
-        self.quest_fields['amount'].set(format(override['amount'],',')if 'amount'in override else'Automatic amount')
+        requirements=override.get('requirements')
+        self.quest_requirements.load(pack,chapter,override)
         self.quest_fields['kind'].set(story_data.TASK_LABELS[override['kind']]if 'kind'in override else'Random quest type');self.quest_fields['level'].set(str(chapter['reputation_level'])if 'reputation_level'in override else'Automatic')
         level_hint='Entry level '+str(chapter['reputation_level'])if chapter['chapter']==1 else('Manual level '+str(chapter['reputation_level'])if chapter.get('reputation_level_required',True)else'Unlocks after the previous quest; no extra level requirement')
         self.quest_range_status.set('Automatic amount range: '+format(chapter['amount_min'],',')+'–'+format(chapter['amount_max'],',')+'. '+level_hint+'. Manual amounts override this range.')
         if coin_only:self.quest_range_status.set('Coin collection: 200–2,000 currency units in coins, plus 5–15% genuine value. '+level_hint+'. Choose any included coin or a specific coin denomination; the game selects the shipment mix.')
-        self.quest_controls['amount'].configure(values=('Automatic amount',)+tuple(format(n,',')for n in(story_data.COIN_AMOUNTS if coin_only else story_data.AMOUNTS)))
-        denominations=tuple('Coin '+coin_data.amount(c)for c in story_data.coin_rows(pack))if coin_only else tuple(format(d['value'],',')for d in pack.get('denominations',pack.get('notes',[])))
-        self.quest_controls['denomination'].configure(values=('Random requirement','Any included denomination')+denominations)
-        mode=override.get('denomination','random');self.quest_fields['denomination'].set('Random requirement'if mode=='random'else'Any included denomination'if mode=='any'else 'Coin '+coin_data.amount({'minor_units':int(mode[5:])})if isinstance(mode,str)and mode.startswith('coin:')else format(mode,','))
+        if requirements:
+            self.quest_range_status.set('Required: '+', '.join(f"{row['amount']:,} in {row['denomination']:,}s" for row in requirements)+'. '+level_hint+'.')
         container=override.get('container','random');self.quest_fields['container'].set('Random container'if container=='random'else story_data.CONTAINERS[container][0])
         delivery=override.get('delivery_container','random');self.quest_fields['delivery_container'].set('Random container'if delivery=='random'else story_data.CONTAINERS[delivery][0]);self.quest_trash.set(override.get('trash',False))
         for key in('marked_percent','fake_percent'):self.quest_fields[key].set(str(override[key])if key in override else'Automatic')
         self.quest_fields['plastic_block'].set('Plastic-wrapped blocks'if override.get('plastic_block')else'No extra requirement')
+
+    def save_quest_requirements(self,fields):
+        selection=self.quest_preview.selection()
+        if not selection or selection[0]not in self.quest_chapters:return
+        pack,chapter=self.quest_chapters[selection[0]]
+        choice=copy.deepcopy(self.story_choices[pack['id']])
+        index=chapter['chapter']-1;rows=choice.setdefault('chapters',[])
+        while len(rows)<=index:rows.append({})
+        row=rows[index]
+        for key in ('requirements','amount','denomination'):row.pop(key,None)
+        row.update(fields)
+        updated=story_data.settings(choice)
+        story_data.plan(pack,updated)
+        self.story_choices[pack['id']]=updated
+        self.update_quest_preview()
 
     def edit_quest_chat(self):
         selection=self.quest_preview.selection()
@@ -580,6 +623,20 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             self.story_choices[pack['id']]=story_data.settings(choice)
             self.update_quest_preview()
         story_data.quest_chat.edit(self,row.get('phone_chat',{}),save)
+
+    def apply_quest_rewards(self):
+        selection=self.quest_preview.selection()
+        if not selection or selection[0]not in self.quest_chapters:return
+        pack,chapter=self.quest_chapters[selection[0]]
+        choice=copy.deepcopy(self.story_choices[pack['id']])
+        index=chapter['chapter']-1;rows=choice.setdefault('chapters',[])
+        while len(rows)<=index:rows.append({})
+        for key,variable in self.quest_reward_values.items():
+            value=variable.get()
+            if value:rows[index][key]=int(value)
+            else:rows[index].pop(key,None)
+        self.story_choices[pack['id']]=story_data.settings(choice)
+        self.update_quest_preview()
 
     def apply_quest_title(self):
         selected=self.quest_preview.selection()
@@ -598,18 +655,14 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         pack,chapter=self.quest_chapters[selection[0]];self.store_quests();choice=copy.deepcopy(self.story_choices[pack['id']])
         index=chapter['chapter']-1;overrides=choice.setdefault('chapters',[])
         while len(overrides)<=index:overrides.append({})
-        row=overrides[index];amount=self.quest_fields['amount'].get()
-        if amount=='Automatic amount':row.pop('amount',None)
-        else:row['amount']=int(amount.replace(',',''))
+        row=overrides[index]
         kind=self.quest_fields['kind'].get()
         if kind=='Random quest type':row.pop('kind',None)
         else:row['kind']=next(k for k,v in story_data.TASK_LABELS.items()if v==kind)
-        if 'amount'in row and row['amount']not in(story_data.COIN_AMOUNTS if row.get('kind',chapter['kind'])=='coins'else story_data.AMOUNTS):row.pop('amount',None)
-        if row.get('kind')and row['kind']!=chapter['kind']:row['denomination']='random'
+        if row.get('kind',chapter['kind'])=='coins' and 'amount'in row and row['amount']not in story_data.COIN_AMOUNTS:row.pop('amount')
+        if (row.get('kind')=='coins')!=(chapter['kind']=='coins'):row.pop('denomination',None)
         if self.quest_fields['level'].get()=='Automatic':row.pop('reputation_level',None)
         else:row['reputation_level']=int(self.quest_fields['level'].get())
-        mode=self.quest_fields['denomination'].get();denomination='random'if mode=='Random requirement'else'any'if mode=='Any included denomination'else 'coin:'+coin_data.key({'value':mode[5:]})if mode.startswith('Coin ')else int(mode.replace(',',''))
-        if not(row.get('kind')and row['kind']!=chapter['kind']):row['denomination']=denomination
         container=self.quest_fields['container'].get();row['container']='random'if container=='Random container'else next(k for k,v in story_data.CONTAINERS.items()if v[0]==container)
         delivery=self.quest_fields['delivery_container'].get();row['delivery_container']='random'if delivery=='Random container'else next(k for k,v in story_data.CONTAINERS.items()if v[0]==delivery);row['trash']=self.quest_trash.get()
         row['plastic_block']=self.quest_fields['plastic_block'].get()=='Plastic-wrapped blocks'
@@ -626,7 +679,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.store_quests()
         if all_chapters:
             for choice in self.story_choices.values():
-                levels=[{k:v for k,v in row.items()if k in ('reputation_level','title','phone_chat')}for row in choice.get('chapters',[])]
+                levels=[{k:v for k,v in row.items()if k in ('reputation_level','title','phone_chat','requirements','crypto','reputation')}for row in choice.get('chapters',[])]
                 choice['seed']=secrets.randbelow(2147483648)
                 if any(levels):choice['chapters']=levels
                 else:choice.pop('chapters',None)
@@ -636,7 +689,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             pack,chapter=self.quest_chapters[selected[0]];choice=self.story_choices[pack['id']];rows=choice.setdefault('chapters',[])
             while len(rows)<chapter['chapter']:rows.append({})
             row=rows[chapter['chapter']-1]
-            rows[chapter['chapter']-1]={'seed':secrets.randbelow(2147483648),**{k:v for k,v in row.items()if k in ('reputation_level','title','phone_chat')}}
+            rows[chapter['chapter']-1]={'seed':secrets.randbelow(2147483648),**{k:v for k,v in row.items()if k in ('reputation_level','title','phone_chat','requirements','crypto','reputation')}}
         self.update_quest_preview()
 
     def store_quests(self):
@@ -666,11 +719,14 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             button.grid(row=i,column=3,sticky='w',padx=8)
             if client:
                 ttk.Label(self.quest_rows,text=client['name']).grid(row=i,column=4,sticky='w')
-            button.configure(state='normal'if enabled.get()else'disabled')
-            def toggle_story(enabled=enabled,button=button):
-                button.configure(state='normal'if enabled.get()else'disabled')
-                self.update_quest_preview()
-            toggle.configure(command=toggle_story)
+            random_client=tk.BooleanVar(value=bool(client and choice.get('random_client')))
+            def select_random_client(id=p['id'],var=random_client):
+                self.story_choices[id]['random_client']=var.get()
+            random_button=ttk.Checkbutton(self.quest_rows,text='Use for random quests',
+                                          variable=random_client,command=select_random_client)
+            random_button.grid(row=i,column=5,sticky='w',padx=8)
+            if not client:random_button.state(['disabled'])
+            toggle.configure(command=self.update_quest_preview)
             ttk.Label(self.quest_rows,text='Story quests').grid(row=i,column=1,padx=(0,8))
             ttk.Spinbox(self.quest_rows,from_=1,to=story_data.MAX_STORY_QUESTS,textvariable=count,width=6,command=self.update_quest_preview).grid(row=i,column=2)
             count.trace_add('write',lambda *args:self.update_quest_preview())
@@ -679,9 +735,10 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
     def edit_darknet_client(self,id):
         self.store_quests()
         choice=self.story_choices[id]
-        if not choice['enabled']:return
         def save(client):
-            if client is None:choice.pop('client',None)
+            if client is None:
+                choice.pop('client',None)
+                choice.pop('random_client',None)
             else:choice['client']=client
             self.refresh_quests()
         story_data.darknet_clients.edit(self,choice.get('client'),save)

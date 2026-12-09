@@ -245,10 +245,10 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         # Imported old ZIPs must receive the icon-aware shared screen adapter.
         from build_tools import core_template,runtime_script
         with package_io.open_package(core_template())as current:
-            for name in('CFUtil.lua','CFAssets.lua','CFRegistry.lua','CFCoins.lua','CFVisuals.lua','CFPiles.lua','CFUI.lua','CFMachines.lua','CFSpawn.lua','CFQuests.lua','CFStory.lua','CFStoryNative.lua','main.lua'):
+            for name in('CFUtil.lua','CFAssets.lua','CFRegistry.lua','CFCoins.lua','CFVisuals.lua','CFPiles.lua','CFUI.lua','CFMachines.lua','CFSpawn.lua','CFQuests.lua','CFStory.lua','main.lua'):
                 relative=MOD+'/Scripts/'+name
                 (stage/relative).write_bytes(current.read(relative))
-        for name in ('CFQuests.lua','CFVisuals.lua','CFStory.lua','CFDarknetClients.lua','CFQuestChat.lua'):
+        for name in ('CFQuests.lua','CFVisuals.lua','CFStory.lua','CFDarknetClients.lua','CFQuestChat.lua','CFStoryNative.lua'):
             shutil.copy2(runtime_script(name),stage/MOD/'Scripts'/name)
         # Only the final enabled denomination identities consume a renderer slot.
         # The same tag's ordinary/collectible artwork shares that slot. Bake once
