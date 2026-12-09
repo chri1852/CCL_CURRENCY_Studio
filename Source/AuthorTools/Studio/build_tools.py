@@ -16,6 +16,13 @@ def core_template(required=True):
  if required:raise DataError('The clean mod core is missing. Extract the complete Currency Studio folder.')
  return None
 
+def runtime_scripts():
+ studio=Path(__file__).resolve().parent
+ directory=studio/'FrameRuntime' if '__compiled__'in globals() else studio.parents[1]/'Scripts'
+ scripts=sorted(directory.glob('*.lua'))
+ if not (directory/'main.lua').is_file():raise DataError('Currency Framework runtime is missing. Rebuild or extract the complete Studio.')
+ return scripts
+
 def tool(name):
  if name not in('repak.exe','retoc.exe'):raise DataError('Unknown build tool')
  here=Path(__file__).resolve().parent

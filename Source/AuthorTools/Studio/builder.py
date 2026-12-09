@@ -270,14 +270,12 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         with package_io.open_package(base_zip)as z:
             for entry in z.infolist():
                 if not authoring_path(entry.filename):z.extract(entry,stage)
-        # Imported old ZIPs must receive the icon-aware shared screen adapter.
-        # Every runtime module of the current core: a fixed list would miss one added later.
-        from build_tools import core_template
-        with package_io.open_package(core_template())as current:
-            scripts=[n for n in current.namelist()if n.startswith(MOD+'/Scripts/')and n.endswith('.lua')]
-            if MOD+'/Scripts/main.lua'not in scripts:raise DataError("The current core has no runtime scripts")
-            for relative in scripts:
-                (stage/relative).parent.mkdir(parents=True,exist_ok=True);(stage/relative).write_bytes(current.read(relative))
+        # Stage the runtime as a unit. The base archive may contain older scripts
+        # with the same names or lack newer modules entirely.
+        from build_tools import runtime_scripts
+        runtime=stage/MOD/'Scripts';runtime.mkdir(parents=True,exist_ok=True)
+        for script in runtime_scripts():
+            shutil.copy2(script,runtime/script.name)
         # Only the final enabled denomination identities consume a renderer slot.
         # The same tag's ordinary/collectible artwork shares that slot. Bake once
         # here; runtime CF code and native composition processing stay unchanged.

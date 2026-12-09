@@ -74,7 +74,7 @@ function C.installRandom(registry)
   end)
  end)
  -- Also restore custom clients on saved offers, which may load without OnRegistered.
- LoopInGameThreadAfterFrames(60,function()
+ A.everyFrames(60,function()
   protect(function()
    local world=currentWorld()
    if not U.valid(world)then return end

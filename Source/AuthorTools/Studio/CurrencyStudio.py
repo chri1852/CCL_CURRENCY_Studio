@@ -486,7 +486,26 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         if self.tabs.select()==str(self.build_tab):self.store_currency();self.refresh_composition()
 
     def _quests_layout(self):
-        f=self.quests_tab
+        outer=self.quests_tab
+        panel=tk.Canvas(outer,bg='#eef3f5',highlightthickness=0)
+        panel_scroll=ttk.Scrollbar(outer,orient='vertical',command=panel.yview)
+        panel_scroll.pack(side='right',fill='y')
+        panel.pack(side='left',fill='both',expand=True)
+        panel.configure(yscrollcommand=panel_scroll.set)
+        f=ttk.Frame(panel)
+        panel_window=panel.create_window((0,0),window=f,anchor='nw')
+        f.bind('<Configure>',lambda e:panel.configure(scrollregion=panel.bbox(panel_window)))
+        panel.bind('<Configure>',lambda e:panel.itemconfigure(panel_window,width=e.width))
+
+        def scroll_quests(event):
+            widget=widget_under_pointer(self,event)
+            if isinstance(widget,(ttk.Combobox,ttk.Spinbox,ttk.Treeview)):
+                return
+            if widget is panel or (widget is not None and str(widget).startswith(str(f)+'.')):
+                panel.yview_scroll(-int(event.delta/120),'units')
+                return 'break'
+
+        self.bind_all('<MouseWheel>',scroll_quests,add='+')
         ttk.Label(f,text='Story quests for your currencies',style='Heading.TLabel').pack(anchor='w')
         ttk.Label(f,text='Enable a finite story chain for each currency and choose its length (1–100).\nChapters unlock in order, with one available chapter per currency. Progress uses the game save.',style='Muted.TLabel',wraplength=830).pack(anchor='w',pady=(6,14))
         canvas=tk.Canvas(f,height=100,bg='#eef3f5',highlightthickness=0);canvas.pack(fill='x')
