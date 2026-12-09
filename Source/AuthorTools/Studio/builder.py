@@ -272,14 +272,12 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         with package_io.open_package(base_zip)as z:
             for entry in z.infolist():
                 if not authoring_path(entry.filename):z.extract(entry,stage)
-        # Imported old ZIPs must receive the icon-aware shared screen adapter.
-        # Every runtime module of the current core: a fixed list would miss one added later.
-        from build_tools import core_template
-        with package_io.open_package(core_template())as current:
-            scripts=[n for n in current.namelist()if n.startswith(MOD+'/Scripts/')and n.endswith('.lua')]
-            if MOD+'/Scripts/main.lua'not in scripts:raise DataError("The current core has no runtime scripts")
-            for relative in scripts:
-                (stage/relative).parent.mkdir(parents=True,exist_ok=True);(stage/relative).write_bytes(current.read(relative))
+        # Stage the runtime as a unit. The base archive may contain older scripts
+        # with the same names or lack newer modules entirely.
+        from build_tools import runtime_scripts
+        runtime=stage/MOD/'Scripts';runtime.mkdir(parents=True,exist_ok=True)
+        for script in runtime_scripts():
+            shutil.copy2(script,runtime/script.name)
         # Only the final enabled denomination identities consume a renderer slot.
         # The same tag's ordinary/collectible artwork shares that slot. Bake once
         # here; runtime CF code and native composition processing stay unchanged.
@@ -359,11 +357,10 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
             if draft is not None or not p.get('icon'):
                 make_icon(p['symbol'],dest/FILENAME,(draft or{}).get('icon_image',''))
                 p['icon']=FILENAME
-            (dest/'currency.lua').write_text(dump_pack(p),encoding='utf-8')
             choice=story_data.settings(project.get('story_quests',{}).get(p['id'],p.get('story_quests')))
-            changed=choice!=story_data.settings(p.get('story_quests'))
-            p['story_quests']=choice;dest=root/p['id'];rows=story_data.plan(p)
-            if changed or rows:(dest/'currency.lua').write_text(dump_pack(p),encoding='utf-8')
+            p['story_quests']=story_data.darknet_clients.stage(choice,dest)
+            (dest/'currency.lua').write_text(dump_pack(p),encoding='utf-8')
+            rows=story_data.plan(p)
             if rows:(dest/'story.lua').write_text(story_data.dump_plan(rows),encoding='utf-8')
             elif (dest/'story.lua').exists():(dest/'story.lua').unlink()
         (root/'packs.lua').write_text('return {'+','.join(map(quote,ids))+'}\n',encoding='utf-8')

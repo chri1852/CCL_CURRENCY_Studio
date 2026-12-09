@@ -257,6 +257,7 @@ function Q.install()
   return U.tag(choices[math.random(#choices)])
  end)
  Q.ready=true;U.log('Quest generator: '..#R.packs..' custom currencies; native rules and activities extended')
+ require('CFDarknetClients').installRandom(R)
  require('CFStory').install()
 end
 return Q

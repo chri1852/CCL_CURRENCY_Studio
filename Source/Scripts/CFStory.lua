@@ -1,5 +1,7 @@
 -- Finite authored chains backed by real cooked QuestPreset assets.
 local U=require('CFUtil');local A=require('CFAssets');local R=require('CFRegistry');local H=require('UEHelpers')
+local clients=require('CFDarknetClients')
+local phone=require('CFQuestChat')
 local S={chains={},ready=false,references={},byReference={},presets={}};local busy=false
 local function each(array,fn)for i=1,array:GetArrayNum()do fn(U.unwrap(array[i]))end end
 local function reference(info)return info.Description:ToString():match('Contract reference: ([%w_%-]+)%.')end
@@ -41,10 +43,25 @@ local function groupedGenerator(q,chapter,group)
  g:SetupComposition(children,true)
  return{g}
 end
+local function configureObjective(o,p,chapter,goal)
+ o.DesiredMoneyCurrency.TagName=FName(p.tag);o.DesiredMoneyValueV2.Value=goal.value;o.DesiredMoneyValueV2.SubValue=goal.sub_value or 0
+ o.ValidationRules:Empty();o.ValidationRules[1]=FName(goal.rule)
+ -- Both stock rules explicitly require MoneyBill and reject every coin.
+ if chapter.kind~='coins'then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName('money-clean-dry')end
+ if chapter.container_rule then
+  o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName(chapter.container_rule)
+  if chapter.kind~='coins'then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName('no-fake')end
+ end
+ local special=({no_marked='no-mark',no_goo='no-chemical-stained',no_ink='not-ink-stained'})[chapter.kind]
+ if special then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName(special)end
+ if chapter.trash then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName('no-trash')end
+ o.bCustomDescriptionSet=false;o.bConsumeObjects=true;o.bCustomZoneTagSet=false;o.ActivationRule=0
+end
 local function configure(p,chapter)
  local loader=H.GetKismetSystemLibrary()
  local preset=A.retain(loader:LoadAsset_Blocking(loader:Conv_SoftObjPathToSoftObjRef(loader:MakeSoftObjectPath(chapter.asset))));local q=preset.questTemplate
  assert(U.valid(q)and q.Objectives:GetArrayNum()==1,'Invalid native story preset')
+ clients.bind(p,q)
  local text=A.load('/Script/Engine.Default__KismetTextLibrary');local k=H.GetKismetSystemLibrary()
  q.Info.Difficulty=chapter.difficulty;q.Info.bReputationLevelRequirementSet=chapter.reputation_level_required~=false;q.Info.ReputationLevelRequirement=chapter.reputation_level
  q.Info.bLimitedAvailability=false;q.Info.bLimitedTime=false;q.Info.StartingObjectsDeliveryDuration=0;q.Info.bCustomRewardsDescriptionSet=false
@@ -61,18 +78,20 @@ local function configure(p,chapter)
   end end
  else request.CompositionGenerators[1]=generator(q,assert(R.denominations[chapter.denomination]),chapter.bill_count,chapter.wet)end
  end
-  local o=q.Objectives[1];o.DesiredMoneyCurrency.TagName=FName(p.tag);o.DesiredMoneyValueV2.Value=chapter.value;o.DesiredMoneyValueV2.SubValue=chapter.sub_value or 0
- o.ValidationRules:Empty();o.ValidationRules[1]=FName(chapter.rule)
- -- Both stock rules explicitly require MoneyBill and reject every coin.
- if chapter.kind~='coins'then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName('money-clean-dry')end
- if chapter.container_rule then
-  o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName(chapter.container_rule)
-  if chapter.kind~='coins'then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName('no-fake')end
+ local template=U.unwrap(q.Objectives[1])
+ if chapter.objectives then
+  for i,goal in ipairs(chapter.objectives)do
+   local objective=template
+   if i>1 then
+    objective=StaticConstructObject(template:GetClass(),q,FName('CFDenominationObjective_'..i),0,0,false,false,template)
+    assert(U.valid(objective),'Could not create denomination objective')
+    q.Objectives[i]=objective
+   end
+   configureObjective(objective,p,chapter,goal)
+  end
+ else
+  configureObjective(template,p,chapter,chapter)
  end
- local special=({no_marked='no-mark',no_goo='no-chemical-stained',no_ink='not-ink-stained'})[chapter.kind]
- if special then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName(special)end
- if chapter.trash then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName('no-trash')end
- o.bCustomDescriptionSet=false;o.bConsumeObjects=true;o.bCustomZoneTagSet=false;o.ActivationRule=0
  q.GlobalSuccessCondition=3;q.GlobalSuccessConditionMinimum=0;q.GlobalFailCondition=1
  each(q.Info.Rewards,function(reward)
   if reward:IsA(A.load('/Script/CashCleanerSim.QuestReward_CryptoCurrency'))then reward.CryptoCurrency=chapter.crypto end
@@ -92,6 +111,7 @@ function S.create(world,subsystem,p,chapter)
  -- temporary/completed instance forever prevents normal teardown and reuse.
  local q=S.presets[chapter.tag]:ConstructQuest(subsystem,FName('CFStory_'..p.id..'_'..chapter.chapter),true)
  assert(U.valid(q)and q:IsInitialized(),'Native story construction failed')
+ clients.bind(p,q,world)
  if chapter.generation=='native'then require('CFStoryNative').generate(world,q,p,chapter)end
  U.log('Native story constructed: '..chapter.reference)
  subsystem:RegisterQuest(q);assert(S.status(subsystem,chapter.tag)=='existing','Native story registration failed')
@@ -141,6 +161,29 @@ function S.restoreShipment(world,q)
   local c={};for key,value in pairs(chapter)do c[key]=value end
   local objective=q.Objectives[1]
   assert(U.tagName(objective.DesiredMoneyCurrency)==chain.pack.tag,'Saved story currency changed')
+  if q.Objectives:GetArrayNum()>1 or (c.objectives and #c.objectives==1)then
+   -- Recover the saved objective amounts, even if the author changed the chapter.
+   c.value=0;c.denomination='';c.objectives={};c.primary={};c.extra={}
+   local rules=require('CFQuests').rules
+   each(q.Objectives,function(o)
+    each(o.ValidationRules,function(name)
+     local rule=rules[U.name(name):lower()]
+     if rule and rule.p==chain.pack and rule.d then
+      local amount=o.DesiredMoneyValueV2.Value;local face=rule.d.value
+      if #c.objectives==0 then
+       c.kind=rule.kind=='packs'and'packs'or(c.kind=='packs'and'sort'or c.kind)
+       c.plastic_block=rule.kind=='blocks'
+       c.rule=require('CFQuests').ruleName(chain.pack,rule.kind)
+      end
+      c.value=c.value+amount
+      c.objectives[#c.objectives+1]={value=amount,denomination=rule.d.tag}
+      c.primary[#c.primary+1]={denomination=rule.d.tag,value=face,count=amount/face}
+     end
+    end)
+   end)
+   if #c.objectives~=q.Objectives:GetArrayNum()then return false end
+  else
+   c.objectives=nil
    c.value=objective.DesiredMoneyValueV2.Value;c.sub_value=objective.DesiredMoneyValueV2.SubValue;c.denomination=''
   each(objective.ValidationRules,function(name)
    local rule=require('CFQuests').rules[U.name(name):lower()]
@@ -149,6 +192,7 @@ function S.restoreShipment(world,q)
     if rule.kind=='packs'then c.kind='packs'elseif rule.kind=='blocks'then c.plastic_block=true end
    end
   end)
+  end
   if q.Info.StartingObjects:GetArrayNum()>0 then
    local path=H.GetKismetSystemLibrary():Conv_SoftClassReferenceToString(q.Info.StartingObjects[1].objectClass):ToString()
    c.delivery_container=path:match('/(BP_[%w_]+)%.')or c.delivery_container
@@ -170,6 +214,7 @@ function S.reconcile(world)
    states[tag]='existing';S.repairShipment(q);S.restoreShipment(world,q)
    -- Repair old saved pack contracts without replacing the quest or progress.
    for _,chain in ipairs(S.chains)do for _,chapter in ipairs(chain.chapters)do if chapter.tag==tag then
+    clients.bind(chain.pack,q,world)
     q.Info.bReputationLevelRequirementSet=chapter.reputation_level_required~=false
     q.Info.ReputationLevelRequirement=chapter.reputation_level
     local objective=q.Objectives[1];local rules=objective.ValidationRules
@@ -192,6 +237,7 @@ end
 function S.install()
  for _,p in ipairs(R.packs)do if p.story_quests and p.story_quests.enabled then
   local chapters=assert(loadfile(p.root..'/story.lua'))();assert(#chapters==p.story_quests.count and #chapters<=100)
+  phone.add(p,chapters)
   for _,chapter in ipairs(chapters)do
    S.references[chapter.tag]=chapter.reference;S.byReference[chapter.reference]=chapter.tag;S.presets[chapter.tag]=configure(p,chapter)
   end
@@ -199,12 +245,25 @@ function S.install()
  end end
  S.ready=true
  if #S.chains>0 then
+  phone.installBranches()
   -- StartQuest is a native function: repair before it consumes a saved offer.
   -- This also covers immediate acceptance before the periodic reconcile/UI.
-  A.hook('/Script/CashCleanerSim.QuestSubsystem:StartQuest',function(context,id)
+  local start='/Script/CashCleanerSim.QuestSubsystem:StartQuest'
+  local function beforeStart(context,id)
    local subsystem=U.unwrap(context);local q=subsystem:FindQuestById(U.unwrap(id))
-   if U.valid(q)and S.owned(q)then S.restoreShipment(subsystem:GetWorld(),q)end
-  end)
+   if U.valid(q)and S.owned(q)then
+    S.restoreShipment(subsystem:GetWorld(),q)
+    phone.beforeStart(subsystem,q,savedTag(q.Info))
+   end
+  end
+  if phone.enabled()then
+   -- The native post hook exposes the result, so use the quest tracked in pre.
+   A.hook(start,beforeStart,function(context)
+    phone.afterStart(U.unwrap(context))
+   end)
+  else
+   A.hook(start,beforeStart)
+  end
   local pin='/Game/Core/UI/Smartphone/Applications/DarkNET/W_DarkNET_LocationPin.W_DarkNET_LocationPin_C'
   A.load(pin)
   A.hook(pin..':UpdateState',function(context)
@@ -215,6 +274,19 @@ function S.install()
    if U.valid(q)and S.owned(q)and U.valid(widget.Goal_RichText)then
     -- Use the widget's native FText copy; assigning a borrowed FText out-param
     -- through UE4SS can corrupt ownership during map unload.
+    if q.Objectives:GetArrayNum()>1 then
+     local lines={}
+     local rules=require('CFQuests').rules
+     each(q.Objectives,function(o)
+      each(o.ValidationRules,function(name)
+       local rule=rules[U.name(name):lower()]
+       if rule and rule.d then
+        lines[#lines+1]=tostring(o.DesiredMoneyValueV2.Value)..' '..rule.p.code..' in '..tostring(rule.d.value)..'s'
+       end
+      end)
+     end)
+     if #lines>0 then widget.Goal_RichText:SetText(FText(table.concat(lines,'; ')));return end
+    end
     widget.Goal_RichText:SetText(q.Objectives[1]:GetGoalDescription(U.tag('Quest.Objective.Format.DarkNET')))
    end
   end)

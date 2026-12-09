@@ -22,7 +22,6 @@ ICON_SIZE = (256, 256)
 ARTWORK_DIR = 'CollectionFrames'
 SET_LINK = 'frame-set.lua'
 SET_NAME = 'name.lua'
-RUNTIME_SCRIPTS = ('CFFrames.lua', 'CFCustomFrames.lua')
 
 
 def editor(parent, mode, get_sets, get_currencies=lambda: ()):
@@ -328,7 +327,6 @@ def stage_artwork(mod, project, packs, base_packs):
     drafts = {currency['id']: currency for currency in currencies(project)}
     legacy = read_settings(project)
     legacy_dir = mod / ARTWORK_DIR
-    has_artwork = False
     custom_regular_frames = set()
     groups = {}
     sets = set_catalog(project)
@@ -385,7 +383,6 @@ def stage_artwork(mod, project, packs, base_packs):
             stage_icon(directory, kind, pack['code'], settings)
         if (directory / 'regular.png').is_file():
             custom_regular_frames.add(pack_id)
-        has_artwork |= any((directory / f'{kind}.png').is_file() for kind in ARTWORK)
 
     for key, members in groups.items():
         directory = legacy_dir / key
@@ -410,15 +407,4 @@ def stage_artwork(mod, project, packs, base_packs):
 
     for kind in ARTWORK:
         (legacy_dir / f'{kind}.png').unlink(missing_ok=True)
-    scripts = mod / 'Scripts'
-    has_artwork = has_artwork or bool(groups)
-    studio = Path(__file__).resolve().parent
-    runtime = studio / 'FrameRuntime' if '__compiled__' in globals() else studio.parents[1] / 'Scripts'
-    # Always refresh the complete shared runtime, even when rebuilding an older
-    # package with automatic frames. Its manifest has one consistent script set.
-    runtime_scripts = RUNTIME_SCRIPTS
-    if any(not (runtime / name).is_file() for name in runtime_scripts):
-        raise DataError('Collection frame scripts are missing from this Studio installation')
-    for name in runtime_scripts:
-        shutil.copy2(runtime / name, scripts / name)
     return custom_regular_frames, groups

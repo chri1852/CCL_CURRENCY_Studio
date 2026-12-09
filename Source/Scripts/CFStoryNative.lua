@@ -17,10 +17,34 @@ local function fit(map,ctx)
  map:ForEach(function(tag,n)local name=U.tagName(tag);counts[name]=U.unwrap(n)end)
  for _,d in ipairs(ctx.rows)do local n=counts[d.tag]or 0;total=total+n*d.value;count=count+n end
  local minimum={};local pinned=ctx.c.denomination
- if pinned and pinned~=''then for _,d in ipairs(ctx.rows)do if d.tag==pinned then minimum[d.tag]=math.ceil(goal/d.value)end end end
+ if pinned and pinned~=''then
+  local required
+  for _,d in ipairs(ctx.rows)do if d.tag==pinned then required=d;break end end
+  assert(required,'Required story denomination is unavailable')
+  local unit=ctx.c.plastic_block and 1000 or(ctx.c.kind=='packs'and 100 or 1)
+  local needed=math.ceil(goal/(required.value*unit))*unit
+  local buffered=math.ceil(low/required.value)
+  -- Keep the buffer in the required denomination when it fits the budget.
+  local floor=buffered*required.value<=high and math.max(needed,buffered)or needed
+  local old=counts[pinned]or 0
+  minimum[pinned]=floor
+  if old<floor then counts[pinned]=floor;total=total+(floor-old)*required.value end
+ end
+ if ctx.c.objectives then
+  local denominations={}
+  for _,d in ipairs(ctx.rows)do denominations[d.tag]=d.value end
+  for _,objective in ipairs(ctx.c.objectives)do
+   local tag=objective.denomination
+   local value=assert(denominations[tag],'Required story denomination is unavailable')
+   local needed=math.ceil(objective.value/value)
+   local old=counts[tag]or 0
+   minimum[tag]=needed
+   if old<needed then counts[tag]=needed;total=total+(needed-old)*value end
+  end
+ end
  -- Native weights choose the mix. Keep low notes a small accent, then repair
  -- only the monetary remainder instead of replacing the game's distribution.
- if ctx.c.kind~='coins'and(not pinned or pinned=='')then
+ if ctx.c.kind~='coins'and not ctx.c.objectives and(not pinned or pinned=='')then
   local small=#ctx.rows>=3 and math.ceil(#ctx.rows/3)or 0
   for i=1,small do local d=ctx.rows[i];local old=counts[d.tag]or 0;local n=math.min(old,math.floor(count*.08/small));counts[d.tag]=n;total=total-(old-n)*d.value end
  end
@@ -36,7 +60,26 @@ local function fit(map,ctx)
   if n==0 and total+d.value<=high then n=1 end
   if n>0 then counts[d.tag]=(counts[d.tag]or 0)+n;total=total+n*d.value end
  end
+ -- A coarse native mix can leave a remainder that cannot be repaired greedily.
+ -- The authored plan already contains a valid exact requirement and buffer.
+ if (total<low or total>high)and (ctx.c.objectives or (pinned and pinned~=''))and ctx.c.kind~='coins'and ctx.c.primary and ctx.c.extra and #ctx.c.extra>0 then
+  counts={};total=0
+  for _,entries in ipairs({ctx.c.primary,ctx.c.extra})do for _,entry in ipairs(entries)do
+   counts[entry.denomination]=(counts[entry.denomination]or 0)+entry.count
+   total=total+entry.count*entry.value
+  end end
+ end
  assert(total>=low and total<=high,'Native story cannot supply genuine goal + 5-15% with these denominations')
+ if ctx.c.objectives then
+  for tag,needed in pairs(minimum)do assert((counts[tag]or 0)>=needed,'Native story underfunded a required denomination')end
+ end
+ if pinned and pinned~=''then
+  for _,d in ipairs(ctx.rows)do if d.tag==pinned then
+   ctx.requiredGenuine=(counts[pinned]or 0)*d.value/scale
+   assert(ctx.requiredGenuine>=ctx.c.value,'Native story underfunded the required denomination')
+   break
+  end end
+ end
  local remove={};map:ForEach(function(tag)remove[#remove+1]=U.tagName(tag)end)
  for _,tag in ipairs(remove)do map:Remove(U.tag(tag))end
  for _,d in ipairs(ctx.rows)do local n=counts[d.tag]or 0;if n>0 then map:Add(U.tag(d.tag),n)end end
@@ -120,7 +163,7 @@ function N.generate(world,q,p,c)
  end,debug.traceback)
  current=nil;for key,value in pairs(snapshot)do g[key]=value end
  assert(ok,err)
- U.log('Native story shipment '..p.code..' outer='..c.delivery_container..' genuine='..ctx.genuine..' required='..c.value)
+ U.log('Native story shipment '..p.code..' outer='..c.delivery_container..' genuine='..ctx.genuine..' required='..c.value..(ctx.requiredGenuine and ' matching='..ctx.requiredGenuine or ''))
  return ctx
 end
 return N
