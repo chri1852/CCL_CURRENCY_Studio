@@ -1,0 +1,592 @@
+{
+  "schema": 1,
+  "ordinary": 7,
+  "collectible": 8,
+  "templates": [
+    {
+      "id": "SM_10cCoin",
+      "title": "Round / small",
+      "category": "ordinary",
+      "asset": "/Game/Art/Objects/Coin/SM_10cCoin.SM_10cCoin",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 30,
+        "back": 30,
+        "rim": 192
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 194,
+          "triangles": 252,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 130,
+          "triangles": 124,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 66,
+          "triangles": 60,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 34,
+          "triangles": 28,
+          "uv_outside_unit_vertices": 3
+        }
+      ]
+    },
+    {
+      "id": "SM_1dCoin",
+      "title": "Round / largest",
+      "category": "ordinary",
+      "asset": "/Game/Art/Objects/Coin/SM_1dCoin.SM_1dCoin",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 30,
+        "back": 30,
+        "rim": 192
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 194,
+          "triangles": 252,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 130,
+          "triangles": 124,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 96,
+          "triangles": 60,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 34,
+          "triangles": 28,
+          "uv_outside_unit_vertices": 0
+        }
+      ]
+    },
+    {
+      "id": "SM_20PenceGBP",
+      "title": "Seven-sided / small",
+      "category": "ordinary",
+      "asset": "/Game/Art/Objects/Coin/GBP/SM_20PenceGBP.SM_20PenceGBP",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 33,
+        "back": 33,
+        "rim": 238
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 240,
+          "triangles": 304,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 130,
+          "triangles": 152,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 80,
+          "triangles": 76,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 44,
+          "triangles": 38,
+          "uv_outside_unit_vertices": 0
+        }
+      ]
+    },
+    {
+      "id": "SM_25cCoin",
+      "title": "Round / medium",
+      "category": "ordinary",
+      "asset": "/Game/Art/Objects/Coin/SM_25cCoin.SM_25cCoin",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 30,
+        "back": 30,
+        "rim": 192
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 194,
+          "triangles": 252,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 130,
+          "triangles": 124,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 66,
+          "triangles": 60,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 34,
+          "triangles": 28,
+          "uv_outside_unit_vertices": 4
+        }
+      ]
+    },
+    {
+      "id": "SM_50cCoin",
+      "title": "Round / large",
+      "category": "ordinary",
+      "asset": "/Game/Art/Objects/Coin/SM_50cCoin.SM_50cCoin",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 30,
+        "back": 30,
+        "rim": 192
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 194,
+          "triangles": 252,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 130,
+          "triangles": 124,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 66,
+          "triangles": 60,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 34,
+          "triangles": 28,
+          "uv_outside_unit_vertices": 3
+        }
+      ]
+    },
+    {
+      "id": "SM_50PenceGBP",
+      "title": "Seven-sided / large",
+      "category": "ordinary",
+      "asset": "/Game/Art/Objects/Coin/GBP/SM_50PenceGBP.SM_50PenceGBP",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 33,
+        "back": 33,
+        "rim": 238
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 240,
+          "triangles": 304,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 130,
+          "triangles": 152,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 79,
+          "triangles": 76,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 44,
+          "triangles": 38,
+          "uv_outside_unit_vertices": 1
+        }
+      ]
+    },
+    {
+      "id": "SM_50YenCoin",
+      "title": "Round / centre hole",
+      "category": "ordinary",
+      "asset": "/Game/Art/Objects/Coin/YEN/SM_50YenCoin.SM_50YenCoin",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 64,
+        "back": 64,
+        "rim": 256
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 324,
+          "triangles": 384,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 160,
+          "triangles": 192,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 100,
+          "triangles": 96,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 52,
+          "triangles": 48,
+          "uv_outside_unit_vertices": 1
+        }
+      ]
+    },
+    {
+      "id": "SM_RareCoin_AshokaLion",
+      "title": "AshokaLion / collectible",
+      "category": "collectible",
+      "asset": "/Game/Art/Objects/CollectibleCoin/SM_RareCoin_AshokaLion.SM_RareCoin_AshokaLion",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 46,
+        "back": 46,
+        "rim": 288
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 416,
+          "triangles": 380,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 320,
+          "triangles": 284,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 156,
+          "triangles": 94,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 76,
+          "triangles": 48,
+          "uv_outside_unit_vertices": 2
+        }
+      ]
+    },
+    {
+      "id": "SM_RareCoin_Edokoban",
+      "title": "Edokoban / collectible",
+      "category": "collectible",
+      "asset": "/Game/Art/Objects/CollectibleCoin/SM_RareCoin_Edokoban.SM_RareCoin_Edokoban",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 180,
+        "back": 180,
+        "rim": 600
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 642,
+          "triangles": 960,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 521,
+          "triangles": 720,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 177,
+          "triangles": 240,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 101,
+          "triangles": 120,
+          "uv_outside_unit_vertices": 0
+        }
+      ]
+    },
+    {
+      "id": "SM_RareCoin_Fugio",
+      "title": "Fugio / collectible",
+      "category": "collectible",
+      "asset": "/Game/Art/Objects/CollectibleCoin/SM_RareCoin_Fugio.SM_RareCoin_Fugio",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 432,
+        "back": 432,
+        "rim": 480
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 782,
+          "triangles": 1344,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 614,
+          "triangles": 1008,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 291,
+          "triangles": 470,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 123,
+          "triangles": 168,
+          "uv_outside_unit_vertices": 0
+        }
+      ]
+    },
+    {
+      "id": "SM_RareCoin_Legionnare",
+      "title": "Legionnare / collectible",
+      "category": "collectible",
+      "asset": "/Game/Art/Objects/CollectibleCoin/SM_RareCoin_Legionnare.SM_RareCoin_Legionnare",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 112,
+        "back": 112,
+        "rim": 668
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 554,
+          "triangles": 892,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 285,
+          "triangles": 446,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 151,
+          "triangles": 222,
+          "uv_outside_unit_vertices": 1
+        },
+        {
+          "level": 3,
+          "vertices": 90,
+          "triangles": 112,
+          "uv_outside_unit_vertices": 2
+        }
+      ]
+    },
+    {
+      "id": "SM_RareCoin_Liberty",
+      "title": "Liberty / collectible",
+      "category": "collectible",
+      "asset": "/Game/Art/Objects/CollectibleCoin/SM_RareCoin_Liberty.SM_RareCoin_Liberty",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 144,
+        "back": 144,
+        "rim": 480
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 490,
+          "triangles": 768,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 297,
+          "triangles": 460,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 203,
+          "triangles": 308,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 77,
+          "triangles": 96,
+          "uv_outside_unit_vertices": 2
+        }
+      ]
+    },
+    {
+      "id": "SM_RareCoin_Pirate",
+      "title": "Pirate / collectible",
+      "category": "collectible",
+      "asset": "/Game/Art/Objects/CollectibleCoin/SM_RareCoin_Pirate.SM_RareCoin_Pirate",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 48,
+        "back": 48,
+        "rim": 288
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 294,
+          "triangles": 384,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 230,
+          "triangles": 268,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 128,
+          "triangles": 154,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 52,
+          "triangles": 48,
+          "uv_outside_unit_vertices": 1
+        }
+      ]
+    },
+    {
+      "id": "SM_RareCoin_Pitcoin",
+      "title": "Pitcoin / collectible",
+      "category": "collectible",
+      "asset": "/Game/Art/Objects/CollectibleCoin/SM_RareCoin_Pitcoin.SM_RareCoin_Pitcoin",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0,
+      "triangle_counts": {
+        "front": 48,
+        "back": 48,
+        "rim": 288
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 294,
+          "triangles": 384,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 230,
+          "triangles": 268,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 130,
+          "triangles": 154,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 52,
+          "triangles": 48,
+          "uv_outside_unit_vertices": 1
+        }
+      ]
+    },
+    {
+      "id": "SM_RareCoin_RetroPixel",
+      "title": "RetroPixel / collectible",
+      "category": "collectible",
+      "asset": "/Game/Art/Objects/CollectibleCoin/SM_RareCoin_RetroPixel.SM_RareCoin_RetroPixel",
+      "independent_faces": true,
+      "shared_face_uv_fraction": 0.0008258540910139788,
+      "triangle_counts": {
+        "front": 149,
+        "back": 149,
+        "rim": 146
+      },
+      "lods": [
+        {
+          "level": 0,
+          "vertices": 734,
+          "triangles": 444,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 1,
+          "vertices": 435,
+          "triangles": 222,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 2,
+          "vertices": 221,
+          "triangles": 110,
+          "uv_outside_unit_vertices": 0
+        },
+        {
+          "level": 3,
+          "vertices": 94,
+          "triangles": 56,
+          "uv_outside_unit_vertices": 0
+        }
+      ]
+    }
+  ]
+}

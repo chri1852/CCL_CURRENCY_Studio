@@ -7,10 +7,31 @@ from studio_version import VERSION
 
 def main():
  p=argparse.ArgumentParser(description='Build a saved Currency Studio project')
- action=p.add_mutually_exclusive_group(required=True);action.add_argument('--build-project');action.add_argument('--install-package');action.add_argument('--clean-mod',action='store_true')
+ action=p.add_mutually_exclusive_group(required=True);action.add_argument('--build-project');action.add_argument('--install-package');action.add_argument('--clean-mod',action='store_true');action.add_argument('--export-coin');action.add_argument('--coin-template');action.add_argument('--roll-template',choices=('guide','blank'))
+ p.add_argument('--currency');p.add_argument('--coin-index',type=int,default=0);p.add_argument('--template-image',default='atlas-contours.png')
  p.add_argument('--game-folder');p.add_argument('--folder-only',action='store_true');p.add_argument('--output');p.add_argument('--release-name');p.add_argument('--report',required=True)
  args=p.parse_args();report=Path(args.report).resolve();report.parent.mkdir(parents=True,exist_ok=True)
  try:
+  if args.roll_template:
+   import coin_roll_artwork
+   if not args.output:raise ValueError('Specify --output PNG file.')
+   output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True);coin_roll_artwork.guide(blank=args.roll_template=='blank').save(output)
+   report.write_text(json.dumps(dict(result='PASS',compiled='__compiled__'in globals(),studio_version=VERSION,template=args.roll_template,output=str(output)),indent=2));return 0
+  if args.export_coin or args.coin_template:
+   import coin_artwork,shutil
+   if not args.output:raise ValueError('Specify --output PNG file.')
+   if args.coin_template:
+    if args.template_image not in coin_artwork.EXAMPLES.values():raise ValueError('Unknown template image.')
+    source=coin_artwork.template(args.coin_template)/args.template_image
+    output=Path(args.output);output.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,output)
+    details={'shape':args.coin_template,'template_image':args.template_image}
+   else:
+    project=load_project(args.export_coin);currencies=project['currencies']+list(project.get('base_edits',{}).values())
+    selected=[c for c in currencies if not args.currency or args.currency in(c.get('id'),c.get('code'))]
+    if len(selected)!=1:raise ValueError('Select one currency with --currency CODE.')
+    if args.coin_index<0:raise ValueError('Coin index must be zero or greater.')
+    coin=coin_artwork.rows(selected[0])[args.coin_index];coin_artwork.compose(coin,args.output);details={'shape':coin['shape']}
+   report.write_text(json.dumps(dict(result='PASS',compiled='__compiled__'in globals(),studio_version=VERSION,output=args.output,**details),indent=2));return 0
   if args.install_package or args.clean_mod:
    import game_install
    if not args.game_folder:raise ValueError('Specify --game-folder.')

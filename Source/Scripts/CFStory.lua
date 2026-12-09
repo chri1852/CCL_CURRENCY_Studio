@@ -64,9 +64,14 @@ local function configure(p,chapter)
   end end
  else request.CompositionGenerators[1]=generator(q,assert(R.denominations[chapter.denomination]),chapter.bill_count,chapter.wet)end
  end
- local o=q.Objectives[1];o.DesiredMoneyCurrency.TagName=FName(p.tag);o.DesiredMoneyValueV2.Value=chapter.value;o.DesiredMoneyValueV2.SubValue=0
- o.ValidationRules:Empty();o.ValidationRules[1]=FName(chapter.rule);o.ValidationRules[2]=FName('money-clean-dry')
- if chapter.container_rule then o.ValidationRules[3]=FName(chapter.container_rule);o.ValidationRules[4]=FName('no-fake')end
+  local o=q.Objectives[1];o.DesiredMoneyCurrency.TagName=FName(p.tag);o.DesiredMoneyValueV2.Value=chapter.value;o.DesiredMoneyValueV2.SubValue=chapter.sub_value or 0
+ o.ValidationRules:Empty();o.ValidationRules[1]=FName(chapter.rule)
+ -- Both stock rules explicitly require MoneyBill and reject every coin.
+ if chapter.kind~='coins'then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName('money-clean-dry')end
+ if chapter.container_rule then
+  o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName(chapter.container_rule)
+  if chapter.kind~='coins'then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName('no-fake')end
+ end
  local special=({no_marked='no-mark',no_goo='no-chemical-stained',no_ink='not-ink-stained'})[chapter.kind]
  if special then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName(special)end
  if chapter.trash then o.ValidationRules[o.ValidationRules:GetArrayNum()+1]=FName('no-trash')end
@@ -140,7 +145,7 @@ function S.restoreShipment(world,q)
   local c={};for key,value in pairs(chapter)do c[key]=value end
   local objective=q.Objectives[1]
   assert(U.tagName(objective.DesiredMoneyCurrency)==chain.pack.tag,'Saved story currency changed')
-  c.value=objective.DesiredMoneyValueV2.Value;c.denomination=''
+   c.value=objective.DesiredMoneyValueV2.Value;c.sub_value=objective.DesiredMoneyValueV2.SubValue;c.denomination=''
   each(objective.ValidationRules,function(name)
    local rule=require('CFQuests').rules[U.name(name):lower()]
    if rule and rule.p==chain.pack then

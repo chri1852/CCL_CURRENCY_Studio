@@ -6,7 +6,7 @@ LoopInGameThreadAfterFrames(30,function()
  if initialized then return true end
  local gi=H.GetGameInstance();if not U.valid(gi)then return end
  initialized=true
- local ok,err=xpcall(function()R.load(root);R.install(gi:GetWorld());V.install();require('CFPiles').install(gi:GetWorld());require('CFMachines').install();require('CFUI').install();require('CFSpawn').install();require('CFQuests').install();require('CFFrames').install()end,debug.traceback)
+ local ok,err=xpcall(function()R.load(root);R.install(gi:GetWorld());require('CFCoins').install(gi:GetWorld());V.install();require('CFPiles').install(gi:GetWorld());require('CFMachines').install();require('CFUI').install();require('CFSpawn').install();require('CFQuests').install();require('CFFrames').install()end,debug.traceback)
  if not ok then U.log('DISABLED: '..err)end
  return true
 end)

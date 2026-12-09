@@ -15,7 +15,7 @@ import custom_frame_generation
 import custom_frame_layout
 from builder import base_info,validate_project,composition_summary,pile_capacity,selected_base,selected_new,build,sha,MOD,FRONT,BACK,RIBBON
 from studio_version import VERSION,CREATOR
-import story_data,zip_import,banknotes,pile_budget
+import story_data,zip_import,banknotes,pile_budget,coin_data
 import package_io,game_install
 from build_tools import core_template
 from game_ui import GameStudioMixin
@@ -48,13 +48,18 @@ def workspace():
     return HERE
 
 class ArtworkViewer(tk.Toplevel):
-    def __init__(self,parent,image,title):
+    def __init__(self,parent,image,title,save_name=None):
         super().__init__(parent)
         self.title(title+' · Image viewer');self.transient(parent);self.geometry('1000x680');self.minsize(500,360)
         self.original=image.copy();self.zoom=1.0;self.fitted=True;self.offset=(0,0)
         self.max_zoom=min(8.0,8192/max(image.size),(16000000/(image.width*image.height))**.5)
         bar=ttk.Frame(self,padding=8);bar.pack(fill='x');self.zoom_text=tk.StringVar()
         for text,command in(('-',lambda:self.set_zoom(self.zoom/1.25)),('+',lambda:self.set_zoom(self.zoom*1.25)),('Fit',self.fit),('100%',lambda:self.set_zoom(1.0))):ttk.Button(bar,text=text,command=command,width=7).pack(side='left',padx=(0,6))
+        if save_name:
+            def save():
+                path=filedialog.asksaveasfilename(parent=self,title='Save original PNG',initialfile=save_name,defaultextension='.png',filetypes=[('PNG image','*.png')])
+                if path:self.original.save(path,format='PNG')
+            ttk.Button(bar,text='Save PNG…',command=save).pack(side='left',padx=4)
         ttk.Label(bar,textvariable=self.zoom_text).pack(side='left',padx=10)
         ttk.Label(bar,text='Mouse wheel: zoom · Drag: move',style='Muted.TLabel').pack(side='right')
         body=ttk.Frame(self);body.pack(fill='both',expand=True);body.rowconfigure(0,weight=1);body.columnconfigure(0,weight=1)
@@ -137,6 +142,9 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
 
     def _workspace(self):return workspace()
 
+    def artwork_viewer(self,image,title,save_name=None):
+        return ArtworkViewer(self,image,title,save_name=save_name)
+
     def _layout(self):
         top=ttk.Frame(self,padding=(24,18));top.pack(fill='x');self.top_bar=top
         ttk.Label(top,text='Currency Studio',style='Title.TLabel').pack(side='left')
@@ -199,6 +207,9 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         for key in('symbol','icon_image'):self.vars[key].trace_add('write',self.preview_icon)
         ttk.Label(self.currency_tab,text="Currencies automatically join quests, T3, the scanner, packs and piles.",style='Muted.TLabel',wraplength=720).grid(row=15,column=0,columnspan=2,sticky='w',pady=12)
         self._notes_layout();self._build_layout();self._composition_layout();self._quests_layout()
+        from coin_ui import CoinEditor
+        self.coin_editor=CoinEditor(self)
+        for tab in self.tabs.tabs():self.tabs.tab(tab,text=self.tabs.tab(tab,'text').strip())
         self.tabs.bind('<<NotebookTabChanged>>',self.tab_changed)
         bottom=ttk.Frame(self,padding=(24,14));bottom.pack(side='bottom',fill='x',before=body);ttk.Label(bottom,textvariable=self.status,wraplength=1120).pack(anchor='w')
 
@@ -393,7 +404,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.composition_front=self.composition_previews['front'];self.composition_back=self.composition_previews['back']
 
     def editing_enabled(self,enabled):
-        for tab in(self.currency_tab,self.notes_tab,self.collection_frame_tab):self.tabs.tab(tab,state='normal'if enabled else'disabled')
+        for tab in(self.currency_tab,self.notes_tab,self.collection_frame_tab,self.coin_editor.tab):self.tabs.tab(tab,state='normal'if enabled else'disabled')
 
     def editing_currency(self):
         return self.base_edits[self.editing_base]if self.editing_base else self.currencies[self.current]if self.current is not None else None
@@ -405,6 +416,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
     def new_package(self):
         core=core_template()
         self.currencies=[];self.base_edits={};self.editing_base=None;self.current=None;self.note_index=None;self.frame_sets={}
+        self.coin_editor.load(None)
         self.base_selection={};self.story_choices={};self.story_widgets={};self.loaded_base_path=None
         self.base_path.set(str(core));self.refresh_list();self.table.delete(*self.table.get_children());self.clear_note();self.editing_enabled(False)
         self.load_base(silent=True);self.tabs.select(self.composition_tab);self.status.set('Empty package ready. Add your first currency; no previous mod ZIP is needed.')
@@ -420,6 +432,10 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             cache=workspace()/'StudioBaseCache'/self.base['sha256']/id;cache.mkdir(parents=True,exist_ok=True)
             p={k:original[k]for k in('id','code','name','symbol','usd_rate')};p['native']=original.get('native',False);p['notes']=[]
             with package_io.open_package(self.loaded_base_path)as z:
+                import coin_assets
+                p['coins']=coin_assets.import_sources(original,z,MOD,cache/'Coins')
+                import coin_roll_artwork
+                coin_roll_artwork.import_currency(p,original,z,MOD,cache/'Coins')
                 custom_frame_generation.import_artwork(p, z, MOD, cache)
                 if original.get('icon'):
                     icon=cache/'CurrencyIcon.png';icon.write_bytes(z.read(MOD+'/CurrencyPacks/'+id+'/'+original['icon']));p['icon_image']=str(icon)
@@ -441,6 +457,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             custom_frame_generation.migrate_currency(p, self.frame_sets)
             self.base_edits[id]=p
         self.current=None;self.editing_base=id;self.note_index=None;p=self.base_edits[id];self.editing_enabled(True)
+        self.coin_editor.load(p)
         custom_frame_generation.restore(p, self.collection_frame_generation, self.frame_layout)
         for key in('id','code','name','symbol','icon_image','usd_rate','credits'):self.vars[key].set(str(p.get(key,'')))
         for key in('id','code'):self.identity_entries[key].state(['disabled'])
@@ -458,6 +475,9 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.refresh_composition();self.refresh_quests();self.status.set('Restored the original currency from the base ZIP.')
 
     def tab_changed(self,event=None):
+        if self.tabs.select()==str(self.coin_editor.tab):
+            p=self.editing_currency()
+            if self.coin_editor.currency is not p:self.coin_editor.load(p)
         if self.tabs.select()==str(self.collection_frame_tab) and self.editing_currency() is not None:
             self.store_currency();self.frame_layout.refresh_sets();self.frame_layout.load(self.editing_currency())
         if self.tabs.select()==str(self.composition_tab):self.store_currency();self.refresh_composition()
@@ -512,7 +532,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         ttk.Label(editor,textvariable=self.quest_range_status,style='Muted.TLabel',wraplength=780).grid(row=7,column=0,columnspan=3,sticky='w',padx=4,pady=(4,0))
         self.quest_status=tk.StringVar(value='Choose a base ZIP to configure story quests.')
         ttk.Label(f,textvariable=self.quest_status,style='Muted.TLabel',wraplength=830).pack(anchor='w',pady=(12,6))
-        ttk.Label(f,text='Story identity and progress stay authored. The game generates delivery contents at runtime: banknotes, packs, contamination and optional trash. Incoming and required return containers are independent. Genuine money covers the goal plus 5–15%; special bills are extra. Preview quantities are estimates.',style='Muted.TLabel',wraplength=830).pack(anchor='w')
+        ttk.Label(f,text='Story identity and progress stay authored. The game generates delivery contents at runtime: banknotes, packs, contamination and optional trash. Incoming and required return containers are independent. Genuine money covers the goal plus 5–15%; special bills are extra. Coin quests request 200–2,000 currency units; deliveries use the game generator. Currencies with coins add a small coin filler to bill shipments. Preview quantities are estimates.',style='Muted.TLabel',wraplength=830).pack(anchor='w')
 
     def select_quest_chapter(self,event=None):
         selection=self.quest_preview.selection();item=self.quest_chapters.get(selection[0])if selection else None
@@ -526,6 +546,9 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             self.quest_range_status.set('')
             return
         pack,chapter=item;choice=self.story_choices.get(pack['id'],{});index=chapter['chapter']-1
+        coin_only=chapter['kind']=='coins'
+        for key in('plastic_block','marked_percent','fake_percent'):
+            self.quest_controls[key].configure(state='disabled'if coin_only else'readonly')
         overrides=choice.get('chapters',[]);override=overrides[index]if index<len(overrides)else{}
         self.quest_title.set(chapter['title'])
         self.quest_chat_button.configure(text='Edit phone chat…'if 'phone_chat'in override else'Add phone chat…')
@@ -533,8 +556,11 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.quest_fields['kind'].set(story_data.TASK_LABELS[override['kind']]if 'kind'in override else'Random quest type');self.quest_fields['level'].set(str(chapter['reputation_level'])if 'reputation_level'in override else'Automatic')
         level_hint='Entry level '+str(chapter['reputation_level'])if chapter['chapter']==1 else('Manual level '+str(chapter['reputation_level'])if chapter.get('reputation_level_required',True)else'Unlocks after the previous quest; no extra level requirement')
         self.quest_range_status.set('Automatic amount range: '+format(chapter['amount_min'],',')+'–'+format(chapter['amount_max'],',')+'. '+level_hint+'. Manual amounts override this range.')
-        self.quest_controls['denomination'].configure(values=('Random requirement','Any included denomination')+tuple(format(d['value'],',')for d in pack.get('denominations',pack.get('notes',[]))))
-        mode=override.get('denomination','random');self.quest_fields['denomination'].set('Random requirement'if mode=='random'else'Any included denomination'if mode=='any'else format(mode,','))
+        if coin_only:self.quest_range_status.set('Coin collection: 200–2,000 currency units in coins, plus 5–15% genuine value. '+level_hint+'. Choose any included coin or a specific coin denomination; the game selects the shipment mix.')
+        self.quest_controls['amount'].configure(values=('Automatic amount',)+tuple(format(n,',')for n in(story_data.COIN_AMOUNTS if coin_only else story_data.AMOUNTS)))
+        denominations=tuple('Coin '+coin_data.amount(c)for c in story_data.coin_rows(pack))if coin_only else tuple(format(d['value'],',')for d in pack.get('denominations',pack.get('notes',[])))
+        self.quest_controls['denomination'].configure(values=('Random requirement','Any included denomination')+denominations)
+        mode=override.get('denomination','random');self.quest_fields['denomination'].set('Random requirement'if mode=='random'else'Any included denomination'if mode=='any'else 'Coin '+coin_data.amount({'minor_units':int(mode[5:])})if isinstance(mode,str)and mode.startswith('coin:')else format(mode,','))
         container=override.get('container','random');self.quest_fields['container'].set('Random container'if container=='random'else story_data.CONTAINERS[container][0])
         delivery=override.get('delivery_container','random');self.quest_fields['delivery_container'].set('Random container'if delivery=='random'else story_data.CONTAINERS[delivery][0]);self.quest_trash.set(override.get('trash',False))
         for key in('marked_percent','fake_percent'):self.quest_fields[key].set(str(override[key])if key in override else'Automatic')
@@ -578,12 +604,16 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         kind=self.quest_fields['kind'].get()
         if kind=='Random quest type':row.pop('kind',None)
         else:row['kind']=next(k for k,v in story_data.TASK_LABELS.items()if v==kind)
+        if 'amount'in row and row['amount']not in(story_data.COIN_AMOUNTS if row.get('kind',chapter['kind'])=='coins'else story_data.AMOUNTS):row.pop('amount',None)
+        if row.get('kind')and row['kind']!=chapter['kind']:row['denomination']='random'
         if self.quest_fields['level'].get()=='Automatic':row.pop('reputation_level',None)
         else:row['reputation_level']=int(self.quest_fields['level'].get())
-        mode=self.quest_fields['denomination'].get();row['denomination']='random'if mode=='Random requirement'else'any'if mode=='Any included denomination'else int(mode.replace(',',''))
+        mode=self.quest_fields['denomination'].get();denomination='random'if mode=='Random requirement'else'any'if mode=='Any included denomination'else 'coin:'+coin_data.key({'value':mode[5:]})if mode.startswith('Coin ')else int(mode.replace(',',''))
+        if not(row.get('kind')and row['kind']!=chapter['kind']):row['denomination']=denomination
         container=self.quest_fields['container'].get();row['container']='random'if container=='Random container'else next(k for k,v in story_data.CONTAINERS.items()if v[0]==container)
         delivery=self.quest_fields['delivery_container'].get();row['delivery_container']='random'if delivery=='Random container'else next(k for k,v in story_data.CONTAINERS.items()if v[0]==delivery);row['trash']=self.quest_trash.get()
         row['plastic_block']=self.quest_fields['plastic_block'].get()=='Plastic-wrapped blocks'
+        if row.get('kind')=='coins':row['plastic_block']=False
         for key in('marked_percent','fake_percent'):
             if self.quest_fields[key].get()=='Automatic':row.pop(key,None)
             else:row[key]=int(self.quest_fields[key].get())
@@ -668,16 +698,23 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                 for chapter in chapters:
                     iid='quest:'+p['id']+':'+str(chapter['chapter']);self.quest_chapters[iid]=(p,chapter)
                     level=chapter['reputation_level']if chapter.get('reputation_level_required',True)else'After previous'
-                    self.quest_preview.insert('','end',iid=iid,values=(chapter['title'],story_data.TASK_LABELS[chapter['kind']],format(chapter['value'],',')+' '+p['code'],level,str(chapter['crypto'])+' crypto · '+str(chapter['reputation'])+' rep',chapter['delivery_container_label']+' → '+chapter['container_label'],'Game generated + 5–15% genuine',str(chapter['chapter'])+' / '+str(len(chapters))))
+                    amount=chapter['value']+chapter.get('sub_value',0)/100
+                    amount_label=(format(amount,',.2f')+' '+p['code']+' in coins')if chapter['kind']=='coins'else format(chapter['value'],',')+' '+p['code']
+                    shipment='Coins + 5–15% genuine'if chapter['kind']=='coins'else'Game generated + 5–15% genuine'+(' · '+str(chapter['coin_filler'])+' coins'if chapter.get('coin_filler')else'')
+                    self.quest_preview.insert('','end',iid=iid,values=(chapter['title'],story_data.TASK_LABELS[chapter['kind']],amount_label,level,str(chapter['crypto'])+' crypto · '+str(chapter['reputation'])+' rep',chapter['delivery_container_label']+' → '+chapter['container_label'],shipment,str(chapter['chapter'])+' / '+str(len(chapters))))
                     total+=1
             supported=self.base and self.base.get('story_support',False)
-            self.quest_status.set(str(total)+' story quests in this ZIP. Only included currencies and banknotes are used.'if supported else'Story quests require a 0.3.0+ base. Earlier bases can still build currencies with story quests disabled.')
+            self.quest_status.set(str(total)+' story quests in this ZIP. Only included currencies, banknotes and coins are used.'if supported else'Story quests require a 0.3.0+ base. Earlier bases can still build currencies with story quests disabled.')
         except Exception as e:self.quest_status.set(str(e))
         if focus in self.quest_chapters:self.quest_preview.selection_set(focus)
         self.select_quest_chapter()
 
     def base_choice(self,p):
         return self.base_selection.get(p['id'],{'enabled':True,'denominations':[banknotes.key(d)for d in p['denominations']]})
+
+    def composition_coins(self,p,source):
+        edit=self.base_edits.get(p['id'],{})if source=='base'else p
+        return edit.get('coins',p.get('coins',[]))
 
     def refresh_composition(self):
         selected=self.composition.selection();focus=selected[0]if selected else None
@@ -686,30 +723,40 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             for i,p in enumerate(packs):
                 notes=p['denominations']if source=='base'else p['notes'];choice=self.base_choice(p)if source=='base'else p
                 flags=[choice.get('enabled',True)and(banknotes.key(d)in choice.get('denominations',[banknotes.key(n)for n in notes])if source=='base'else d.get('enabled',True))for d in notes]
-                count=sum(flags);mark='☑'if notes and count==len(notes)else'◩'if count else'☐'
+                coins=self.composition_coins(p,source)
+                coin_flags=[choice.get('enabled',True)and c.get('enabled',True)and(source!='base'or coin_data.key(c)in choice.get('coins',[coin_data.key(n)for n in coins]))for c in coins]
+                count=sum(flags);coin_count=sum(coin_flags);total=len(notes)+len(coins);chosen=count+coin_count
+                mark=('☑'if chosen==total else'◩')if chosen else'☐'
                 root=source+':'+str(i);self.composition_rows[root]=(source,i,None)
-                self.composition.insert('','end',iid=root,text=p.get('code','')+' · '+p.get('name',''),open=True,values=(mark,"From base"if source=='base'else"New",str(count)+' / '+str(len(notes))+" notes"))
+                self.composition.insert('','end',iid=root,text=p.get('code','')+' · '+p.get('name',''),open=True,values=(mark,"From base"if source=='base'else"New",str(count)+' / '+str(len(notes))+" notes"+(' · '+str(coin_count)+' / '+str(len(coins))+' coins'if coins else'')))
                 for j,d in enumerate(notes):
                     row=root+':'+str(j);self.composition_rows[row]=(source,i,j)
                     details=("Prepared artwork and UV"if source=='base'else"Images: "+("selected"if d.get('atlas')or(d.get('front')and d.get('back'))else"not selected"))+(' · Collectible'if d.get('collectible')else'')
                     self.composition.insert(root,'end',iid=row,text=str(d.get('value','?'))+' '+p.get('symbol',p.get('code','')),values=('☑'if flags[j]else'☐',"From base"if source=='base'else"New",details))
+                for j,c in enumerate(coins):
+                    row=root+':coin:'+str(j);self.composition_rows[row]=(source,i,('coin',j))
+                    details='Coin · '+c.get('shape','')+(' · Relief'if c.get('normal')or c.get('relief',{}).get('mode','flat')!='flat'else'')
+                    self.composition.insert(root,'end',iid=row,text='Coin · '+coin_data.amount(c)+' '+p.get('symbol',p.get('code','')),values=('☑'if coin_flags[j]else'☐',"From base"if source=='base'else"New",details))
         if focus in self.composition_rows:self.composition.selection_set(focus);self.composition_preview()
         else:
-            self.composition_info.set('Select a banknote to preview its artwork.');self.composition_photos=[]
+            self.composition_info.set('Select a banknote or coin to preview its artwork.');self.composition_photos=[]
             self.clear_composition_previews()
         if self.base:
             try:
                 s=composition_summary({'currencies':self.currencies,'base_selection':self.base_selection,'base_edits':self.base_edits},self.base)
-                self.counts.set('In ZIP: '+str(s['total_currencies'])+' currencies · '+str(s['slots'])+'/'+str(pile_capacity(self.base))+' denominations  |  Base '+self.base['version'])
+                self.counts.set('In ZIP: '+str(s['total_currencies'])+' currencies · '+str(s['slots'])+'/'+str(pile_capacity(self.base))+' banknote slots · '+str(s['coins'])+'/64 coins  |  Base '+self.base['version'])
                 self.update_build_budget(s['slots'])
             except Exception as e:self.counts.set(str(e))
 
     def select_all(self,enabled):
         self.store_currency()
-        for p in self.base_packs():self.base_selection[p['id']]={'enabled':enabled,'denominations':[banknotes.key(d)for d in p['denominations']]}
+        for p in self.base_packs():
+            coins=self.composition_coins(p,'base');self.base_selection[p['id']]={'enabled':enabled,'denominations':[banknotes.key(d)for d in p['denominations']],'coins':[coin_data.key(c)for c in coins]}
+            for c in self.base_edits.get(p['id'],{}).get('coins',[]):c['enabled']=enabled
         for p in self.currencies:
             p['enabled']=enabled
             for n in p['notes']:n['enabled']=enabled
+            for c in p.get('coins',[]):c['enabled']=enabled
         self.refresh_composition()
 
     def composition_click(self,event):
@@ -724,26 +771,32 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
 
     def toggle_composition(self,row):
         self.store_currency();source,i,j=self.composition_rows[row]
+        is_coin=isinstance(j,tuple);index=j[1]if is_coin else j
         if source=='base':
-            p=self.base_packs()[i];choice=copy.deepcopy(self.base_choice(p));tags=[banknotes.key(d)for d in p['denominations']];included=choice.get('denominations',tags)
-            if j is None:choice={'enabled':not(choice.get('enabled',True)and bool(included)),'denominations':tags}
+            p=self.base_packs()[i];choice=copy.deepcopy(self.base_choice(p));tags=[banknotes.key(d)for d in p['denominations']];coins=self.composition_coins(p,'base');coin_tags=[coin_data.key(c)for c in coins];included=choice.get('denominations',tags);coin_included=choice.get('coins',coin_tags)
+            if j is None:
+                choice={'enabled':not(choice.get('enabled',True)and(bool(included)or bool(coin_included))),'denominations':tags,'coins':coin_tags}
+                for c in self.base_edits.get(p['id'],{}).get('coins',[]):c['enabled']=True
             else:
-                chosen=set(included)if choice.get('enabled',True)else set();tag=tags[j]
+                chosen=set(coin_included if is_coin else included)if choice.get('enabled',True)else set();tag=(coin_tags if is_coin else tags)[index]
+                if is_coin and not coins[index].get('enabled',True):chosen.discard(tag)
                 if tag in chosen:chosen.remove(tag)
                 else:chosen.add(tag)
-                choice={'enabled':True,'denominations':[t for t in tags if t in chosen]}
+                keep_notes=included if choice.get('enabled',True)else[];keep_coins=coin_included if choice.get('enabled',True)else[]
+                choice={'enabled':True,'denominations':keep_notes if is_coin else[t for t in tags if t in chosen],'coins':[t for t in coin_tags if t in chosen]if is_coin else keep_coins}
+                if is_coin:coins[index]['enabled']=True
             self.base_selection[p['id']]=choice
         else:
             p=self.currencies[i]
             if j is None:
-                enable=not(p.get('enabled',True)and any(n.get('enabled',True)for n in p['notes']));p['enabled']=enable
+                enable=not(p.get('enabled',True)and any(n.get('enabled',True)for n in p['notes']+p.get('coins',[])));p['enabled']=enable
                 if enable:
-                    for n in p['notes']:n['enabled']=True
+                    for n in p['notes']+p.get('coins',[]):n['enabled']=True
             else:
                 if not p.get('enabled',True):
-                    for n in p['notes']:n['enabled']=False
+                    for n in p['notes']+p.get('coins',[]):n['enabled']=False
                     p['enabled']=True
-                n=p['notes'][j];n['enabled']=not n.get('enabled',True)
+                n=(p.get('coins',[])if is_coin else p['notes'])[index];n['enabled']=not n.get('enabled',True)
         self.refresh_composition()
 
     def resize_composition_previews(self,event):
@@ -779,6 +832,17 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.composition_info.set(p.get('name','')+' · '+p.get('code','')+" · USD per unit: "+str(p.get('usd_rate',''))+(" · From the base; included data is preserved."if source=='base'else" · Edit using the New currencies list on the left."))
         self.clear_composition_previews()
         if j is None:return
+        if isinstance(j,tuple):
+            import coin_artwork,coin_assets
+            c=self.composition_coins(p,source)[j[1]]
+            if source=='base'and'coins'not in self.base_edits.get(p['id'],{}):
+                cache=workspace()/'StudioBaseCache'/self.base['sha256']/p['id']/'CoinPreview'
+                with package_io.open_package(self.loaded_base_path)as z:c=coin_assets.import_sources({'id':p['id'],'coins':[c]},z,MOD,cache)[0]
+            self.composition_info.set(p.get('name','')+' · Coin '+coin_data.amount(c)+' '+p.get('symbol','')+' · '+c['shape'])
+            for side in('front','back'):
+                try:self.composition_images[side]=coin_artwork.preview(c,side)
+                except Exception:self.composition_previews[side].configure(text='No '+side+' coin artwork')
+            self.render_composition_previews();self.composition_canvas.yview_moveto(0);return
         n=(p['denominations']if source=='base'else p['notes'])[j];package=self.loaded_base_path if source=='base'else None
         if source=='base'and p['id']in self.base_edits:
             n=next(x for x in self.base_edits[p['id']]['notes']if banknotes.identity(x)==banknotes.identity(n));package=None
@@ -874,19 +938,24 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         if self.currencies:self.show_currency(0)
         else:
             self.refresh_list();self.table.delete(*self.table.get_children());self.editing_enabled(False)
+            self.coin_editor.load(None)
             for var in self.vars.values():var.set('')
             self.clear_note();self.tabs.select(self.composition_tab);self.status.set("Currency removed from this project.")
         self.refresh_composition();self.refresh_quests()
     def refresh_list(self):
         self.list.delete(*self.list.get_children())
-        for index,p in enumerate(self.currencies):self.list.insert('','end',iid=str(index),text=('[Game] 'if p.get('native')else'')+p['code']+'  ·  '+str(len(p['notes']))+" notes")
+        for index,p in enumerate(self.currencies):
+            counts=[]
+            if p['notes']or not p.get('coins'):counts.append(str(len(p['notes']))+' notes')
+            if p.get('coins'):counts.append(str(len(p['coins']))+' coins')
+            self.list.insert('','end',iid=str(index),text=('[Game] 'if p.get('native')else'')+p['code']+'  ·  '+', '.join(counts))
         if self.current is not None:self.list.selection_set(str(self.current));self.list.see(str(self.current))
     def select_currency(self,event=None):
         selected=self.list.selection()
         if selected:
             index=int(selected[0])
             if index!=self.current:self.store_currency();self.show_currency(index)
-            if self.tabs.select()!=str(self.collection_frame_tab):self.tabs.select(self.currency_tab)
+            if self.tabs.select()not in(str(self.collection_frame_tab),str(self.coin_editor.tab)):self.tabs.select(self.currency_tab)
     def store_currency(self):
         p=self.editing_currency()
         if p is None:return
@@ -899,6 +968,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.editing_base=None
         for key in('id','code'):self.identity_entries[key].state(['!disabled'])
         self.editing_enabled(True);self.current=index;self.note_index=None;p=self.currencies[index]
+        self.coin_editor.load(p)
         custom_frame_generation.restore(p, self.collection_frame_generation, self.frame_layout)
         for key in('id','code','name','symbol','icon_image','usd_rate','credits'):self.vars[key].set(str(p.get(key,'')))
         self.refresh_list();self.refresh_notes()
@@ -1058,6 +1128,8 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                             if src.resolve()!=dest.resolve():shutil.copy2(src,dest)
                             note[key]=dest.relative_to(target.parent).as_posix()
             custom_frame_generation.copy_project_images(p, target.parent, assets)
+            import coin_artwork
+            coin_artwork.copy_project_images(p,target.parent,assets)
             story_data.darknet_clients.copy_project_images(p,target.parent,assets)
             base_path=self.base_path.get()
             if base_path:
@@ -1077,7 +1149,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                 if p.get(key):var.set(p[key])
             self.refresh_list();self.table.delete(*self.table.get_children())
             if self.currencies:self.show_currency(0)
-            else:self.editing_enabled(False)
+            else:self.editing_enabled(False);self.coin_editor.load(None)
             self.load_base(silent=True);self.tabs.select(self.composition_tab)
             self.status.set("Project opened: "+Path(name).name)
         self.guarded(run)
@@ -1115,7 +1187,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.after(100,self._events)
 
 if __name__=='__main__':
-    if any(arg in sys.argv for arg in('--build-project','--install-package','--clean-mod')):
+    if any(arg in sys.argv for arg in('--build-project','--install-package','--clean-mod','--export-coin','--coin-template','--roll-template')):
         import studio_cli
         raise SystemExit(studio_cli.main())
     Studio().mainloop()

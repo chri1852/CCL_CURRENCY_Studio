@@ -33,6 +33,7 @@ function UI.install()
   local array=U.unwrap(out);local seen={}
   for i=1,array:GetArrayNum()do seen[U.tagName(array[i])]=true end
   for _,p in ipairs(R.packs)do
+   for i=#(p.coins or{}),1,-1 do local d=p.coins[i];if not seen[d.tag]then array[array:GetArrayNum()+1]=U.tag(d.tag);seen[d.tag]=true end end
    for i=#p.denominations,1,-1 do
     local d=p.denominations[i]
     if not seen[d.tag]then array[array:GetArrayNum()+1]=U.tag(d.tag);seen[d.tag]=true end

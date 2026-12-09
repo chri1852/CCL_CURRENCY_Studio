@@ -1,10 +1,11 @@
-local U=require('CFUtil');local A=require('CFAssets');local R=require('CFRegistry')
+local H=require('UEHelpers');local U=require('CFUtil');local A=require('CFAssets');local R=require('CFRegistry')
 local Q={rules={},activities={}};local prefix='/Game/Core/Quests/Generation/BP_QuestGenerator.BP_QuestGenerator_C:'
-local kinds={bills='MoneyBill',packs='MoneyPack',blocks='MoneyWrappedBlock'}
+local kinds={bills='MoneyBill',packs='MoneyPack',blocks='MoneyWrappedBlock',coins='Coin'}
 local function each(array,fn)for i=1,array:GetArrayNum()do fn(U.unwrap(array[i]),i)end end
 local function coinCurrency(world)
  local candidates={}
- for _,code in ipairs({'USD','EUR','JPY','GBP'})do
+ local codes={'USD','EUR','JPY','GBP'};for _,p in ipairs(R.customPacks)do if #(p.coins or{})>0 then codes[#codes+1]=p.code end end
+ for _,code in ipairs(codes)do
   local map={};R.lib:GetCoinDenominationsByCurrency(U.tag('Object.Property.Denomination.'..code),world,map)
   local entries=map.Denomination;local available=false
   if type(entries)=='table'then available=next(entries)~=nil
@@ -22,14 +23,14 @@ local function selected(rules)
  end)
  return found
 end
-function Q.ruleName(p,kind,d)return 'cf-'..p.id:lower()..'-'..kind..(d and'-'..d.value or'')end
+function Q.ruleName(p,kind,d)return 'cf-'..p.id:lower()..'-'..kind..(d and'-'..(kind=='coins'and d.minor_units or d.value)or'')end
 local function query(p,d,kind)
  local tags={};local function add(name)tags[#tags+1]=U.tag(name);return #tags-1 end
  local typeIndex=add('Object.Specific.'..kinds[kind]);local valueIndex=add(d and d.tag or p.tag)
  local excluded={add('Object.Type.Container')}
  for _,name in ipairs({'USD','EUR','JPY','GBP'})do if name~=p.code then excluded[#excluded+1]=add('Object.Property.Denomination.'..name)end end
  for _,other in ipairs(R.packs)do if other~=p then excluded[#excluded+1]=add(other.tag)end end
- if d then for _,other in ipairs(p.counter_denominations or p.denominations)do if other.tag~=d.tag then excluded[#excluded+1]=add(other.tag)end end end
+ if d then for _,other in ipairs(kind=='coins'and p.coins or(p.counter_denominations or p.denominations))do if other.tag~=d.tag then excluded[#excluded+1]=add(other.tag)end end end
  -- Native query encoding: AllExpr(AllTags(type, denomination), NoTags(others)).
  local tokens={0,1,5,2,2,2,typeIndex,valueIndex,3,#excluded}
  for _,index in ipairs(excluded)do tokens[#tokens+1]=index end
@@ -99,9 +100,10 @@ function Q.install()
  end)
  for _,p in ipairs(R.packs)do
   for kind in pairs(kinds)do
-    for i=0,#p.counter_denominations do
-     local d=i>0 and p.counter_denominations[i]or nil;local name=Q.ruleName(p,kind,d)
-    local label=(kind=='bills'and'In 'or kind=='packs'and'Bound in packs of 'or'Wrapped in blocks of ')..'<terms>'..p.code..(d and' '..d.value or' bills')..'</>'
+    local rows=kind=='coins'and(p.coins or{})or p.counter_denominations
+    for i=0,#rows do
+     local d=i>0 and rows[i]or nil;local name=Q.ruleName(p,kind,d)
+    local label=(kind=='coins'and'In coins of 'or kind=='bills'and'In 'or kind=='packs'and'Bound in packs of 'or'Wrapped in blocks of ')..'<terms>'..p.code..(d and' '..(kind=='coins'and(d.value+d.sub_value/100)or d.value)or(kind=='coins'and' coins'or' bills'))..'</>'
     -- Initialize FText through native map-value construction. On this UE4SS/UE5.4
     -- build, assigning Description through a borrowed ForEach struct corrupts
     -- text ownership and crashes the engine's text cleanup during process exit.
@@ -137,6 +139,21 @@ function Q.install()
   end
  end
  Q.activities.SortMoney=activity
+ -- Keep the stock coin activity and its native generation/delivery machinery.
+ -- Add currency-wide routes; no banknote denomination or USD roll shorthand.
+ local coinActivity=A.load('/Game/Core/Quests/Generation/Activities/BP_QuestActivity_CoinsSort.BP_QuestActivity_CoinsSort_C'):GetCDO()
+ for _,p in ipairs(R.packs)do if #(p.coins or{})>0 then
+  local name=FName(Q.ruleName(p,'coins'))
+  coinActivity.DefaultRulePool[coinActivity.DefaultRulePool:GetArrayNum()+1]={Rule=name,Weight=1,RequiredReputationLevel=1}
+  local i=coinActivity.Routes:GetArrayNum()+1
+  coinActivity.Routes[i]={Weight=10,RequiredReputationLevel=1};coinActivity.Routes[i].rules[1]=name
+  for _,d in ipairs(p.coins)do
+   local j=coinActivity.Routes:GetArrayNum()+1
+   coinActivity.Routes[j]={Weight=10,RequiredReputationLevel=1};coinActivity.Routes[j].rules[1]=FName(Q.ruleName(p,'coins',d))
+  end
+ end end
+ Q.activities.CoinsSort=coinActivity
+ A.load('/Game/Core/Quests/Generation/BP_QuestGenerator.BP_QuestGenerator_C')
  installCollectiblePool(A.load('/Game/Core/Quests/Generation/BP_QuestGenerator.BP_QuestGenerator_C'))
  A.hook(prefix..'ValidationRulesToDenomination',function(context,rules,currency,denom)
   local rule=selected(rules)
@@ -163,21 +180,28 @@ function Q.install()
   for _,tag in ipairs(empty)do map:Remove(U.tag(tag))end
  end)
  A.hook(prefix..'HasAnyVaildationRuleAboutPacks',function(_,rules,result)
-  local rule=selected(rules);if rule and rule.kind~='bills'then result:set(true)end
+  local rule=selected(rules);if rule and(rule.kind=='packs'or rule.kind=='blocks')then result:set(true)end
  end)
  A.hook(prefix..'CreateAndAddCoinsGenerator',function(_,target,tags,count)
   -- The stock filler builder still creates a coin generator when its currency
   -- has no coin denominations. Empty selectors produce untextured coin blanks.
   -- Keep ownership of the native Blueprint array intact. Rebuilding a borrowed
   -- generator array from Lua leaves invalid storage during world teardown.
-  local choices=U.unwrap(tags);local valid=false
-  each(choices,function(choice)if choice.Tags.GameplayTags:GetArrayNum()>0 then valid=true end end)
+  local choices=U.unwrap(tags);local valid=false;local authored=false
+  each(choices,function(choice)if choice.Tags.GameplayTags:GetArrayNum()>0 then valid=true end
+   each(choice.Tags.GameplayTags,function(tag)if require('CFCoins').find(U.tagName(tag))then authored=true end end)
+  end)
   if not valid then
    local array=U.unwrap(target)
    if array:GetArrayNum()>0 then
     local generator=U.unwrap(array[array:GetArrayNum()])
     generator.ObjectsCount.Min=0;generator.ObjectsCount.Max=0
    end
+  elseif authored then
+   -- This Blueprint helper is only used by AddCoinsIfNeed. Never clamp all
+   -- coin generators in a request: those may represent the main coin order.
+   local array=U.unwrap(target);local g=U.unwrap(array[array:GetArrayNum()])
+   g.ObjectsCount.Min=math.min(g.ObjectsCount.Min,16);g.ObjectsCount.Max=math.min(g.ObjectsCount.Max,16)
   end
  end)
  A.hook(prefix..'PickMoneyCurrency',function(context,amount,rules)

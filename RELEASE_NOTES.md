@@ -1,22 +1,20 @@
-# Currency Studio 1.17.0 Beta
+# Currency Studio 1.18.4 Beta — custom coin roll wrappers
 
-Changes since **1.16.2 Beta**. Includes Framework **0.10.0-alpha**.
+Changes since **1.18.3 Beta**. Framework **0.11.2-alpha**.
 
-- Added a **Collection Frame** editor: keep automatic frames or choose custom PNG artwork and banknote positions.
-- Create named frame sets and share a frame between multiple enabled currencies.
-- Custom regular frames display front and back and accept **two regular notes per denomination**. Custom collectible frames accept **one collectible note per denomination**. Automatic frames retain their one-note behavior.
-- Set per-side vertical orientation and pixel positions, with previews and slot bounds validation.
-- Generate store icons from frame artwork or supply your own icons. Frame artwork uses a 2048 x 2048 coordinate canvas; its top 98 px strip is outside the visible panel.
-- Save/import/rebuild custom frame artwork, layouts and shared sets with projects and mod packages.
-- Added scrolling to keep the new editor accessible at standard and minimum window sizes. Rebuilds always refresh both frame runtime modules, including automatic-only packages.
-- Retains saved-story delivery fixes, Ctrl+F7/F8/F9 previews and automatic 1-64 pile reserves. No coin authoring or additional coin runtime is introduced.
-
-Contribution: [PR #3](https://github.com/ekibanu4/CCL_CURRENCY_Studio/pull/3) by **chri1852**, plus the UI/runtime-packaging corrections above. The cached contributor icon preview is excluded from source releases; Paint.NET authoring projects remain under docs/CollectionFrameBuilders.
+- Add a custom **perfect-roll wrapper for each coin denomination** and a shared **mixed-roll wrapper for the currency** under Coins → Roll wrappers (optional).
+- Live previews with click-to-zoom and saving. View/save a **512 × 512 native UV drawing guide** with the paper band, seam and folded regions marked, or a clean blank canvas.
+- Square images are resized automatically; transparency is placed on white paper. Coin ends keep their coin artwork. The common wrapper applies to mixed denominations of one currency.
+- Empty fields or **Clear** retain the existing automatic wrapper. Existing packages continue to use automatic generation until artwork is assigned.
+- Project saving, portable paths, folder/ZIP import and rebuilding preserve the original custom wrapper pictures. Clearing removes obsolete wrapper source files from the newly built package.
+- Native monetary accounting, 20-coin rolls and all 15 Lua runtime files are unchanged from 1.18.3.
 
 ## Upgrade
 
-Extract the complete new Studio folder. Open your project or existing package, select **Collection Frame** for a currency, then keep **Existing generation** or create/join a **Custom generation** set. Supply regular/collectible artwork only for the variants that are included. Build the complete mod and install it through Studio with the game closed. No hand editing of Lua is needed. Custom frames are optional.
+Extract the complete new Studio folder and keep CurrencyStudio.exe, DLLs, CashStudioData and Documents together. Open your existing project or package, assign optional wrapper pictures, then rebuild and install the complete mod with the game closed. Updating Studio alone does not change installed artwork. The public distribution contains an empty core, without personal currencies or pictures.
 
-## Verification
+## Focused verification
 
-Focused source/package checks cover automatic/custom/shared sets, saved project paths, package reopen/rebuild and slot bounds. An isolated playable game accepted 11 notes into three native frames: one automatic, one shared regular and one shared collectible; artwork, store products, duplicate rejection and visual counts were verified. It returned to the menu and exited with code 0. UI controls were checked at 1280x900 and 1120x790. Compiled EXE/package checks are recorded in VALIDATION.md. No full game release suite or real installation is implied.
+Checked per-denomination and shared wrappers, automatic fallback, native UV guide, square/alpha handling, previews, currency/coin switching, portable saving, import/rebuild and Clear cleanup. The actual compiled EXE exported guide/blank templates and built matching wrapper resources with external Python blocked. Existing 15-shape, optional-height and banknote compiled regressions passed.
+
+A focused private-game run verified custom perfect, custom mixed and automatic rolls, their actual material textures, 20-coin contents and restoration from the native pool; screenshots were reviewed and the game exited cleanly. The unchanged runtime retains the 1.18.3 native coin/story and saved-phone evidence. A full automated game release suite was not run. See VALIDATION.md and NEXUS_REVIEW.md for scope, build steps and artifact hashes.

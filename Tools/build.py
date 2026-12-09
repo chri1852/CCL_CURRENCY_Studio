@@ -29,7 +29,10 @@ def main():
  version=VERSION.split('-')[0]+'.0'
  command=[sys.executable,'-m','nuitka','--mode='+args.mode,'--msvc=latest','--enable-plugin=tk-inter','--windows-console-mode=disable','--assume-yes-for-downloads','--jobs='+str(args.jobs),'--output-filename=CurrencyStudio.exe','--output-dir='+str(out),'--report='+str(run/'compilation-report.xml'),'--user-package-configuration-file='+str(config),'--include-data-dir='+str(SOURCE/'Template')+'=Template','--include-data-dir='+str(SOURCE/'StoryTemplate')+'=StoryTemplate','--include-data-dir='+str(SOURCE/'FrameTemplate')+'=FrameTemplate','--include-data-dir='+str(SOURCE/'PileTemplate')+'=PileTemplate','--include-data-files='+str(SOURCE.parent/'Bin/*LICENSE*')+'=Bin/','--nofollow-import-to=numpy,pandas,IPython,pytest,matplotlib','--company-name=Crazy Metal','--product-name=Currency Studio','--file-version='+version,'--product-version='+version]
  for name in ('CFFrames.lua','CFCustomFrames.lua','CFQuests.lua','CFVisuals.lua','CFStory.lua','CFDarknetClients.lua','CFQuestChat.lua'):
-  command.append('--include-data-files='+str(ROOT/'Source/Scripts'/name)+'=RuntimeScripts/'+name)
+  command.append('--include-data-files='+str(ROOT/'Source/Scripts'/name)+'=FrameRuntime/'+name)
+ if (SOURCE/'CoinTemplate').is_dir():command.append('--include-data-dir='+str(SOURCE/'CoinTemplate')+'=CoinTemplate')
+ if (SOURCE/'CoinPileTemplate').is_dir():command.append('--include-data-dir='+str(SOURCE/'CoinPileTemplate')+'=CoinPileTemplate')
+ if (SOURCE/'CoinRollTemplate').is_dir():command.append('--include-data-dir='+str(SOURCE/'CoinRollTemplate')+'=CoinRollTemplate')
  if args.mode=='onefile':command.append('--onefile-tempdir-spec={PROGRAM_DIR}/CashStudioData/Runtime/{PID}_{RANDOM}')
  else:command.append('--user-plugin='+str(ROOT/'Tools/cash_studio_layout_plugin.py'))
  command.append(str(SOURCE/'CurrencyStudio.py'));(run/'command.json').write_text(json.dumps(command,indent=2))

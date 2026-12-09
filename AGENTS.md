@@ -1,7 +1,7 @@
 # Source-review repository
 
 Read README.md, NEXUS_REVIEW.md and release-provenance.json first.
-The Source tree is the exact Currency Studio 1.17.0-beta standalone release snapshot.
+The Source tree is the exact Currency Studio 1.18.4-beta standalone release snapshot.
 Keep release hashes accurate; do not claim byte-identical EXE rebuilds without proof.
 Do not commit executables, DLLs, packaged containers, release ZIPs, local projects,
 saves, build outputs, private paths, credentials or reviewer caches.

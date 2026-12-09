@@ -40,6 +40,7 @@ def build(packs,work,retoc,progress=lambda text:None,*,custom_regular_frames=(),
   for rare in (False,True):
    values=[value for p in members for value in frame_values(p,rare)]
    if values:frames.append(({'id':key,'code':key,'frame_collectible':rare},values))
+ if not frames:return []
  if len({name(p)for p,_ in frames})!=len(frames):raise DataError('Collection frame identity collision')
  for pack,values in frames:
   rare=pack['frame_collectible'];count=len(values)

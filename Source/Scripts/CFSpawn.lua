@@ -27,6 +27,24 @@ function S.preview(fake)
  end
  U.log('Spawned '..#R.order..(fake and' fake'or' genuine')..' preview bills')
 end
+function S.coin(world,d,position)
+ local k=H.GetKismetSystemLibrary();local cls=A.load('/Game/Core/Objects/BP_MoneyCoin.BP_MoneyCoin_C')
+ local a=S.pool(world):GetObject(k:Conv_ClassToSoftClassReference(cls),{},position,{Pitch=0,Yaw=0,Roll=0},false)
+ assert(U.valid(a),'Coin spawn failed')
+ a.GameplayTags:RemoveTag(U.tag('Object.Property.Denomination'),false,true)
+ a.GameplayTags:SetTag(U.tag(d.tag),true,true,true);a.GameplayTags:NotifyTagsChange();return a
+end
+function S.previewCoins()
+ assert(R.ready,'Currency Framework has not initialized')
+ local world=H.GetGameInstance():GetWorld();local pawn=H.GetGameplayStatics():GetPlayerPawn(world,0)
+ assert(U.valid(pawn),'Load a game before spawning currency')
+ local pos=pawn:K2_GetActorLocation();local forward=pawn:GetActorForwardVector();local right=pawn:GetActorRightVector()
+ local coins=require('CFCoins').order
+ for i,d in ipairs(coins)do local x=(i-1-(#coins-1)/2)*14
+  S.coin(world,d,{X=pos.X+forward.X*150+right.X*x,Y=pos.Y+forward.Y*150+right.Y*x,Z=pos.Z+20})
+ end
+ U.log('Spawned '..#coins..' preview coins')
+end
 function S.previewCollectibles()
  assert(R.ready,'Currency Framework has not initialized')
  local bills={}
@@ -42,6 +60,9 @@ function S.previewCollectibles()
  U.log('Spawned '..#bills..' collectible preview bills')
 end
 function S.install()
+ RegisterKeyBind(Key.F6,{ModifierKey.CONTROL},function()
+  ExecuteInGameThread(function()local ok,err=xpcall(S.previewCoins,debug.traceback);if not ok then U.log(err)end end)
+ end)
  for _,row in ipairs({{Key.F8,false},{Key.F9,true}})do
   local fake=row[2]
   RegisterKeyBind(row[1],{ModifierKey.CONTROL},function()

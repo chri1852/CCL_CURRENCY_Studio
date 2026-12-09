@@ -58,7 +58,8 @@ function R.load(root)
    else p.regular_denominations[#p.regular_denominations+1]=d end
   end
  end
- assert(#R.order>0,'No currency denominations enabled')
+ local coins=0;for _,p in ipairs(R.packs)do coins=coins+#(p.coins or{})end
+ assert(#R.order>0 or coins>0,'No currency denominations enabled')
 end
 function R.install(world)
  R.lib=A.load('/Game/Core/Objects/System/FL_InteractiveObject.FL_InteractiveObject_C'):GetCDO()
@@ -115,6 +116,7 @@ function R.install(world)
   end
  end
  for tag,d in pairs(R.collectibles)do local regular=R.denominations[tag];d.index=regular.index;d.native_existing=R.nativeSnapshot[tag]~=nil end
+ R.machinePacks={};for _,p in ipairs(R.customPacks)do if #p.counter_denominations>0 then R.machinePacks[#R.machinePacks+1]=p end end
  active=true
  local tags=StaticFindObject('/Script/GameplayTags.Default__BlueprintGameplayTagLibrary')
  for _,d in ipairs(R.order)do assert(tags:MatchesTag(U.tag(d.tag),U.tag(d.pack.tag),false),'Startup tag absent: '..d.tag..'; run Setup and restart')end

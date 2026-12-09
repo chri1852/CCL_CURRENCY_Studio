@@ -69,7 +69,13 @@ def validate_pack(pack):
     if pack['code']in CATALOG and not pack.get('native'):raise DataError('Use Edit game currency for USD/EUR/GBP/JPY; do not create a duplicate currency')
     if pack.get('native')and pack.get('tag')!='Object.Property.Denomination.'+pack['code']:raise DataError('Game currency tags must remain unchanged')
     rows=pack.get('denominations')
-    if not isinstance(rows,list)or not rows:raise DataError("Add at least one denomination")
+    if rows=={}:rows=[];pack['denominations']=rows
+    import coin_data
+    coins=coin_data.validate(pack.get('coins',[]),pack['code'],runtime=True)
+    if 'coins'in pack:pack['coins']=coins
+    if pack.get('coin_roll_markings'):safe_relative(pack['coin_roll_markings'])
+    if pack.get('source_coin_roll_image'):safe_relative(pack['source_coin_roll_image'])
+    if not isinstance(rows,list)or(not rows and not coins):raise DataError("Add at least one banknote or coin denomination")
     previous=(0,False);seen=set()
     for d in rows:
         n=d.get('value');tag=d.get('tag','')
@@ -118,6 +124,11 @@ def dump_pack(p):
         color=',color={'+','.join(c+'='+repr(t['color'][c])for c in('R','G','B','A'))+'}'if 'color'in t else''
         rows.append('  ['+str(n)+']={tag='+quote(t['tag'])+color+'},')
     rows+=[' },',' fake_uv = '+quote(p['fake_uv'])+',']
+    if p.get('coins'):
+        from story_data import lua
+        rows.append(' coins = '+lua(p['coins'])+',')
+        if p.get('coin_roll_markings'):rows.append(' coin_roll_markings = '+quote(p['coin_roll_markings'])+',')
+        if p.get('source_coin_roll_image'):rows.append(' source_coin_roll_image = '+quote(p['source_coin_roll_image'])+',')
     if 'story_quests'in p:
         from story_data import settings,lua
         choice=settings(p['story_quests'])

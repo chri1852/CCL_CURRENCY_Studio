@@ -13,6 +13,7 @@ import story_data,story_assets,base_edit,frame_assets,native_currencies
 import custom_frame_generation
 import package_io
 import banknotes,pile_assets
+import coin_data,coin_assets
 from currency_icons import make_icon,validate_icon,FILENAME
 from build_tools import tool,authoring_path
 
@@ -50,6 +51,9 @@ def base_info(archive):
             if p['id']!=id:raise DataError("Folder ID does not match the currency definition")
             for note in p['denominations']:
                 for key in('texture','uv'):z.getinfo(MOD+'/CurrencyPacks/'+id+'/'+safe_relative(note[key]))
+            for coin in p.get('coins',[]):
+                for key in('texture','roll_markings','source_front','source_back','source_rim','normal','normal_preview','height_preview','source_height_map','source_normal_map','source_height_front','source_height_back'):
+                    if coin.get(key):z.getinfo(MOD+'/CurrencyPacks/'+id+'/'+safe_relative(coin[key]))
             z.getinfo(MOD+'/CurrencyPacks/'+id+'/'+p['fake_uv']);packs.append(p)
             if p.get('icon'):z.getinfo(MOD+'/CurrencyPacks/'+id+'/'+safe_relative(p['icon']))
     capacity=manifest.get('pile_capacity',32)
@@ -90,7 +94,11 @@ def selected_base(project,base):
         if edit:
             enabled={banknotes.key(n,pack['tag'])for n in edit['notes']if n.get('enabled',True)}
             pack['denominations']=[d for d in pack['denominations']if banknotes.key(d)in enabled]
-        if not pack['denominations']:continue
+        coin_rows=edit['coins']if edit is not None and 'coins'in edit else pack.get('coins',[])
+        coin_rows=coin_data.selected(coin_rows,choice.get('coins'))
+        if edit is not None and 'coins'in edit:pack['_coin_drafts']=coin_rows
+        else:pack['coins']=coin_rows
+        if not pack['denominations']and not coin_rows:continue
         values={d['value']for d in pack['denominations']}
         pack['pack_tapes']={n:t for n,t in pack.get('pack_tapes',{}).items()if n in values}
         result.append(pack)
@@ -107,13 +115,14 @@ def selected_new(project):
         if any(not isinstance(n,dict)or not isinstance(n.get('enabled',True),bool)for n in notes):raise DataError("Invalid banknote selection")
         if not original.get('enabled',True):continue
         pack=copy.deepcopy(original);pack['notes']=[n for n in notes if n.get('enabled',True)]
-        if pack['notes']:result.append(pack)
+        if pack['notes']or any(c.get('enabled',True)for c in pack.get('coins',[])):result.append(pack)
     return result
 
 def composition_summary(project,base):
     kept=selected_base(project,base);new=selected_new(project)
     base_notes=sum(len(p['denominations'])for p in kept);new_notes=sum(len(p['notes'])for p in new)
     return {'currencies':len(new),'denominations':new_notes,'base_currencies':len(kept),'base_denominations':base_notes,
+            'coins':sum(len(p.get('_coin_drafts',p.get('coins',[])))for p in kept)+sum(len([c for c in p.get('coins',[])if c.get('enabled',True)])for p in new),
             'total_currencies':len(kept)+len(new),'slots':sum(banknotes.slot_count(p['denominations'])for p in kept)+sum(banknotes.slot_count(p['notes'])for p in new)}
 
 def validate_art(note):
@@ -134,13 +143,18 @@ def validate_project(project,base):
     included={p['id']:p for p in selected_base(project,base)}
     for id,edit in project.get('base_edits',{}).items():
         if id not in included:continue
+        if edit.get('coin_roll_image')and included[id].get('_coin_drafts',included[id].get('coins',[])):
+            import coin_roll_artwork
+            coin_roll_artwork.load(edit['coin_roll_image'])
         validate_icon(edit.get('icon_image'))
+        if 'coins'in edit:coin_data.validate(included[id]['_coin_drafts'],included[id]['code'])
         tags={banknotes.key(d)for d in included[id]['denominations']}
         for note in edit['notes']:
             if banknotes.key(note,included[id]['tag'])not in tags:continue
             if note.get('keep_native_uv')and(not included[id].get('native')or note['value']not in native_currencies.CATALOG[included[id]['code']]['values']):raise DataError('Native UV can only be kept for existing game banknotes')
             validate_art(note)
-    if not summary['slots']:raise DataError("Include at least one currency with one banknote in the ZIP contents.")
+    if not summary['slots']and not summary['coins']:raise DataError('Include at least one banknote or coin.')
+    if summary['coins']>coin_data.MAX_COINS:raise DataError('A package supports at most64 authored coin designs.')
     choices=project.get('story_quests',{})
     if not isinstance(choices,dict):raise DataError('Invalid story quest settings')
     known={p['id']for p in base['packs']}|{p.get('id','')for p in project.get('currencies',[])}
@@ -153,6 +167,10 @@ def validate_project(project,base):
     ids={p['id'].casefold()for p in base['packs']};codes={p['code'].casefold()for p in base['packs']}
     for p in currencies:
         validate_icon(p.get('icon_image'))
+        if p.get('coin_roll_image')and any(c.get('enabled',True)for c in p.get('coins',[])):
+            import coin_roll_artwork
+            coin_roll_artwork.load(p['coin_roll_image'])
+        coins=coin_data.validate([c for c in p.get('coins',[])if c.get('enabled',True)],p.get('code',''))
         if p.get('id','').casefold()in ids or p.get('code','').casefold()in codes:raise DataError("ID or code already exists in the base/project: "+p.get('code',''))
         ids.add(p.get('id','').casefold());codes.add(p.get('code','').casefold())
         ds=sorted(p.get('notes',[]),key=banknotes.identity);rows=[]
@@ -166,10 +184,14 @@ def validate_project(project,base):
             if n.get('tape_color'):entry['color']=linear_color(n['tape_color'])
             tapes[value]=entry
         pack={'schema_version':1,'id':p.get('id',''),'code':p.get('code',''),'native':p.get('native',False),'name':p.get('name',''),'symbol':p.get('symbol',''),'usd_rate':p.get('usd_rate',0),'tag':'Object.Property.Denomination.'+p.get('code',''),'denominations':rows,'pack_tapes':tapes,'fake_uv':'Textures/Fake.png'}
+        if not rows and coins:
+            c=coins[0];n=coin_data.minor(c)
+            import coin_artwork
+            pack['coins']=[dict(c,mesh=coin_artwork.catalogue()[c['shape']]['asset'],tag=coin_data.tag(p.get('code',''),c),minor_units=n,value=n//100,sub_value=n%100,texture='CoinTextures/A.png',roll_markings='CoinTextures/R.png',source_front='CoinTextures/F.png',source_back='CoinTextures/B.png')]
         validate_pack(pack)
     limit=pile_capacity(base)
     if summary['slots']>limit:raise DataError('A package supports at most '+str(limit)+' enabled denomination slots; selected '+str(summary['slots'])+'. Exclude currencies or banknotes.')
-    summary.update(pile_capacity=summary['slots'],pile_capacity_limit=limit,pile_reserve_mode='automatic')
+    summary.update(pile_capacity=max(1,summary['slots']),coin_pile_capacity=summary['coins'],pile_capacity_limit=limit,pile_reserve_mode='automatic')
     return summary
 
 def linear_color(color):
@@ -223,7 +245,7 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         # Imported old ZIPs must receive the icon-aware shared screen adapter.
         from build_tools import core_template,runtime_script
         with package_io.open_package(core_template())as current:
-            for name in('CFUtil.lua','CFAssets.lua','CFRegistry.lua','CFPiles.lua','CFUI.lua','CFMachines.lua','CFSpawn.lua','CFStoryNative.lua','main.lua'):
+            for name in('CFUtil.lua','CFAssets.lua','CFRegistry.lua','CFCoins.lua','CFVisuals.lua','CFPiles.lua','CFUI.lua','CFMachines.lua','CFSpawn.lua','CFQuests.lua','CFStory.lua','CFStoryNative.lua','main.lua'):
                 relative=MOD+'/Scripts/'+name
                 (stage/relative).write_bytes(current.read(relative))
         for name in ('CFQuests.lua','CFVisuals.lua','CFStory.lua','CFDarknetClients.lua','CFQuestChat.lua'):
@@ -262,6 +284,16 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
                     path=(dest/safe_relative(name)).resolve()
                     if not path.is_relative_to(dest):raise DataError("Image path is outside the pack")
                     path.unlink()
+            coin_edit={**edit,'coins':kept.pop('_coin_drafts')}if '_coin_drafts'in kept else edit
+            kept['coins']=coin_assets.stage(kept,coin_edit,dest)
+            import coin_roll_artwork
+            coin_roll_artwork.stage_currency(kept,edit,dest)
+            def coin_refs(pack):return {v for c in pack.get('coins',[])for k,v in c.items()if isinstance(v,str)and(k.startswith('source_')or k in('texture','normal','normal_preview','height_preview','roll_markings'))}|{pack[k]for k in('coin_roll_markings','source_coin_roll_image')if pack.get('coins')and pack.get(k)}
+            for name in coin_refs(original)-coin_refs(kept):
+                path=(dest/safe_relative(name)).resolve()
+                if not path.is_relative_to(dest):raise DataError('Coin image path is outside the pack')
+                if path.is_file():path.unlink()
+            (dest/'currency.lua').write_text(dump_pack(kept),encoding='utf-8')
         for p in selected_new(project):
             progress("Preparing banknotes: "+p['code']);dest=root/p['id'];textures=dest/'Textures';textures.mkdir(parents=True)
             pack={'schema_version':1,**{k:p[k]for k in('id','code','name','symbol','usd_rate')},'tag':'Object.Property.Denomination.'+p['code'],'denominations':[],'pack_tapes':{},'fake_uv':'Textures/Fake_NoUV.png'}
@@ -279,9 +311,15 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
                 if note.get('collectible'):row['tape']=tape
                 elif not pack.get('native')or note.get('tape_donor')or note.get('tape_color'):pack['pack_tapes'][n]=tape
             Image.new('RGB',(1024,1024),'black').save(textures/'Fake_NoUV.png')
+            pack['coins']=coin_assets.stage(pack,p,dest)
+            import coin_roll_artwork
+            coin_roll_artwork.stage_currency(pack,p,dest)
             (dest/'currency.lua').write_text(dump_pack(pack),encoding='utf-8')
             (dest/'SOURCES.txt').write_text(p.get('credits',"Image sources are provided by the pack author."),encoding='utf-8')
             ids.append(p['id']);all_packs.append(pack)
+        for old in(stage/'Content/Paks/~mods').glob('CurrencyFrameworkCoins_*'):
+            if old.is_file()and old.suffix in('.pak','.utoc','.ucas'):old.unlink()
+        for resource in coin_assets.build(all_packs,work/'CoinAssets',tool('retoc.exe'),progress):shutil.copy2(resource,stage/'Content/Paks/~mods'/resource.name)
         custom_regular_frames, custom_groups = custom_frame_generation.stage_artwork(stage/MOD, project, all_packs, selected_by_id)
         for p in all_packs:
             dest=root/p['id']
@@ -314,8 +352,8 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         repak=tool('repak.exe')
         result=subprocess.run([str(repak),'get',str(stage/TAGPAK),VIRTUAL],capture_output=True,check=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         config=result.stdout.decode('utf-16')if result.stdout.startswith((b'\xff\xfe',b'\xfe\xff'))else result.stdout.decode('utf-8-sig')
-        original_tags={p['tag']for p in base['packs']}|{d['tag']for p in base['packs']for d in p['denominations']}
-        included_tags={p['tag']for p in all_packs}|{d['tag']for p in all_packs for d in p['denominations']}
+        original_tags={p['tag']for p in base['packs']}|{d['tag']for p in base['packs']for d in p['denominations']+p.get('coins',[])}
+        included_tags={p['tag']for p in all_packs}|{d['tag']for p in all_packs for d in p['denominations']+p.get('coins',[])}
         removed_tags=original_tags-included_tags
         # Keep historical chapter tags for included currencies so saves retain
         # their identities when a chain is shortened or disabled.
@@ -329,7 +367,7 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         config='\n'.join(lines)+'\n'
         declared=set(re.findall(r'Tag="([^"]+)"',config))
         for p in all_packs:
-            for tag in[p['tag']]+[d['tag']for d in p['denominations']]+[s['tag']for s in story_data.plan(p)]:
+            for tag in[p['tag']]+[d['tag']for d in p['denominations']+p.get('coins',[])]+[s['tag']for s in story_data.plan(p)]:
                 if tag not in declared:config+='\n+GameplayTagList=(Tag="'+tag+'",DevComment="Currency Framework")';declared.add(tag)
         tagstage=work/'TagsInput';target=tagstage/VIRTUAL;target.parent.mkdir(parents=True);target.write_text(config+'\n',encoding='utf-8')
         subprocess.run([str(repak),'pack',str(tagstage),str(stage/TAGPAK)],capture_output=True,check=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
@@ -341,6 +379,8 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
             if any(x in p.relative_to(stage).parts for x in('Diagnostics','TestScripts','History','__pycache__')):raise DataError("Diagnostic files were included in the build")
         report={'version':base['version']+'-custom','built_with':'Currency Studio '+VERSION,'pile_capacity':summary['pile_capacity'],'pile_capacity_limit':summary['pile_capacity_limit'],'pile_reserve_mode':'automatic','story_support':base.get('story_support',False),'collection_frames':True,'story_quests':summary['story_quests'],'composition':[{'id':p['id'],'code':p['code'],'denominations':[d['value']for d in p['denominations']],'story_quests':len(story_data.plan(p))}for p in all_packs],
                 'validation':'Data, image layout, tags and ZIP integrity; not an in-game test','files':[{'path':p.relative_to(stage).as_posix(),'sha256':sha(p),'bytes':p.stat().st_size}for p in sorted(files)]}
+        report.update(coin_support=True,coin_pile_capacity=summary['coins'])
+        for row,p in zip(report['composition'],all_packs):row['coins']=[d['minor_units']for d in p.get('coins',[])]
         manifest.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
         folder=(output/release_name).resolve()
         if folder.parent!=output or package_io.linked(folder):raise DataError('Unsafe output package folder')

@@ -16,7 +16,11 @@ def main():
   raw=git('show',':'+name);total+=len(raw);assert not raw.startswith(b'MZ'),'PE executable in source snapshot: '+name
   if path.suffix.lower()=='.pdn':
    assert raw.startswith((b'PDN3',b'<?xml',b'<')),'Unexpected Paint.NET source format: '+name
-  if path.suffix.lower()not in('.uasset','.uexp','.pdn'):
+  if path.suffix.lower()=='.png':
+   import io
+   from PIL import Image
+   with Image.open(io.BytesIO(raw))as picture:assert picture.format=='PNG';picture.verify()
+  elif path.suffix.lower()not in('.uasset','.uexp','.pdn'):
    text=raw.decode('utf-8-sig')
    assert not any(p.search(text)for p in patterns),'Potential private data; inspect '+name
  provenance=json.loads(git('show',':release-provenance.json'))

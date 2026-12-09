@@ -8,8 +8,8 @@ local function state(a)
 end
 local function pack(a,slot)
  local i=slot+1;if i<1 or i>a.CurrencySettingsIndex:GetArrayNum()then return end
- local n=a.CurrencySettingsIndex[i]%(4+#R.customPacks)
- return n>=4 and R.customPacks[n-3]or R.nativeByCode[({'USD','EUR','JPY','GBP'})[n+1]]
+ local n=a.CurrencySettingsIndex[i]%(4+#R.machinePacks)
+ return n>=4 and R.machinePacks[n-3]or R.nativeByCode[({'USD','EUR','JPY','GBP'})[n+1]]
 end
 local function refresh(a,slot)
  local component={};local widget=a:GetScreenWidgetBySlotIndex(slot,component)
@@ -70,7 +70,7 @@ function M.install()
   local a=U.unwrap(context);local n=U.unwrap(slot)+1;local s=state(a)
   local previous=s.currency[n]
   if previous==nil then previous=(a.CurrencySettingsIndex[n]+3)%4 end
-  a.CurrencySettingsIndex[n]=(previous+1)%(4+#R.customPacks);s.currency[n]=a.CurrencySettingsIndex[n]
+  a.CurrencySettingsIndex[n]=(previous+1)%(4+#R.machinePacks);s.currency[n]=a.CurrencySettingsIndex[n]
   a.DenominationSettingIndex[n]=0;s.denomination[n]=0
   refresh(a,n-1)
  end)
@@ -83,6 +83,6 @@ function M.install()
   s.denomination[n]=a.DenominationSettingIndex[n]
   if p then refresh(a,n-1)end
  end)
- U.log('Tier 3 counter: '..(4+#R.customPacks)..' currencies, dynamic denominations')
+ U.log('Tier 3 counter: '..(4+#R.machinePacks)..' currencies, dynamic denominations')
 end
 return M

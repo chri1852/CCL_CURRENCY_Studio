@@ -1,0 +1,1030 @@
+{
+  "schema": 1,
+  "maximum": 64,
+  "variants": {
+    "1": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "0e959948358e06f28e3b8c6bfa8674455df5f9eaa9b031182c323c9c74345b78",
+          "bytes": 25397
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "f8eb0c8d6c41d60c58e88e3a3a62e716ea1d24eb9d8fd16503e8607c42f5a856",
+          "bytes": 63064
+        }
+      ],
+      "renderers": 50,
+      "reserved": 2
+    },
+    "2": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "7a5814d64f5de90375e73eeae75ff3226036a614e6d08d23eac29305dba2fa4e",
+          "bytes": 25679
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "6212926c883287cc14e4c4bf8376ae1f358e08b9954791d765a96e80632428d1",
+          "bytes": 63440
+        }
+      ],
+      "renderers": 52,
+      "reserved": 4
+    },
+    "3": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "357ce85a03e47a586ad4db9b15fcb04468db1df1d210ee30d704d6984acb4575",
+          "bytes": 25961
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "5c40901e2a783718e3867200287dcf82692097236cd04660ab69856801b10ca3",
+          "bytes": 63816
+        }
+      ],
+      "renderers": 54,
+      "reserved": 6
+    },
+    "4": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "066393b01d0dffb84195d55bd83aac0b34870cbd813d77fabfb14ad04112bc0b",
+          "bytes": 26243
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "9f35911f49f3ebfbc034539a3a434d47fdbd656a3a4d5e38ee0430328f0f859c",
+          "bytes": 64192
+        }
+      ],
+      "renderers": 56,
+      "reserved": 8
+    },
+    "5": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "37b82d70cc81d1e805062a21e38583746a1b8baea4be6f83476a2273e1dfeb55",
+          "bytes": 26525
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "7a479fb1a4d45fe41b1ad09a2ffed1d4351784d2da260d04d20fee1ee43b2f2e",
+          "bytes": 64568
+        }
+      ],
+      "renderers": 58,
+      "reserved": 10
+    },
+    "6": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "85cdd1a7b8f77d175c316adc01084346c901af8a0db5628b4a7e22eaf4040638",
+          "bytes": 26809
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "ba527a15f9bafacde5458debf02d71ffb73782672e0a9972608f4c4cb6fe29f4",
+          "bytes": 64944
+        }
+      ],
+      "renderers": 60,
+      "reserved": 12
+    },
+    "7": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "a174c985e4831eef12af8390e11e0e1e83004c69ef74f01732d82857c6b37882",
+          "bytes": 27093
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "41abd4aeea26b7494c5577533c8fc1dce1316e0ea116b5a66e891c61b3f01962",
+          "bytes": 65320
+        }
+      ],
+      "renderers": 62,
+      "reserved": 14
+    },
+    "8": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "12442e0207a384e04077d5695bdddaac9219bc1819142d2f18d2de8853deccf3",
+          "bytes": 27377
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "21b0b0c6477f12775c62e26dab3923c90ba7434cd37d8914363db58c27068256",
+          "bytes": 65696
+        }
+      ],
+      "renderers": 64,
+      "reserved": 16
+    },
+    "9": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "aef03966facd26ebdad0ce0e23540439f1dcf18f969256e575e713a584e20d89",
+          "bytes": 27661
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "6c7d8cbd8c0c4681ad4f032a9e5d26ddcc0c5af29d9786266ec177724acb10c1",
+          "bytes": 66072
+        }
+      ],
+      "renderers": 66,
+      "reserved": 18
+    },
+    "10": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "f53bd9758a68fc6f582a90195d81565f7ab90385e3a450b8648be5dce04e4a6d",
+          "bytes": 27945
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "8474de9efa99176896eb79f32655efe89894de34adef2b4a3e87f75bb47cb8eb",
+          "bytes": 66448
+        }
+      ],
+      "renderers": 68,
+      "reserved": 20
+    },
+    "11": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "133ebb3c4af67cf6bff488760327fd2dcde71a0f29bedc7a2d164084c1902029",
+          "bytes": 28229
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "7e8ab0e6a7291c88ef7bbd23daecccec5be241087486b9a4940dbcafe177267d",
+          "bytes": 66824
+        }
+      ],
+      "renderers": 70,
+      "reserved": 22
+    },
+    "12": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "6f3aaee0cdb8fea49843e7e96b043473b148a429a01478ecbfbbb7efa1bd5391",
+          "bytes": 28513
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "f55f99f4841699db47290f859a0b25fba7612f286d98da94b1391b20dd1a3ae4",
+          "bytes": 67200
+        }
+      ],
+      "renderers": 72,
+      "reserved": 24
+    },
+    "13": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "670494b1f9581a8bc49ac1608bccfc174587739d89e530b20914b745f9dcdd1e",
+          "bytes": 28797
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "c82c0e796a2bb9f0feb8961bd0aa3f017f7e1c4eab6ffe6758d4c28fc14ae84c",
+          "bytes": 67576
+        }
+      ],
+      "renderers": 74,
+      "reserved": 26
+    },
+    "14": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "e283d58d14e2c3efcc1fc3bdaffdb8fa5ac3f34b782e4522bfa332eb6ea99ac1",
+          "bytes": 29081
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "8f3a98e920bfff1925850f834305c4f7c288efc21a0d56f670b85dba7d676e42",
+          "bytes": 67952
+        }
+      ],
+      "renderers": 76,
+      "reserved": 28
+    },
+    "15": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "a36347e2cc807f224f67f0a97851d974066fbede8bb00e770f21158e48f10469",
+          "bytes": 29365
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "c7787b9cf4bf61a41c57b34e837909accd93bdcc5dd3133d1283a1f707c95f9e",
+          "bytes": 68328
+        }
+      ],
+      "renderers": 78,
+      "reserved": 30
+    },
+    "16": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "58b10dbdd6367e59d3dbf350b3f612c662e24c5d5ba513885a52f3781ad597ef",
+          "bytes": 29649
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "ba059df61d02caecb255798ded008f9137b568ed0655b6a2265bfa63edcbcf90",
+          "bytes": 68704
+        }
+      ],
+      "renderers": 80,
+      "reserved": 32
+    },
+    "17": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "c569b5b01c400be97284df6c747d4f51313cc8a5554439cb6944c6a28f28f014",
+          "bytes": 29933
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "faaae5b3f59f45682268728dbcf49197273b0b53c9c44482d6e75e75daae98d4",
+          "bytes": 69080
+        }
+      ],
+      "renderers": 82,
+      "reserved": 34
+    },
+    "18": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "908d7864bb8fa6ae59ae07b03a1709daee8f80a59888b16479b655c1b3e47638",
+          "bytes": 30217
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "30f8e39dcbf5d02b38380093c7b57f91cdeac6e3f7ec5cb25846ee756d5fbf42",
+          "bytes": 69456
+        }
+      ],
+      "renderers": 84,
+      "reserved": 36
+    },
+    "19": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "b49847367540a58421e3d372787d4851d00c5d32bc555436faaff8e89357424e",
+          "bytes": 30501
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "5d6719f6ace440e61e6e9f111fcfa940e1ba16b46b74cf4229a822c837014727",
+          "bytes": 69832
+        }
+      ],
+      "renderers": 86,
+      "reserved": 38
+    },
+    "20": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "a80e0c0df1156283af51fb7ee4ac18e350a0532c3dbf10560aae90dd630ac1d7",
+          "bytes": 30785
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "487dfddaf8682adbbf5e195b6c47dddc6e4cf8da37c7c3f3d2be64fb8b869ce0",
+          "bytes": 70208
+        }
+      ],
+      "renderers": 88,
+      "reserved": 40
+    },
+    "21": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "afdfc1f3a3abe0413af202c260c2e81c2701d6ad8f43c931afd82361e97ba44a",
+          "bytes": 31069
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "108e9967433209852e6606b4d15fe5ffb5931738fa4b4ebf2fb75c53f2c0df3f",
+          "bytes": 70584
+        }
+      ],
+      "renderers": 90,
+      "reserved": 42
+    },
+    "22": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "ff214c039b25e80f60990aa249b6dd99ead4b83005bb15a82fe8fa2c0511db01",
+          "bytes": 31353
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "d6ca6bfb40c665dff69188ad478bb3b63f8f0e8de0b4a132ec327f5733ccb0d7",
+          "bytes": 70960
+        }
+      ],
+      "renderers": 92,
+      "reserved": 44
+    },
+    "23": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "b58d350383d40ac5d21da5d7e5e7355c90db4a4913656ee80a3729fbf5e6271c",
+          "bytes": 31637
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "99a66f7319672394cfd395d0cb7abed29c94ce097769001fc60ef2e086295d45",
+          "bytes": 71336
+        }
+      ],
+      "renderers": 94,
+      "reserved": 46
+    },
+    "24": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "13c0185e25115ec7c336a47173fea9e71e40f9a607224023f33488b0cdd77549",
+          "bytes": 31921
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "bbf2f136b060861aadf2e78b996c596380c47d1b15be3d54794ca16396e6d0ca",
+          "bytes": 71712
+        }
+      ],
+      "renderers": 96,
+      "reserved": 48
+    },
+    "25": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "a1e5ac0163c91402109e178c8f71cd7b4237c23ecde098d616fc11eb506a70f6",
+          "bytes": 32205
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "7a52e78dcc61833f091f579e9dba87f2ed2c09d12ec47e240e402ef3884382c4",
+          "bytes": 72088
+        }
+      ],
+      "renderers": 98,
+      "reserved": 50
+    },
+    "26": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "f960d4ba89522f9c070c9cbb7669a591b00f280bb1ea4c193538e07e71b70b25",
+          "bytes": 32489
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "e12be02c7e6717a8ffc743a39a69bca2aa66550654ba0de4bde5bc3902b0b74c",
+          "bytes": 72464
+        }
+      ],
+      "renderers": 100,
+      "reserved": 52
+    },
+    "27": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "b93603aa01f511799f31ded083385a514a0cd3bc41aa271488506b78fe1aea39",
+          "bytes": 32773
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "e27793b6b9d410155368075bc0d536909c75118f1c4e98a968de29aaa801c7ce",
+          "bytes": 72840
+        }
+      ],
+      "renderers": 102,
+      "reserved": 54
+    },
+    "28": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "32a80523ac79f3bb9118604617b97a7db8dad4b992091c203ec6f3b773bb4852",
+          "bytes": 33057
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "9df05c9ee72c2073b73bc7314465445ff43dae4f915c5dca235e7254fe820022",
+          "bytes": 73216
+        }
+      ],
+      "renderers": 104,
+      "reserved": 56
+    },
+    "29": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "6d4395ed58f1db2d3edcb5e2b1aed02b07f09988dfad492fdfecb4ae6759616d",
+          "bytes": 33341
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "02755d5eb1d82fe7d62b7b5cc41d614b370adfb7b6e906a074b911b30cd46f04",
+          "bytes": 73592
+        }
+      ],
+      "renderers": 106,
+      "reserved": 58
+    },
+    "30": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "eb4edaa3660211c45dc53e45bca6f2fdb47249bd7519a4cb71d975cce92647fa",
+          "bytes": 33625
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "f4f2f35b9a2ec61453c1df270d7f568bfa29fc030827f40311adf9a52fa91201",
+          "bytes": 73968
+        }
+      ],
+      "renderers": 108,
+      "reserved": 60
+    },
+    "31": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "b2abad6322ae4a9cb68398308b3bdc0411aba9634c2fc0a0cd551de806aeecfd",
+          "bytes": 33909
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "a1ad506abf4f4eb54025ad207e44b67876141a6cc2256dce5c620dbb8399dd2a",
+          "bytes": 74344
+        }
+      ],
+      "renderers": 110,
+      "reserved": 62
+    },
+    "32": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "10ceae979f547d060f7b0788272b8ec5278c07bda966436d8f9a8e167a858beb",
+          "bytes": 34193
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "589cc1350156a1adfd716ffe2713990a5f80e34f1244a0d90a74d610ed03fb8c",
+          "bytes": 74720
+        }
+      ],
+      "renderers": 112,
+      "reserved": 64
+    },
+    "33": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "86656ba3735a4119dfaa51b0c9a9f7fb60eb9402ce0cd731e56bb4d95afb6d4d",
+          "bytes": 34477
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "eee09b6d5c4d7fdc850471a03084eac4f7427677182f7daabe4db7af969be7d6",
+          "bytes": 75096
+        }
+      ],
+      "renderers": 114,
+      "reserved": 66
+    },
+    "34": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "7206cf89f5ea51a78465e0db211180eae2b8138f8e1f4d1eeb2262cbd42890d4",
+          "bytes": 34761
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "1f92bfa0821d09fc3049b6fdd35838d55ad1aba1e66c450f31294305675f8dbe",
+          "bytes": 75472
+        }
+      ],
+      "renderers": 116,
+      "reserved": 68
+    },
+    "35": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "77c954c8c4b58ac77fb01f55236ac78b7b48dee703cde455be437c5f818b5796",
+          "bytes": 35045
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "79904cf06a3918e24e126ea0abc300ed96b3fb0732d7c93c1562ced328c24068",
+          "bytes": 75848
+        }
+      ],
+      "renderers": 118,
+      "reserved": 70
+    },
+    "36": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "250d3436954ad7d4fc4b925294fd061bc9c555415d51258cc9244e4fe680c365",
+          "bytes": 35329
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "3d36254f6c62331becf4dc3b99273aab0fab834a514e195b427c92fc5b359c99",
+          "bytes": 76224
+        }
+      ],
+      "renderers": 120,
+      "reserved": 72
+    },
+    "37": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "ef57666d957f1652cd4dcb51182fdb02074c499bfe9d4be1fe7bcb8ae3dd6959",
+          "bytes": 35613
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "3577a5e2d2b6670eb00905251ff5e10f486a8de98388f245e21ec1d96e90714b",
+          "bytes": 76600
+        }
+      ],
+      "renderers": 122,
+      "reserved": 74
+    },
+    "38": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "588e507b86ca4d77f9c8b28b86df7bde57ddf2f115001ebaccdb7524064cd502",
+          "bytes": 35897
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "35b181a274bd33289ef3b88834162d4d9957bf7a72e7a43101e0d2371c0a7ce1",
+          "bytes": 76976
+        }
+      ],
+      "renderers": 124,
+      "reserved": 76
+    },
+    "39": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "bfe96fa8a94e82a2b9395060e76f04d5bca8600a0c87efd40a83d787321dde3d",
+          "bytes": 36181
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "a6a3ae27b905a54dcdd32fd29bf792e64a6c5b84db7042670ae3abeb3be87555",
+          "bytes": 77352
+        }
+      ],
+      "renderers": 126,
+      "reserved": 78
+    },
+    "40": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "9f4fd1c34984d81da71799da72cd0f54231c06bd280ae5c56ca06185c524852a",
+          "bytes": 36465
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "b5a5cbcfc0e57e9e61df9275593dbf2b3c1a052d120f6d59c0dae4c34b2a7979",
+          "bytes": 77728
+        }
+      ],
+      "renderers": 128,
+      "reserved": 80
+    },
+    "41": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "b8731d2b4223afcc6b5079828b31ac679622e5fc404acb2cd4ba68a55654fc54",
+          "bytes": 36749
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "31220339b82cad41b37437c1c3e7e6803633a5bf85ef545fccce4fe70097e064",
+          "bytes": 78104
+        }
+      ],
+      "renderers": 130,
+      "reserved": 82
+    },
+    "42": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "ca2fbf9a8b6bc35cd38238884d1ee77ff9e363c88cfb9d477e15307b26b07e97",
+          "bytes": 37033
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "555c757f0b68f63b2a83e1c55e555a3630a0a942e60d3ef61dfd9469edb1cb43",
+          "bytes": 78480
+        }
+      ],
+      "renderers": 132,
+      "reserved": 84
+    },
+    "43": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "b2121657680f669718ee1bec69f9fd42adf6730f0945864d4eb4fa01a213c7f0",
+          "bytes": 37317
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "64f9532ef12c3c6019c7764625920924e6063e350f0780ee650f2ab044ae1844",
+          "bytes": 78856
+        }
+      ],
+      "renderers": 134,
+      "reserved": 86
+    },
+    "44": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "afafa6e0a5c448e37e9e381afad49f4ae7d0fab899953c290d22847e44cea660",
+          "bytes": 37601
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "b77c0942d2a6c5b0db25d29aef71d6047810489f1ccbb5960ab552a839c00ab1",
+          "bytes": 79232
+        }
+      ],
+      "renderers": 136,
+      "reserved": 88
+    },
+    "45": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "b65a024495db0b5681eb399eb14445cda0af00523e0df429a5cce1facd5200d9",
+          "bytes": 37885
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "834d786e2ff28d85bdaa6aa1c33eaf546f88d85f6c6d1ca102547602780639ca",
+          "bytes": 79608
+        }
+      ],
+      "renderers": 138,
+      "reserved": 90
+    },
+    "46": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "c34a0add17e3a928172d78493a065c5cb2f846ddb83a2005e7bd897868c8d075",
+          "bytes": 38169
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "60d53b89f4e34106f669a30a562bdc2f3a6f26fbbeda1728e1c9e4b916786df3",
+          "bytes": 79984
+        }
+      ],
+      "renderers": 140,
+      "reserved": 92
+    },
+    "47": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "94a6db2f7130b49d31b6ba0feea02583a2d5bf349bb9afe6506467e868c55bd8",
+          "bytes": 38453
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "1647079b5f3d9dc85e3d459e8bdf623d83e107fad93ea490988f1e6797990915",
+          "bytes": 80360
+        }
+      ],
+      "renderers": 142,
+      "reserved": 94
+    },
+    "48": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "277b9d93d7a8e8bff863b075e7058a818d8b41e8eed74f4f39aae3436eea7f4f",
+          "bytes": 38737
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "db0bd8d20eb0f701a4aa28425249283256ee3c5cacfa81db65f51fc6b2503bc3",
+          "bytes": 80736
+        }
+      ],
+      "renderers": 144,
+      "reserved": 96
+    },
+    "49": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "3ae5d336ef93262ebd7263d209270c62d92fd81ccc43bf8f945944f266a05f75",
+          "bytes": 39021
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "6b3b3167bdb60e29b6793c04fc979382d28accf8e18096561d9e23a30ac82f32",
+          "bytes": 81112
+        }
+      ],
+      "renderers": 146,
+      "reserved": 98
+    },
+    "50": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "b48036ea0cc4cf3f53a44ef27993f6d2fcfaee783f5ee67c81b1d8e2bd3bbcf6",
+          "bytes": 39305
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "18655235712450e57f1b1e4cedd491ec68cc1203357738ddb9167765c63dbab8",
+          "bytes": 81488
+        }
+      ],
+      "renderers": 148,
+      "reserved": 100
+    },
+    "51": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "41abbfe6e7e760757e7503409d49a22e3cd4528b41d7943c60783ae2a87ea4b1",
+          "bytes": 39591
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "3be3170067d0fce56f77747a6ffa4d1cc05b77a8f532f1b90644e48e0e787f8d",
+          "bytes": 81864
+        }
+      ],
+      "renderers": 150,
+      "reserved": 102
+    },
+    "52": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "a7c839199afb29524f449a69e7a5a4860a51f39354fcebfea23e73e2b11e5f2f",
+          "bytes": 39877
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "5811b1b5b572b28c0204fc1df82bcc9b76a1786666aaad24d25c06925dfdbdb8",
+          "bytes": 82240
+        }
+      ],
+      "renderers": 152,
+      "reserved": 104
+    },
+    "53": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "9b2e281cdb8be32d434f11a2839311d35bada11daaf772b5cf472ced90c9f949",
+          "bytes": 40163
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "edd58260a51fb8f938919656fca1e2a5cf18dabd572e996081805989c32f8373",
+          "bytes": 82616
+        }
+      ],
+      "renderers": 154,
+      "reserved": 106
+    },
+    "54": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "3953c2ecddbd6e4a533d01e8dc2bc32f3d2bebc9cfbf6f8e0123581bb3d582ea",
+          "bytes": 40449
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "cf756ab2d6e47d57d7c0b044efa312bdbdbd755525ea0423e36d3743fdf24dc2",
+          "bytes": 82992
+        }
+      ],
+      "renderers": 156,
+      "reserved": 108
+    },
+    "55": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "1725e474a149830cbe7d599321f91b03f4745b963a2d0ebfcb0613f552d217d0",
+          "bytes": 40735
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "055b4dc0d9a2accfe6ef4d714884ec3d7ed885003cf5cf4d282b8438d34605e0",
+          "bytes": 83368
+        }
+      ],
+      "renderers": 158,
+      "reserved": 110
+    },
+    "56": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "ad079cc5de44f11e8cf300121e4a1f207c01e9fe9842c19eba77a8f6f124e4f5",
+          "bytes": 41021
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "eb692a381b66101706e0daab10f59581989c45c754bac77035ec689c5c5af613",
+          "bytes": 83744
+        }
+      ],
+      "renderers": 160,
+      "reserved": 112
+    },
+    "57": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "12bb2bc0a1920efcee6cee36fd267da46ca55c686a7bbd0903db4a4585fbe0bc",
+          "bytes": 41307
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "75dd88e95692449e423ff45f177af8d0e0c4d2c5133d999fab98da3c4c6aa08e",
+          "bytes": 84120
+        }
+      ],
+      "renderers": 162,
+      "reserved": 114
+    },
+    "58": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "9b0a586aff4ef34186b1404c8609633c57b5fe2c1b33e145f1230647e89544fc",
+          "bytes": 41593
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "025f80a7a463e0dd1c981b48054a081283d5f1d728edb574b2819b1f4e6b1326",
+          "bytes": 84496
+        }
+      ],
+      "renderers": 164,
+      "reserved": 116
+    },
+    "59": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "aaa406f7fbb0ab9fde9ac5d26475c9166fd8abe10016b2f83ebfaa972efc7816",
+          "bytes": 41879
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "1e35e11f3bed115c84e92afc7caa12b74fee5146e367dfb88a0e34cc0511c703",
+          "bytes": 84872
+        }
+      ],
+      "renderers": 166,
+      "reserved": 118
+    },
+    "60": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "43f6122498916c30b71ba791b8a639003ff32898966d5a954222899421632006",
+          "bytes": 42165
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "2b1a5a219047af0953e4789cc085fac9331c98d789b85cad8a6cb6accf608da8",
+          "bytes": 85248
+        }
+      ],
+      "renderers": 168,
+      "reserved": 120
+    },
+    "61": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "74d45a2c62cc719b82749a90a74e0293e6f8f9cc497e07a97ee3a403a8cd6dd7",
+          "bytes": 42451
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "5d99d58fa67727be63e0642a6336f2169183ef0db72cbb7bf5645b9cf77ea795",
+          "bytes": 85624
+        }
+      ],
+      "renderers": 170,
+      "reserved": 122
+    },
+    "62": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "9ea0e0c928e86b684a0c341fb49e06d3cc4a171c7f1b9e0908972cee379dc8f1",
+          "bytes": 42737
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "61610d8b5b4f1eb93f2050059b534616879f4aac499a686141bd6582055528f8",
+          "bytes": 86000
+        }
+      ],
+      "renderers": 172,
+      "reserved": 124
+    },
+    "63": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "f5b134efd3af7b7798c2526ab07f5d6fd1ed3f4998df60c62daf2d76075c39c8",
+          "bytes": 43023
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "f480ee3632dc60d2382930b9f8863823683e2a782125be5d5d72d04cbd8f059a",
+          "bytes": 86376
+        }
+      ],
+      "renderers": 174,
+      "reserved": 126
+    },
+    "64": {
+      "files": [
+        {
+          "name": "NS_CoinPile.uasset",
+          "sha256": "6ad03c5300ec292ac94386b6b56668579c3fd4b202b2a40b1f7ee09551d0e40d",
+          "bytes": 43309
+        },
+        {
+          "name": "NS_CoinPile.uexp",
+          "sha256": "d8f287a4f2ca9120a177af62cb760d50e4852f7f918bab9994199b1103c781f5",
+          "bytes": 86752
+        }
+      ],
+      "renderers": 176,
+      "reserved": 128
+    }
+  }
+}

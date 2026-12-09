@@ -37,7 +37,7 @@ def inspect(game):
    for id in ids:
     if not isinstance(id,str)or Path(id).name!=id or id in('.','..'):raise DataError('Invalid installed pack ID.')
     pack=load_lua((mod/'CurrencyPacks'/id/'currency.lua').read_text(encoding='utf-8-sig'))
-    currencies.append({'id':id,'code':pack['code'],'name':pack['name'],'denominations':[d['value']for d in pack['denominations']],'story_quests':pack.get('story_quests',{})})
+    currencies.append({'id':id,'code':pack['code'],'name':pack['name'],'denominations':[d['value']for d in pack['denominations']],'coins':[d['minor_units']for d in pack.get('coins',[])],'story_quests':pack.get('story_quests',{})})
   except Exception as e:warnings.append('Incomplete currency definitions: '+str(e))
  state=mod/STATE;version='Unknown / manual installation'
  if state.is_file():
