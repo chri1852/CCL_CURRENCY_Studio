@@ -1,4 +1,4 @@
-# Currency Studio 1.18.6 Beta
+# Currency Studio 1.18.7 Beta
 
 Create/import a project or open an existing package. For coins, select a native
 shape and Front/Back/Rim pictures; optional Height Front/Back adds relief.
@@ -20,3 +20,7 @@ Compatibility: rebuild your complete currency package for this runtime update.
 Do not combine different packs with the same currency ID. Existing UAH1992 and
 More Currencies UAH collide; disable one. New series may use a unique code such
 as UAH92. Saved money/quests are not automatically migrated when codes change.
+
+Optional Series separates new sets with the same code (UAH + 1992 => UAH_1992).
+Set it before publishing. Empty Series/imported packs preserve existing identities.
+No automatic saved-money or quest migration is performed. See CURRENCY-SERIES.md.

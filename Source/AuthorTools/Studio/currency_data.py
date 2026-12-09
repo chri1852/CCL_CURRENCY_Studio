@@ -24,6 +24,28 @@ def validate_series(p):
     if p.get('native'):raise DataError('A game currency keeps its own tags: no series')
     if not SERIES.fullmatch(series):raise DataError('Series: 1-12 Latin letters or digits')
 
+def currency_label(p):
+    code=str(p.get('code',''))
+    root=currency_tag(p);prefix=PREFIX+code+'_'
+    return code+' · '+root[len(prefix):]if root.startswith(prefix)else code
+
+def validate_currency_identities(packs):
+    """FName/gameplay-tag identities are case insensitive, unlike display codes."""
+    ids={};tags={}
+    for pack in packs:
+        label=currency_label(pack);id=str(pack.get('id','')).casefold()
+        if id in ids:raise DataError('Pack ID already exists: '+str(pack.get('id','')))
+        ids[id]=label;tag=currency_tag(pack);key=tag.casefold()
+        if key in tags:raise DataError('Currency ID collision: '+tag+' ('+tags[key]+' and '+label+'). Choose a different code or series.')
+        tags[key]=label
+
+def frame_code(pack):
+    code=pack['code'];root=currency_tag(pack)
+    if root==PREFIX+code:return code
+    value=2166136261
+    for byte in ('series:'+root.lower()).encode():value=((value^byte)*16777619)&0xffffffff
+    return 'S'+format(value,'08X')
+
 TOKEN=re.compile(r'''\s+|--\[(=*)\[.*?\]\1\]|--[^\r\n]*|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|-?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?|[A-Za-z_]\w*|[{}\[\]=,;]''',re.S)
 
 def load_lua(text):

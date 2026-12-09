@@ -1,7 +1,7 @@
 """Build stable per-currency native collection frames from the vanilla frame seed."""
 import json,re,struct,subprocess
 from native_currencies import frame_values
-from currency_data import DataError
+from currency_data import DataError,frame_code
 from banknotes import frame_marker
 from pathlib import Path
 PREFIX='CurrencyFrameworkFrames_1003_P'
@@ -15,7 +15,7 @@ TWO_BILL_COMPLETION=COMPLETION_THRESHOLD+struct.pack('<i',2)+bytes.fromhex('16 0
 def name(pack):
  code=pack['code']
  if not re.fullmatch(r'[A-Z][A-Z0-9_]{1,15}',code):raise ValueError('Invalid frame currency code')
- return 'BP_CFFrame_'+frame_marker(code,pack.get('frame_collectible',False))
+ return 'BP_CFFrame_'+frame_marker(frame_code(pack),pack.get('frame_collectible',False))
 
 def class_path(pack):
  stem=name(pack);return '/Game/CurrencyFramework/Frames/'+stem+'.'+stem+'_C'
@@ -48,7 +48,7 @@ def build(packs,work,retoc,progress=lambda text:None,*,custom_regular_frames=(),
   for suffix in('.uasset','.uexp'):
    raw=(seed/('Seed'+suffix)).read_bytes()
    if suffix=='.uasset':assert MARKER in raw
-   raw=raw.replace(MARKER,frame_marker(pack['code'],rare).encode())
+   raw=raw.replace(MARKER,frame_marker(frame_code(pack),rare).encode())
    if suffix=='.uexp':
     marker=struct.pack('<i',0x43504631);assert raw.count(marker)==1
     raw=raw.replace(marker,struct.pack('<i',count))

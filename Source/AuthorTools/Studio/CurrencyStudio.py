@@ -16,7 +16,7 @@ import custom_frame_layout
 from builder import base_info,validate_project,composition_summary,pile_capacity,selected_base,selected_new,build,sha,MOD,FRONT,BACK,RIBBON
 from studio_version import VERSION,CREATOR
 import story_data,zip_import,banknotes,pile_budget,coin_data
-from currency_data import currency_tag
+from currency_data import currency_tag,currency_label
 import package_io,game_install
 from build_tools import core_template
 from game_ui import GameStudioMixin
@@ -148,8 +148,9 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
 
     def _layout(self):
         top=ttk.Frame(self,padding=(24,18));top.pack(fill='x');self.top_bar=top
-        ttk.Label(top,text='Currency Studio',style='Title.TLabel').pack(side='left')
-        ttk.Label(top,text="Custom currencies for Cash Cleaner Simulator",style='Muted.TLabel').pack(side='left',padx=22)
+        brand=ttk.Frame(top);brand.pack(side='left')
+        ttk.Label(brand,text='Currency Studio',style='Title.TLabel').pack(anchor='w')
+        ttk.Label(brand,text='Custom currencies for Cash Cleaner Simulator',style='Muted.TLabel').pack(anchor='w')
         ttk.Button(top,text='About',command=self.about).pack(side='right',padx=(8,0))
         ttk.Button(top,text="Open project",command=self.open_project).pack(side='right')
         ttk.Button(top,text="Save project",command=self.save_project).pack(side='right',padx=8)
@@ -163,7 +164,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         sidebar=ttk.Frame(body,padding=12);body.add(sidebar,weight=1);self.currency_sidebar=sidebar
         self.currency_list_heading=ttk.Label(sidebar,text="New currencies",font=('Segoe UI Semibold',13));self.currency_list_heading.pack(anchor='w',pady=(0,10))
         currency_rows=ttk.Frame(sidebar);currency_rows.pack(fill='both',expand=True)
-        self.list=ttk.Treeview(currency_rows,show='tree',selectmode='browse',style='Currency.Treeview');self.list.column('#0',width=170,minwidth=100,stretch=True)
+        self.list=ttk.Treeview(currency_rows,show='tree',selectmode='browse',height=5,style='Currency.Treeview');self.list.column('#0',width=170,minwidth=100,stretch=True)
         self.list.pack(side='left',fill='both',expand=True)
         currency_scroll=ttk.Scrollbar(currency_rows,orient='vertical',command=self.list.yview);currency_scroll.pack(side='right',fill='y');self.list.configure(yscrollcommand=currency_scroll.set)
         self.list.bind('<ButtonRelease-1>',self.select_currency)
@@ -171,7 +172,11 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         ttk.Button(sidebar,text="+ Add currency",command=self.add_currency,style='Accent.TButton').pack(fill='x',pady=(12,6))
         ttk.Button(sidebar,text="Remove from project",command=self.remove_currency).pack(fill='x')
         self.tabs=ttk.Notebook(body);body.add(self.tabs,weight=5)
-        self.composition_tab=ttk.Frame(self.tabs,padding=18);self.currency_tab=ttk.Frame(self.tabs,padding=24);self.notes_tab=ttk.Frame(self.tabs,padding=18);self.quests_tab=ttk.Frame(self.tabs,padding=18);self.build_tab=ttk.Frame(self.tabs,padding=24)
+        def keep_sidebar_visible(event):
+            if event.width>600 and (not getattr(self,'_sidebar_initialized',False)or body.sashpos(0)<220):
+                self._sidebar_initialized=True;body.sashpos(0,220)
+        body.bind('<Configure>',keep_sidebar_visible)
+        self.composition_tab=ttk.Frame(self.tabs,padding=18);self.currency_tab=ttk.Frame(self.tabs);self.notes_tab=ttk.Frame(self.tabs,padding=18);self.quests_tab=ttk.Frame(self.tabs,padding=18);self.build_tab=ttk.Frame(self.tabs,padding=24)
         self.collection_frame_tab = ttk.Frame(self.tabs, padding=18)
         for frame,title in((self.composition_tab,"  Package contents  "),(self.currency_tab,"  Currency  "),(self.notes_tab,"  Banknotes & ribbons  "),(self.collection_frame_tab,"  Collection Frame  "),(self.quests_tab,'  Quests  '),(self.build_tab,"  Build folder  ")):self.tabs.add(frame,text=title)
         self.frame_canvas=tk.Canvas(self.collection_frame_tab,bg='#eef3f5',highlightthickness=0)
@@ -189,24 +194,43 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         ttk.Radiobutton(self.frame_content, text='Custom generation',
                         variable=self.collection_frame_generation, value='custom').pack(anchor='w', pady=(6, 0))
         _, self.frame_layout = custom_frame_generation.editor(self.frame_content, self.collection_frame_generation, lambda: self.frame_sets, self.frame_member_previews)
-        self.currency_tab.columnconfigure(1,weight=1)
-        ttk.Label(self.currency_tab,text="Currency details",style='Heading.TLabel').grid(row=0,column=0,columnspan=2,sticky='w',pady=(0,18))
-        fields=[('id',"Pack ID","For example, PLN2026. Keep this ID stable after installation."),('code',"Currency code","For example, PLN; registered as a separate game currency."),('series',"Series (optional)","Letters or digits, for example 1992. The game still shows the code. Tags become code_series, so the currency works next to another mod's currency with the same code. Set it before the first release: tags never change after that."),('name',"Name","Full name of this banknote set."),('symbol',"Symbol","In-game label, such as PLN, zł or ₴."),('usd_rate',"USD per unit","Game balance: enter 1 for parity with USD. Bundled UAH uses 1 UAH = 1 USD.")]
+        self.currency_canvas=tk.Canvas(self.currency_tab,bg='#eef3f5',highlightthickness=0)
+        currency_scroll=ttk.Scrollbar(self.currency_tab,orient='vertical',command=self.currency_canvas.yview)
+        currency_scroll.pack(side='right',fill='y');self.currency_canvas.pack(side='left',fill='both',expand=True)
+        self.currency_canvas.configure(yscrollcommand=currency_scroll.set)
+        currency_content=self.currency_content=ttk.Frame(self.currency_canvas,padding=(24,20,24,20))
+        currency_window=self.currency_canvas.create_window((0,0),window=currency_content,anchor='nw')
+        currency_content.bind('<Configure>',lambda event:self.currency_canvas.configure(scrollregion=self.currency_canvas.bbox('all')))
+        def currency_resize(event):
+            self.currency_canvas.itemconfigure(currency_window,width=event.width)
+            for widget in currency_content.winfo_children():
+                if isinstance(widget,ttk.Label)and widget.cget('wraplength'):widget.configure(wraplength=max(180,event.width-220))
+        self.currency_canvas.bind('<Configure>',currency_resize)
+        currency_content.columnconfigure(1,weight=1)
+        ttk.Label(currency_content,text="Currency details",style='Heading.TLabel').grid(row=0,column=0,columnspan=2,sticky='w',pady=(0,18))
+        fields=[('id',"Pack ID","For example, PLN2026. Keep this ID stable after installation."),('code',"Currency code","For example, PLN; registered as a separate game currency."),('series',"Series (optional)","Letters or digits, for example 1992. Creates a separate currency ID: code_series. Set before publishing; saved money keeps this identity."),('name',"Name","Full name of this banknote set."),('symbol',"Symbol","In-game label, such as PLN, zł or ₴."),('usd_rate',"USD per unit","Game balance: enter 1 for parity with USD. Bundled UAH uses 1 UAH = 1 USD.")]
         for row,(key,title,hint)in enumerate(fields,1):
-            ttk.Label(self.currency_tab,text=title).grid(row=row*2-1,column=0,sticky='w',padx=(0,18),pady=(9,0))
-            entry=ttk.Entry(self.currency_tab,textvariable=self.vars[key]);entry.grid(row=row*2-1,column=1,sticky='ew',pady=(9,0));self.identity_entries[key]=entry
-            ttk.Label(self.currency_tab,text=hint,style='Muted.TLabel',wraplength=650).grid(row=row*2,column=1,sticky='w',pady=(4,8))
-        ttk.Label(self.currency_tab,text="Sources / license").grid(row=13,column=0,sticky='w',pady=12)
-        ttk.Entry(self.currency_tab,textvariable=self.vars['credits']).grid(row=13,column=1,sticky='ew')
-        ttk.Label(self.currency_tab,text='T3 screen icon').grid(row=14,column=0,sticky='w',pady=(10,0))
-        icon_row=ttk.Frame(self.currency_tab);icon_row.grid(row=14,column=1,sticky='ew',pady=(10,0));icon_row.columnconfigure(0,weight=1)
+            ttk.Label(currency_content,text=title).grid(row=row*2-1,column=0,sticky='w',padx=(0,18),pady=(9,0))
+            entry=ttk.Entry(currency_content,textvariable=self.vars[key]);entry.grid(row=row*2-1,column=1,sticky='ew',pady=(9,0));self.identity_entries[key]=entry
+            ttk.Label(currency_content,text=hint,style='Muted.TLabel',wraplength=650).grid(row=row*2,column=1,sticky='w',pady=(4,8))
+        ttk.Label(currency_content,text="Sources / license").grid(row=13,column=0,sticky='w',pady=12)
+        ttk.Entry(currency_content,textvariable=self.vars['credits']).grid(row=13,column=1,sticky='ew')
+        ttk.Label(currency_content,text='T3 screen icon').grid(row=14,column=0,sticky='w',pady=(10,0))
+        icon_row=ttk.Frame(currency_content);icon_row.grid(row=14,column=1,sticky='ew',pady=(10,0));icon_row.columnconfigure(0,weight=1)
         ttk.Entry(icon_row,textvariable=self.vars['icon_image'],state='readonly').grid(row=0,column=0,sticky='ew')
         ttk.Button(icon_row,text='Choose PNG…',command=lambda:self.guarded(self.choose_icon)).grid(row=0,column=1,padx=6)
         ttk.Button(icon_row,text='Auto from symbol',command=lambda:self.vars['icon_image'].set('')).grid(row=0,column=2)
-        ttk.Label(self.currency_tab,text='Square PNG · 1:1 · recommended 128 × 128 px · transparent background.\nLeave empty to generate from Symbol. Native screen size: 55 × 55.',style='Muted.TLabel',wraplength=650).grid(row=15,column=1,sticky='w',pady=4)
-        self.icon_preview=ttk.Label(self.currency_tab,background='#243a50');self.icon_preview.grid(row=16,column=1,sticky='w',pady=4)
+        ttk.Label(currency_content,text='Square PNG · 1:1 · recommended 128 × 128 px · transparent background.\nLeave empty to generate from Symbol. Native screen size: 55 × 55.',style='Muted.TLabel',wraplength=650).grid(row=15,column=1,sticky='w',pady=4)
+        self.icon_preview=ttk.Label(currency_content,background='#243a50');self.icon_preview.grid(row=16,column=1,sticky='w',pady=4)
         for key in('symbol','icon_image'):self.vars[key].trace_add('write',self.preview_icon)
-        ttk.Label(self.currency_tab,text="Currencies automatically join quests, T3, the scanner, packs and piles.",style='Muted.TLabel',wraplength=720).grid(row=17,column=0,columnspan=2,sticky='w',pady=12)
+        ttk.Label(currency_content,text="Currencies automatically join quests, T3, the scanner, packs and piles.",style='Muted.TLabel',wraplength=720).grid(row=17,column=0,columnspan=2,sticky='w',pady=12)
+        def currency_wheel(event):
+            if self.currency_canvas.yview()!=(0.0,1.0):self.currency_canvas.yview_scroll(-int(event.delta/120),'units')
+            return 'break'
+        def bind_currency_wheel(widget):
+            widget.bind('<MouseWheel>',currency_wheel)
+            for child in widget.winfo_children():bind_currency_wheel(child)
+        bind_currency_wheel(currency_content);self.currency_canvas.bind('<MouseWheel>',currency_wheel)
         self._notes_layout();self._build_layout();self._composition_layout();self._quests_layout()
         from coin_ui import CoinEditor
         self.coin_editor=CoinEditor(self)
@@ -619,7 +643,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             self.story_choices.setdefault(p['id'],copy.deepcopy(choice))
             enabled=tk.BooleanVar(value=choice.get('enabled',False));count=tk.StringVar(value=str(choice.get('count',3)))
             self.story_widgets[p['id']]=(enabled,count)
-            ttk.Checkbutton(self.quest_rows,text=p.get('code','')+' · '+p.get('name',''),variable=enabled,command=self.update_quest_preview).grid(row=i,column=0,sticky='w',padx=(0,18),pady=9)
+            ttk.Checkbutton(self.quest_rows,text=currency_label(p)+' · '+p.get('name',''),variable=enabled,command=self.update_quest_preview).grid(row=i,column=0,sticky='w',padx=(0,18),pady=9)
             ttk.Label(self.quest_rows,text='Story quests').grid(row=i,column=1,padx=(0,8))
             ttk.Spinbox(self.quest_rows,from_=1,to=story_data.MAX_STORY_QUESTS,textvariable=count,width=6,command=self.update_quest_preview).grid(row=i,column=2)
             count.trace_add('write',lambda *args:self.update_quest_preview())
@@ -667,7 +691,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                 count=sum(flags);coin_count=sum(coin_flags);total=len(notes)+len(coins);chosen=count+coin_count
                 mark=('☑'if chosen==total else'◩')if chosen else'☐'
                 root=source+':'+str(i);self.composition_rows[root]=(source,i,None)
-                self.composition.insert('','end',iid=root,text=p.get('code','')+' · '+p.get('name',''),open=True,values=(mark,"From base"if source=='base'else"New",str(count)+' / '+str(len(notes))+" notes"+(' · '+str(coin_count)+' / '+str(len(coins))+' coins'if coins else'')))
+                self.composition.insert('','end',iid=root,text=currency_label(p)+' · '+p.get('name',''),open=True,values=(mark,"From base"if source=='base'else"New",str(count)+' / '+str(len(notes))+" notes"+(' · '+str(coin_count)+' / '+str(len(coins))+' coins'if coins else'')))
                 for j,d in enumerate(notes):
                     row=root+':'+str(j);self.composition_rows[row]=(source,i,j)
                     details=("Prepared artwork and UV"if source=='base'else"Images: "+("selected"if d.get('atlas')or(d.get('front')and d.get('back'))else"not selected"))+(' · Collectible'if d.get('collectible')else'')
@@ -768,7 +792,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         rows=self.composition.selection()
         if not rows or rows[0]not in self.composition_rows:return
         source,i,j=self.composition_rows[rows[0]];p=(self.base_packs()if source=='base'else self.currencies)[i]
-        self.composition_info.set(p.get('name','')+' · '+p.get('code','')+" · USD per unit: "+str(p.get('usd_rate',''))+(" · From the base; included data is preserved."if source=='base'else" · Edit using the New currencies list on the left."))
+        self.composition_info.set(p.get('name','')+' · '+currency_label(p)+" · USD per unit: "+str(p.get('usd_rate',''))+(" · From the base; included data is preserved."if source=='base'else" · Edit using the New currencies list on the left."))
         self.clear_composition_previews()
         if j is None:return
         if isinstance(j,tuple):
@@ -820,7 +844,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         else:caption=value
         self.base_display.set(caption)
     def resolve_import_conflict(self,existing,incoming,source):
-        answer=messagebox.askyesnocancel('Choose currency version',existing['code']+' already has a different version in this project.\n\nUse the version from '+source.name+'?\n\nYes: use imported currency and reset its project edits and quest overrides.\nNo: keep the version and edits already in the project.\nCancel: stop this entire import.',parent=self)
+        answer=messagebox.askyesnocancel('Choose currency version',currency_label(existing)+' already has a different version in this project.\n\nUse the version from '+source.name+'?\n\nYes: use imported currency and reset its project edits and quest overrides.\nNo: keep the version and edits already in the project.\nCancel: stop this entire import.',parent=self)
         return 'cancel'if answer is None else'replace'if answer else'keep'
     def import_zips(self,paths=None):
         if paths is None:paths=filedialog.askopenfilenames(title='Import Currency Framework mod ZIPs',filetypes=[('Currency Framework mod','*.zip')])
@@ -887,7 +911,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             counts=[]
             if p['notes']or not p.get('coins'):counts.append(str(len(p['notes']))+' notes')
             if p.get('coins'):counts.append(str(len(p['coins']))+' coins')
-            self.list.insert('','end',iid=str(index),text=('[Game] 'if p.get('native')else'')+p['code']+'  ·  '+', '.join(counts))
+            self.list.insert('','end',iid=str(index),text=('[Game] 'if p.get('native')else'')+currency_label(p)+'  ·  '+', '.join(counts))
         if self.current is not None:self.list.selection_set(str(self.current));self.list.see(str(self.current))
     def select_currency(self,event=None):
         selected=self.list.selection()

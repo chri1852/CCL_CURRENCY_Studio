@@ -1,3 +1,24 @@
+# PR #1 — integration resolution for 1.18.7 Beta
+
+The refreshed Series revision was merged into an intermediate branch and corrected
+before release. The findings below describe the incoming revision, not the final
+release. Final changes reject case-insensitive full-ID/Pack-ID collisions, support
+multiple same-code series in authoring and ZIP imports, generate independent
+regular/collectible frame assets, and keep the Currency form usable at minimum
+window size. Empty-series identities and old frame paths remain unchanged.
+
+Generated-fixture source/UI and actual compiled EXE checks passed. The exact Lua
+passed two focused private native runs with two UAH series and NewCurrencyCore
+1.3.6: separate currencies/rates, 100-bill pack, four frame classes with native
+insertion and cross-series rejection, objectives, generic/story coin supplies and
+five-object cold reload, with clean exits. The original private save was restored.
+No full game/stress suite was run. Existing conflicting plain-UAH packs are not
+silently migrated. No bridge or third-party-mod dependency was introduced.
+
+See [currency series](CURRENCY-SERIES.md) and [validation](../VALIDATION.md).
+
+## Incoming-revision review (historical)
+
 # PR #1 — refreshed optional currency series review
 
 Reviewed head: `3be801f7bfa93e976a56774b21d959eba2b9b3d3`.

@@ -1,27 +1,25 @@
-# Validation — Currency Studio 1.18.6 Beta
+# Validation — Currency Studio 1.18.7 Beta
 
-Fresh source build and compiled editor checks passed: mixed banknote/coin,
-coin-only and old-package upgrade, 15 coin templates and optional relief modes,
-stock-currency changes, independent collectible artwork, frames, story plans and
-coin wrappers. External Python was blocked for compiled checks, with source coin
-templates hidden. Exact output Lua hashes match this release; one main EXE,
-zero appended payload, no nested ZIP, archive CRC and per-file SHA256 verified.
+Focused generated-fixture source/UI checks cover full-ID and Pack-ID collisions
+including letter case, two same-code series with notes/coins/collectibles, separate
+regular/collectible frames, ZIP merge/rebuild, portable projects, imported identity
+locking and the 1120x790 scrollable currency form. Legacy tags/frame paths remain.
+Fresh compiled CLI checks cover two series, coin-only, legacy, import/rebuild and
+rejected collisions with external Python blocked and exact emitted Lua hashes.
+Existing source and compiled coin checks passed for 15 shapes, optional relief,
+stock-banknote regressions, perfect/mixed wrappers and independent rare artwork.
 
-The exact runtime passed four retained private native runs: standalone; with
-NewCurrencyCore 1.3.6; with it plus New Banknotes/NewDenoms; and the full personal
-9-currency, 44-note, 7-coin set with only the conflicting external UAH disabled in
-a diagnostic snapshot. Cold tags and native supplies worked; explicit foreign
-currencies were retained and a RUB5000 objective accepted 5000, rejecting 100.
-All four runs returned to menu and exited cleanly. User files/saves were unchanged.
+The exact 15 Lua files passed two private native clean-menu/exit-0 runs with
+NewCurrencyCore 1.3.6 enabled: two UAH series plus foreign plain UAH, separate
+currency/rates and bill/coin objective validation, native 100-bill packs, four
+frame classes with native insertion and cross-series rejection, generic coin
+selection and story coin supplies. Cold reload restored five saved object GUIDs,
+tags and currencies. The previous private save was restored afterward.
 
-Same-tag conflict is confirmed, not fixed by this release: external UAH rewrites
-the common UAH conversion rate to 45. Keeping our UAH rate 1 requires disabling
-that external pack or using distinct identities for newly authored series.
+No full game release/stress suite or statistical rare-drop test was run. Older
+sorter/large-pile/broader quest results remain historical. No automatic migration
+of old plain-UAH identities is performed. Independent builds need not be byte
+identical; no antivirus certification or Nexus approval guarantee is claimed.
 
-Native contract checks cover scheduler intervals, stop/nested-add/error behavior,
-collectible pool weights/chance and both currency handlers including late catalog
-registration and read failure. Older stock sorter 500-coin, saved-phone cold-load,
-large-pile and material results are historical, not newly rerun here. No full game
-release suite, new full-save cold reload or statistical drop-rate test was run.
-Independent builds need not be byte-identical. No antivirus certification or
-Nexus approval guarantee is claimed.
+Standalone packaging verifies one top-level application EXE, zero appended
+payload, no nested ZIPs/private projects/diagnostics, archive CRC and file hashes.

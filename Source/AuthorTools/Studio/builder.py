@@ -7,7 +7,7 @@ import copy,hashlib,json,math,re,shutil,subprocess,zipfile
 from datetime import datetime
 from pathlib import Path,PurePosixPath
 from PIL import Image,ImageOps,ImageDraw
-from currency_data import DataError,load_lua,validate_pack,dump_pack,quote,safe_relative,currency_tag,validate_series
+from currency_data import DataError,load_lua,validate_pack,dump_pack,quote,safe_relative,currency_tag,validate_series,validate_currency_identities
 from studio_version import VERSION,PILE_CAPACITY
 import story_data,story_assets,base_edit,frame_assets,native_currencies
 import custom_frame_generation
@@ -84,6 +84,7 @@ def base_info(archive):
                     if coin.get(key):z.getinfo(MOD+'/CurrencyPacks/'+id+'/'+safe_relative(coin[key]))
             z.getinfo(MOD+'/CurrencyPacks/'+id+'/'+p['fake_uv']);packs.append(p)
             if p.get('icon'):z.getinfo(MOD+'/CurrencyPacks/'+id+'/'+safe_relative(p['icon']))
+    validate_currency_identities(packs)
     capacity=manifest.get('pile_capacity',32)
     if isinstance(capacity,bool)or not isinstance(capacity,int)or capacity<1:raise DataError('Invalid pile capacity in the base manifest')
     return {'version':manifest['version'],'packs':packs,'slots':sum(banknotes.slot_count(p['denominations'])for p in packs),'pile_capacity':capacity,'pile_capacity_limit':manifest.get('pile_capacity_limit',capacity),'pile_reserve_mode':manifest.get('pile_reserve_mode','fixed'),'story_support':manifest.get('story_support',False)and MOD+'/Scripts/CFStory.lua'in entries,'sha256':package_io.fingerprint(archive)}
@@ -169,6 +170,7 @@ def validate_project(project,base):
     if project.get('schema_version')!=1:raise DataError("Unsupported project version")
     currencies=selected_new(project);summary=composition_summary(project,base)
     included={p['id']:p for p in selected_base(project,base)}
+    validate_currency_identities(list(included.values())+currencies)
     for id,edit in project.get('base_edits',{}).items():
         if id not in included:continue
         if edit.get('coin_roll_image')and included[id].get('_coin_drafts',included[id].get('coins',[])):
@@ -192,15 +194,15 @@ def validate_project(project,base):
     for p in selected_base(project,base)+currencies:story_total+=len(story_data.plan(p,choices.get(p['id'])))
     summary['story_quests']=story_total
     if story_total and not base.get('story_support',False):raise DataError('Story quests require a Currency Framework 0.3.0 or newer base')
-    ids={p['id'].casefold()for p in base['packs']};codes={p['code'].casefold()for p in base['packs']}
+    ids={p['id'].casefold()for p in base['packs']}
     for p in currencies:
         validate_icon(p.get('icon_image'))
         if p.get('coin_roll_image')and any(c.get('enabled',True)for c in p.get('coins',[])):
             import coin_roll_artwork
             coin_roll_artwork.load(p['coin_roll_image'])
         coins=coin_data.validate([c for c in p.get('coins',[])if c.get('enabled',True)],p.get('code',''))
-        if p.get('id','').casefold()in ids or p.get('code','').casefold()in codes:raise DataError("ID or code already exists in the base/project: "+p.get('code',''))
-        ids.add(p.get('id','').casefold());codes.add(p.get('code','').casefold());validate_series(p)
+        if p.get('id','').casefold()in ids:raise DataError("Pack ID already exists in the base/project: "+p.get('id',''))
+        ids.add(p.get('id','').casefold());validate_series(p)
         ds=sorted(p.get('notes',[]),key=banknotes.identity);rows=[]
         tapes={}
         for n in ds:
