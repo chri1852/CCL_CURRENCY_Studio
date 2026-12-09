@@ -192,7 +192,7 @@ function F.install()
   if value and F.products[guid(value)]then out:set(true)end
  end)
  RegisterLoadMapPreHook(function()marketAddress=nil;F.states={}end)
- LoopInGameThreadAfterFrames(60,function()
+ A.everyFrames(60,function()
   local gi=H.GetGameInstance();if not U.valid(gi)then return end
   local world=gi:GetWorld();if not U.valid(world)then return end
   local ms=A.load('/Script/Engine.Default__SubsystemBlueprintLibrary'):GetWorldSubsystem(world,A.load('/Script/CashCleanerSim.MarketSubsystem'))

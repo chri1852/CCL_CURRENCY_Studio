@@ -23,6 +23,45 @@ local function selected(rules)
  end)
  return found
 end
+-- Explicit currency requirements are shared by both native generator handlers.
+-- Read the live catalog only for such rules, not on ticks or per money object.
+-- No permanent cache: failed/early reads and later registrations can recover.
+local moneyKinds={bill=true,bills=true,pack=true,packs=true,block=true,blocks=true,coin=true,coins=true,roll=true,rolls=true}
+local function pinnedCurrency(context,rules)
+ local tails={}
+ each(U.unwrap(rules),function(name)
+  local kind,tail=U.name(name):lower():match('^([%a]+)%-([%w_%.]+)$')
+  if kind and moneyKinds[kind]then tails[#tails+1]=tail end
+ end)
+ if #tails==0 then return false end
+ local codes={usd=true,eur=true,jpy=true,gbp=true}
+ for _,p in ipairs(R.packs)do
+  codes[p.code:lower()]=true
+  local code=p.tag:match('^Object%.Property%.Denomination%.([%w_]+)$')
+  if code then codes[code:lower()]=true end
+ end
+ local ok,why=pcall(function()
+  local out={};R.lib:GetCurrencies(U.unwrap(context):GetWorld(),out)
+  for key in pairs(out.Currencies or{})do
+   local code=U.tagName(key):match('^Object%.Property%.Denomination%.([%w_]+)$')
+   if code then codes[code:lower()]=true end
+  end
+ end)
+ -- Compare complete registered codes, not alphabetic fragments. Prefer the
+ -- longest code so a digit in a currency code is not taken for its denomination.
+ local ordered={};for code in pairs(codes)do ordered[#ordered+1]=code end
+ table.sort(ordered,function(a,b)return #a>#b end)
+ for _,tail in ipairs(tails)do for _,code in ipairs(ordered)do
+  if tail:sub(1,#code)==code then
+   local suffix=tail:sub(#code+1)
+   if suffix==''or suffix:match('^%d+[%.]?%d*$')then return true end
+  end
+ end end
+ -- On an unavailable catalog, leave explicit rules with the native/owning mod
+ -- instead of assigning random money. The next call reads the catalog again.
+ if not ok then U.log('Currency catalog unavailable for explicit quest rule: '..tostring(why));return true end
+ return false
+end
 function Q.ruleName(p,kind,d)return 'cf-'..p.id:lower()..'-'..kind..(d and'-'..(kind=='coins'and d.minor_units or d.value)or'')end
 local function query(p,d,kind)
  local tags={};local function add(name)tags[#tags+1]=U.tag(name);return #tags-1 end
@@ -82,7 +121,7 @@ local function installCollectiblePool(generatorClass)
  end
  registerWorld()
  RegisterLoadMapPreHook(function()registered=nil end)
- LoopInGameThreadAfterFrames(60,registerWorld)
+ A.everyFrames(60,registerWorld)
 end
 
 function Q.install()
@@ -158,14 +197,12 @@ function Q.install()
  A.hook(prefix..'ValidationRulesToDenomination',function(context,rules,currency,denom)
   local rule=selected(rules)
   if rule then currency:set(U.tag(rule.p.tag));denom:set(U.tag(rule.d and rule.d.tag or'None'));return end
-  local coins=false;local pinned=false
+  local coins=false
   each(U.unwrap(rules),function(name)
    name=U.name(name):lower()
    if name=='coins'or name=='rolls'or name:match('^coins%-')or name:match('^coin%-')or name:match('^rolls%-')then coins=true end
-   local code=name:match('^[%a]+%-([%a]+)')
-   if code=='usd'or code=='eur'or code=='jpy'or code=='gbp'then pinned=true end
   end)
-  if coins and not pinned then
+  if coins and not pinnedCurrency(context,rules)then
    currency:set(coinCurrency(U.unwrap(context)));denom:set(U.tag('None'))
   end
  end)
@@ -206,15 +243,12 @@ function Q.install()
  end)
  A.hook(prefix..'PickMoneyCurrency',function(context,amount,rules)
   local rule=selected(rules);if rule then return U.tag(rule.p.tag)end
-  -- Keep explicit native denomination/currency requirements (including coins).
-  local nativePinned=false;local coinsOnly=false
+  if pinnedCurrency(context,rules)then return end
+  local coinsOnly=false
   each(U.unwrap(rules),function(name)
-   local name=U.name(name):lower()
-   local currency=name:match('^[%a]+%-([%a]+)')
+   name=U.name(name):lower()
    if name=='coins'or name=='rolls'or name:match('^coins%-')or name:match('^coin%-')or name:match('^rolls%-')then coinsOnly=true end
-   if currency=='usd'or currency=='eur'or currency=='jpy'or currency=='gbp'then nativePinned=true end
   end)
-  if nativePinned then return end
   -- The native picker also sees our expanded bill denomination map, so simply
   -- leaving its result unchanged is insufficient for a generic coins activity.
   if coinsOnly then return coinCurrency(U.unwrap(context))end

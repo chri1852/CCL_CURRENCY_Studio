@@ -1,4 +1,4 @@
-# Currency Studio 1.18.4 Beta
+# Currency Studio 1.18.6 Beta
 
 Create/import a project or open an existing package. For coins, select a native
 shape and Front/Back/Rim pictures; optional Height Front/Back adds relief.
@@ -11,3 +11,12 @@ Review Package contents, build the complete mod, then install with the game clos
 Keep stable currency IDs and chapter numbers. Do not overlay partial framework
 containers. Keep the complete application folder together. Project/settings/temp
 files stay in CashStudioData beside the EXE. No Python is needed to run this build.
+
+Stock coin sorter: use the normal currency button. Only empty outlets change
+denomination; occupied outlets emit full 20-coin rolls. With four occupied outlets,
+other denominations are returned for a later pass. See COINS.md.
+
+Compatibility: rebuild your complete currency package for this runtime update.
+Do not combine different packs with the same currency ID. Existing UAH1992 and
+More Currencies UAH collide; disable one. New series may use a unique code such
+as UAH92. Saved money/quests are not automatically migrated when codes change.

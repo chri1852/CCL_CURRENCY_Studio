@@ -94,7 +94,8 @@ artwork can be replaced in USD/EUR/GBP/JPY without adding a duplicate currency.
 Coins can coexist with banknotes, or form a coin-only currency. Up to64 authored
 coin designs per package independently of64 banknote slots; exact pile reserve
 selected once at build time. Ctrl+F6 previews authored coins in a loaded game.
-T3 stays a banknote counter; generated story quests currently remain for banknotes.
+T3 stays a banknote counter. Coin story quests support currency/denomination
+requirements with amounts of 200–2,000; the native generator creates the money.
 Rare shape names select geometry, not new collectible behavior. All15 native
 shape guides/masks are available through View template / Save and included in
 CashStudioData/App/CoinTemplate. Field/rim sizes and holes follow the chosen mesh.
@@ -103,3 +104,22 @@ UAH1992 test set: separate Front/Back and Height Front/Back pictures for1/2/5/10
 25/50kopecks plus a portable test project. Updated project uses the simple height
 fields. Full UV atlases are retained as reference outputs; no need to upload them.
 It is a coin-only test project, not the user's entire installed currency package.
+
+## Stock coin sorter (1.18.5)
+
+Use the normal currency button to select a native or authored coin currency.
+The button and screen use the selected currency icon. There are four physical
+outlets: an occupied outlet stays locked to its denomination until its full
+20-coin roll is wrapped and ejected automatically. Only empty outlets can take
+another denomination. This extension never mixes denominations or automatically
+ejects partial rolls to free an outlet.
+
+When all four outlets contain partial rolls, coins of other denominations return
+through the native reject outlet unchanged. Collect them and feed them again as
+outlets become available. The native input capacity remains 300 coins. Currencies
+with more than four denominations are supported within this physical limit.
+Intake, timers, monetary accounting, paper consumption and roll creation remain
+native; Lua examines at most four outlet heads, without scanning coin piles.
+
+Rebuild and reinstall your complete package with the game closed to update its
+runtime. Installing the new editor alone does not patch an existing game mod.

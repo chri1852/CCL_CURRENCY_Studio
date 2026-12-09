@@ -9,7 +9,6 @@ from PIL import Image, ImageOps
 
 from currency_data import DataError, load_lua, quote
 from native_currencies import frame_values
-from build_tools import runtime_script
 import custom_frame_layout
 
 ARTWORK = {
@@ -413,7 +412,13 @@ def stage_artwork(mod, project, packs, base_packs):
         (legacy_dir / f'{kind}.png').unlink(missing_ok=True)
     scripts = mod / 'Scripts'
     has_artwork = has_artwork or bool(groups)
-    # Always refresh both frame scripts, including when rebuilding older packages.
-    for name in RUNTIME_SCRIPTS:
-        shutil.copy2(runtime_script(name), scripts / name)
+    studio = Path(__file__).resolve().parent
+    runtime = studio / 'FrameRuntime' if '__compiled__' in globals() else studio.parents[1] / 'Scripts'
+    # Always refresh the complete shared runtime, even when rebuilding an older
+    # package with automatic frames. Its manifest has one consistent script set.
+    runtime_scripts = RUNTIME_SCRIPTS
+    if any(not (runtime / name).is_file() for name in runtime_scripts):
+        raise DataError('Collection frame scripts are missing from this Studio installation')
+    for name in runtime_scripts:
+        shutil.copy2(runtime / name, scripts / name)
     return custom_regular_frames, groups

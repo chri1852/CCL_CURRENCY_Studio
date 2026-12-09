@@ -13,10 +13,21 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT/'Source/AuthorTools/Studio'))
 from studio_version import VERSION
 from studio_folder_layout import overlay_bytes
-p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True,type=Path);p.add_argument('--story-reload-proof',type=Path);p.add_argument('--collectible-spawn-proof',type=Path);p.add_argument('--custom-frames-proof',type=Path);p.add_argument('--coin-editor-proof',type=Path);p.add_argument('--coin-integration-proof',type=Path);p.add_argument('--coin-roll-artwork-proof',type=Path);a=p.parse_args()
+p=argparse.ArgumentParser(description=__doc__);p.add_argument('--output',required=True,type=Path);p.add_argument('--story-reload-proof',type=Path);p.add_argument('--collectible-spawn-proof',type=Path);p.add_argument('--custom-frames-proof',type=Path);p.add_argument('--coin-editor-proof',type=Path);p.add_argument('--coin-integration-proof',type=Path);p.add_argument('--coin-roll-artwork-proof',type=Path);p.add_argument('--coin-sorter-proof',type=Path);a=p.parse_args()
+current_runtime={f.name:hashlib.sha256(f.read_bytes()).hexdigest()for f in(ROOT/'Source/Scripts').glob('*.lua')}
+sorter=None
+if a.coin_sorter_proof:
+ sorter=json.loads(a.coin_sorter_proof.read_text());assert sorter['result']=='PASS'and sorter['random_pile']==500 and sorter['clean_exit']and sorter['widget_render_targets_reviewed']
+ assert sorter['runtime_sha256']==current_runtime and sorter['no_partial_rolls']and sorter['locked_outlets']and sorter['money_and_ids']and sorter['pool_restore']
+ assert sorter['accepted']==sorter['full_rolls']*20+sorter['remaining_in_slots']and sorter['accepted']+sorter['returned']==500
+def compatible_historical_runtime(previous):
+ if previous==current_runtime:return True
+ # Reuse coin art/story evidence only with the exact new native-tested adapter;
+ # none of their runtime implementations may otherwise differ.
+ return sorter is not None and set(previous)==set(current_runtime)and all(previous[n]==h for n,h in current_runtime.items()if n!='CFMachines.lua')
 if a.coin_integration_proof:
  integration=json.loads(a.coin_integration_proof.read_text());assert integration['result']=='PASS'and integration['cold_reload']and integration['native_readable_artwork']
- assert integration['runtime_sha256']=={f.name:hashlib.sha256(f.read_bytes()).hexdigest()for f in(ROOT/'Source/Scripts').glob('*.lua')}
+ assert compatible_historical_runtime(integration['runtime_sha256'])
 if a.coin_editor_proof:
  proof=json.loads(a.coin_editor_proof.read_text());assert proof['result']=='PASS'and proof['backend']=='studio'and proof['templates']==15
  for name in ['latest-coin-editor-test.json','latest-coin-editor-exe.json']:
@@ -140,6 +151,9 @@ if a.coin_roll_artwork_proof:
  assert compiled_roll['exe_sha256']==build['sha256']and compiled_roll['compiled_templates']
  report['coin_roll_artwork']=True;report['coin_roll_native_proof']=str(a.coin_roll_artwork_proof)
  report['checks']+=['custom-perfect-and-common-roll-artwork','native-roll-wrapper-materials-and-pool-restore','automatic-wrapper-fallback','portable-custom-wrapper-import-rebuild','compiled-native-roll-guide-and-blank-template']
+if sorter:
+ report.update(coin_sorter=True,coin_sorter_native_proof=str(a.coin_sorter_proof),runtime_sha256=current_runtime)
+ report['checks']+=['native-500-random-coins-accounted','locked-four-outlets-full20-only','native-USD-control-and-foreign-reject','coin-sorter-button-and-screen-icons','coin-sorter-pool-restore-and-GC','coin-sorter-widget-render-review']
 (output/(name+'-SHA256SUMS.txt')).write_text(sha(archive)+'  '+archive.name+'\n'+sha(target/'CurrencyStudio.exe')+'  '+name+'/CurrencyStudio.exe\n')
 (ROOT/'Build/latest-auto-reserve-export.json').write_text(json.dumps(report,indent=2))
 print(json.dumps({k:v for k,v in report.items()if k!='files'},indent=2))

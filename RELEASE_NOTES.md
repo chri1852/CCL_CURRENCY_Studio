@@ -1,20 +1,47 @@
-# Currency Studio 1.18.4 Beta — custom coin roll wrappers
+# Currency Studio 1.18.6 Beta — quest and tag compatibility
 
-Changes since **1.18.3 Beta**. Framework **0.11.2-alpha**.
+Changes since **1.18.5 Beta**. Framework **0.11.4-alpha**. Includes reviewed PRs
+#4 and #5 with integration fixes; no external currency mod is required.
 
-- Add a custom **perfect-roll wrapper for each coin denomination** and a shared **mixed-roll wrapper for the currency** under Coins → Roll wrappers (optional).
-- Live previews with click-to-zoom and saving. View/save a **512 × 512 native UV drawing guide** with the paper band, seam and folded regions marked, or a clean blank canvas.
-- Square images are resized automatically; transparency is placed on white paper. Coin ends keep their coin artwork. The common wrapper applies to mixed denominations of one currency.
-- Empty fields or **Clear** retain the existing automatic wrapper. Existing packages continue to use automatic generation until artwork is assigned.
-- Project saving, portable paths, folder/ZIP import and rebuilding preserve the original custom wrapper pictures. Clearing removes obsolete wrapper source files from the newly built package.
-- Native monetary accounting, 20-coin rolls and all 15 Lua runtime files are unchanged from 1.18.3.
+- Authored collectible banknotes join the native random quest rare-money pool.
+  Existing weights and the game's rare-drop chance are preserved. Pack/stack
+  property-name strings stay alive for older UE4SS binding versions.
+- Startup tags now use a dedicated `Config/Tags/CurrencyFramework.ini` instead
+  of sharing `Config/Windows/WindowsGameplayTags.ini` with other mods. Imports
+  still read old packages. Banknote, coin and historical story tags are preserved.
+- Both quest currency handlers keep explicit requirements for other registered
+  currencies. Codes containing digits/underscores work; an early catalog-read
+  failure does not permanently cache an incomplete list.
+- Rebuilding an older package refreshes every current runtime Lua module. The
+  source CLI entry point now runs directly as documented.
+- One driver registered at module load schedules internal tasks. Installers do
+  not add engine delayed actions from inside delayed callbacks, avoiding the
+  startup hazard observed during joint-mod tests.
+
+## Important: duplicate currency IDs
+
+Two different packs using the same internal currency tag are still one currency
+to the game. In testing, More Currencies/NewCurrencyCore **1.3.6** explicitly
+restored its UAH rate to 45, overwriting our UAH1992 rate of 1. Disable one of
+those conflicting UAH packs. For a new separate series, choose a unique code
+such as UAH92; old saved UAH money/quests are not automatically migrated.
+This release does not introduce a bridge or transfer our logic to another mod.
 
 ## Upgrade
 
-Extract the complete new Studio folder and keep CurrencyStudio.exe, DLLs, CashStudioData and Documents together. Open your existing project or package, assign optional wrapper pictures, then rebuild and install the complete mod with the game closed. Updating Studio alone does not change installed artwork. The public distribution contains an empty core, without personal currencies or pictures.
+Extract the complete new Studio folder. Open your existing currency project or
+package, rebuild the complete mod, and install it with the game closed. Updating
+the editor alone does not update an installed game mod. Keep the EXE, DLLs,
+CashStudioData and Documents together. Existing artwork need not be recreated.
 
-## Focused verification
+## Focused validation
 
-Checked per-denomination and shared wrappers, automatic fallback, native UV guide, square/alpha handling, previews, currency/coin switching, portable saving, import/rebuild and Clear cleanup. The actual compiled EXE exported guide/blank templates and built matching wrapper resources with external Python blocked. Existing 15-shape, optional-height and banknote compiled regressions passed.
-
-A focused private-game run verified custom perfect, custom mixed and automatic rolls, their actual material textures, 20-coin contents and restoration from the native pool; screenshots were reviewed and the game exited cleanly. The unchanged runtime retains the 1.18.3 native coin/story and saved-phone evidence. A full automated game release suite was not run. See VALIDATION.md and NEXUS_REVIEW.md for scope, build steps and artifact hashes.
+Source and actual EXE checks cover mixed notes/coins, coin-only packages, legacy
+upgrades, stock-currency changes, independent collectible artwork, coin templates,
+relief, wrappers, the source CLI and exact emitted runtime hashes.
+Four native runs passed with clean exit: standalone; More Currencies; More
+Currencies plus New Banknotes/NewDenoms; and the complete personal 9-currency,
+44-note, 7-coin set with only the external conflicting UAH disabled in a copy.
+Native shipments retained their currency, and a RUB5000 objective accepted a
+5000 note while rejecting a 100 note. User game files and saves were preserved.
+No full game release suite or new full-save cold-reload test was run.

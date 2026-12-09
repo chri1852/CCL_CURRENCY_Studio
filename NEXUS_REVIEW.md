@@ -1,14 +1,14 @@
-# Nexus Mods source review — 1.18.4-beta
+# Nexus Mods source review — 1.18.6-beta
 
 Creator: **Crazy Metal with Codex/GPT**.
 
-- Source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v1.18.4-beta
+- Source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v1.18.6-beta
 - Build instructions: [README.md](README.md).
 - Changes: [RELEASE_NOTES.md](RELEASE_NOTES.md).
-- Archive: `CurrencyStudio-1.18.4-beta-Standalone.zip` (32,400,102 bytes).
-- ZIP SHA-256: `cfe330a9a56d7431f75adaa4e91da5f7f4e692329caca9f316893f8eaadce951`.
-- EXE SHA-256: `650efbaa1cc73143a4605265a440fcc47368cf65d44ce6f5d14de619801dbbf3`.
-- Application:32 Python modules compiled with Nuitka;15 Lua runtime files; Framework0.11.2-alpha.
+- Archive: `CurrencyStudio-1.18.6-beta-Standalone.zip` (32,405,082 bytes).
+- ZIP SHA-256: `972a66bcbddff09662cb1306abc2503ef1dfd5f7ebe6c314ed53cfb70a65b53c`.
+- EXE SHA-256: `0a41531105bf8f817d09201c97828f438539c99a5470933f4e4622adf2745447`.
+- Application: 32 Python modules compiled with Nuitka;15 Lua runtime files; Framework 0.11.4-alpha.
 
 ## Build the reviewed code
 
@@ -30,15 +30,23 @@ The submitted artifact was compiled as a development snapshot, then verified and
 bound to this exact source/resource tree. No byte-identical independent compiler
 rebuild is claimed. Output: Build/standalone/CurrencyStudio and its complete folder.
 
-## New in 1.18.4
+## New in 1.18.6
 
-Optional per-denomination and common same-currency coin-roll pictures, previews,
-saveable native UV guides and blank canvases. Original images survive portable
-projects and package import/rebuild. Empty/Clear preserves automatic generation.
-All image processing is local. The 15 Lua runtime files match 1.18.3 exactly.
-Focused native wrapper/material/pool tests and actual compiled wrapper/template
-checks passed. Previous coin/story/saved-phone evidence applies to the unchanged
-runtime; those complete scenarios were not repeated for this artwork-only update.
+Native collectible-drop pool registration, dedicated startup tag file with legacy
+ZIP import, coin-aware tag preservation, complete core runtime refresh, source CLI
+entry point and explicit foreign-currency quest pinning. Internal delayed tasks
+share a driver registered at module load rather than registering engine actions
+inside callbacks. No bridge, external-mod requirement, runtime downloader or
+updater is introduced. Native generation still creates shipments.
+
+Four focused native configurations passed with clean exit, using the installed
+NewCurrencyCore 1.3.6 for joint checks. Same-tag UAH ownership conflict was also
+reproduced and documented: it requires disabling one conflicting pack or choosing
+a unique identity for a new series, not a runtime fight or silent save migration.
+Fresh compiled-editor checks cover 15 shapes/optional relief, coin wrappers,
+stock-currency banknotes and exact emitted runtime. Earlier broader saved-phone,
+material and stress evidence remains historical; no full game suite or new full
+save-file cold reload is claimed for this release.
 
 ## Changes and behavior
 

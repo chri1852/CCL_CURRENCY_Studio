@@ -311,7 +311,7 @@ function S.install()
   RegisterLoadMapPostHook(function(_,world)
    world=U.unwrap(world);if U.valid(world)then local subs=A.load('/Script/Engine.Default__SubsystemBlueprintLibrary'):GetWorldSubsystem(world,A.load('/Script/CashCleanerSim.QuestSubsystem'));if U.valid(subs)then S.prepare(subs)end end
   end)
-  LoopInGameThreadAfterFrames(60,function()
+  A.everyFrames(60,function()
    local ok,err=xpcall(function()
     local gi=H.GetGameInstance();if not U.valid(gi)then return end
     local transition=A.load('/Script/Engine.Default__SubsystemBlueprintLibrary'):GetGameInstanceSubsystem(gi,A.load('/Script/CashCleanerSim.TransitionSubsystem'))

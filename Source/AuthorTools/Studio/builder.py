@@ -19,13 +19,41 @@ from build_tools import tool,authoring_path
 
 MOD='Binaries/Win64/ue4ss/Mods/CurrencyFramework'
 TAGPAK='Content/Paks/~mods/CurrencyFrameworkTags_999_P.pak'
-VIRTUAL='CashCleanerSimulator/Config/Windows/WindowsGameplayTags.ini'
+# Startup tags have their own file in Config/Tags, which the game reads together with the tag files of every other
+# mod. The platform WindowsGameplayTags.ini written before replaced the same file of other mods (New Banknotes keeps
+# its tags there); it is still read from older packages and from the core resources.
+VIRTUAL='CashCleanerSimulator/Config/Tags/CurrencyFramework.ini'
+LEGACY_VIRTUAL='CashCleanerSimulator/Config/Windows/WindowsGameplayTags.ini'
+TAGS_HEADER='[/Script/GameplayTags.GameplayTagsList]'
 SLOTS=PILE_CAPACITY
 FRONT=(8,6,1016,436);BACK=(8,446,1016,876)
 # SM_MoneyPack LOD0 ribbon UVs: wrapped U 627.25..967.5625, V 891..1004.
 RIBBON=(627,891,968,1005)
 DONORS={5:'GBP.5',10:'USD.10',20:'USD.20',50:'USD.50',100:'USD.100'}
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+def read_tags(repak,pak):
+    """The tag declarations of a tags pak: the Config/Tags file, else the platform file of older packages."""
+    for name in(VIRTUAL,LEGACY_VIRTUAL):
+        r=subprocess.run([str(repak),'get',str(pak),name],capture_output=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
+        if r.returncode==0:return r.stdout.decode('utf-16')if r.stdout.startswith((b'\xff\xfe',b'\xfe\xff'))else r.stdout.decode('utf-8-sig')
+    raise DataError('Cannot read currency tags from '+Path(pak).name)
+
+def tag_entries(config):
+    """(tag, declaration line) of each declared tag, in file order."""
+    out=[]
+    for line in config.splitlines():
+        m=re.search(r'\bTag\s*=\s*"([^"]+)"',line)
+        if m and line.lstrip().startswith(('+GameplayTagList','GameplayTagList')):out.append((m[1],line))
+    return out
+
+def tags_file(entries):
+    """A Config/Tags file declaring these tags (their comments kept)."""
+    rows=[TAGS_HEADER]
+    for tag,line in entries:
+        comment=re.search(r'DevComment\s*=\s*"([^"]*)"',line)
+        rows.append('GameplayTagList=(Tag="'+tag+'",DevComment="'+(comment[1]if comment else'Currency Framework')+'")')
+    return '\n'.join(rows)+'\n'
 
 def base_info(archive):
     with package_io.open_package(archive)as z:
@@ -243,13 +271,13 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
             for entry in z.infolist():
                 if not authoring_path(entry.filename):z.extract(entry,stage)
         # Imported old ZIPs must receive the icon-aware shared screen adapter.
-        from build_tools import core_template,runtime_script
+        # Every runtime module of the current core: a fixed list would miss one added later.
+        from build_tools import core_template
         with package_io.open_package(core_template())as current:
-            for name in('CFUtil.lua','CFAssets.lua','CFRegistry.lua','CFCoins.lua','CFVisuals.lua','CFPiles.lua','CFUI.lua','CFMachines.lua','CFSpawn.lua','CFQuests.lua','CFStory.lua','main.lua'):
-                relative=MOD+'/Scripts/'+name
-                (stage/relative).write_bytes(current.read(relative))
-        for name in ('CFQuests.lua','CFVisuals.lua','CFStory.lua','CFDarknetClients.lua','CFQuestChat.lua','CFStoryNative.lua'):
-            shutil.copy2(runtime_script(name),stage/MOD/'Scripts'/name)
+            scripts=[n for n in current.namelist()if n.startswith(MOD+'/Scripts/')and n.endswith('.lua')]
+            if MOD+'/Scripts/main.lua'not in scripts:raise DataError("The current core has no runtime scripts")
+            for relative in scripts:
+                (stage/relative).parent.mkdir(parents=True,exist_ok=True);(stage/relative).write_bytes(current.read(relative))
         # Only the final enabled denomination identities consume a renderer slot.
         # The same tag's ordinary/collectible artwork shares that slot. Bake once
         # here; runtime CF code and native composition processing stay unchanged.
@@ -350,26 +378,24 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         for resource in story_assets.build(all_packs,work/'StoryAssets',tool('retoc.exe'),progress):shutil.copy2(resource,stage/'Content/Paks/~mods'/resource.name)
         progress("Registering currency tags for game startup")
         repak=tool('repak.exe')
-        result=subprocess.run([str(repak),'get',str(stage/TAGPAK),VIRTUAL],capture_output=True,check=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
-        config=result.stdout.decode('utf-16')if result.stdout.startswith((b'\xff\xfe',b'\xfe\xff'))else result.stdout.decode('utf-8-sig')
+        config=read_tags(repak,stage/TAGPAK)
         original_tags={p['tag']for p in base['packs']}|{d['tag']for p in base['packs']for d in p['denominations']+p.get('coins',[])}
         included_tags={p['tag']for p in all_packs}|{d['tag']for p in all_packs for d in p['denominations']+p.get('coins',[])}
         removed_tags=original_tags-included_tags
         # Keep historical chapter tags for included currencies so saves retain
         # their identities when a chain is shortened or disabled.
-        lines=[]
-        for line in config.splitlines():
-            match=re.search(r'\bTag\s*=\s*"([^"]+)"',line)
-            owned_story=match and match[1].startswith('Quest.Specific.Side.CurrencyFramework.')
-            removed_story=owned_story and not any(match[1].startswith('Quest.Specific.Side.CurrencyFramework.P'+hashlib.sha256(p['id'].casefold().encode()).hexdigest()[:32]+'.')for p in all_packs)
-            if line.lstrip().startswith(('+GameplayTagList','GameplayTagList'))and match and(match[1]in removed_tags or removed_story):continue
-            lines.append(line)
-        config='\n'.join(lines)+'\n'
-        declared=set(re.findall(r'Tag="([^"]+)"',config))
+        entries=[]
+        for tag,line in tag_entries(config):
+            owned_story=tag.startswith('Quest.Specific.Side.CurrencyFramework.')
+            removed_story=owned_story and not any(tag.startswith('Quest.Specific.Side.CurrencyFramework.P'+hashlib.sha256(p['id'].casefold().encode()).hexdigest()[:32]+'.')for p in all_packs)
+            if tag in removed_tags or removed_story:continue
+            entries.append((tag,line))
+        declared={tag for tag,_ in entries}
         for p in all_packs:
             for tag in[p['tag']]+[d['tag']for d in p['denominations']+p.get('coins',[])]+[s['tag']for s in story_data.plan(p)]:
-                if tag not in declared:config+='\n+GameplayTagList=(Tag="'+tag+'",DevComment="Currency Framework")';declared.add(tag)
-        tagstage=work/'TagsInput';target=tagstage/VIRTUAL;target.parent.mkdir(parents=True);target.write_text(config+'\n',encoding='utf-8')
+                if tag not in declared:entries.append((tag,'DevComment="Currency Framework"'));declared.add(tag)
+        # The new pak has only the Config/Tags file: the platform file of an older base is not carried over.
+        tagstage=work/'TagsInput';target=tagstage/VIRTUAL;target.parent.mkdir(parents=True);target.write_text(tags_file(entries),encoding='utf-8')
         subprocess.run([str(repak),'pack',str(tagstage),str(stage/TAGPAK)],capture_output=True,check=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))
         progress("Checking atlases and building ZIP")
         manifest=stage/'CurrencyFramework-manifest.json'

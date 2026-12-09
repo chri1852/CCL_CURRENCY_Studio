@@ -28,13 +28,6 @@ def tool(name):
   if candidate.is_file():return candidate
  raise DataError('The editor is missing '+name+'. Extract the complete Currency Studio ZIP, including its Bin folder.')
 
-def runtime_script(name):
- studio=Path(__file__).resolve().parent
- directory=studio/'RuntimeScripts' if '__compiled__' in globals() else studio.parents[1]/'Scripts'
- path=directory/name
- if not path.is_file():raise DataError('Missing Studio runtime script: '+name)
- return path
-
 def authoring_path(name):
  parts=Path(name).parts
  return bool(parts)and parts[0].casefold()=='currencyframeworktools'

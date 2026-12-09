@@ -1,14 +1,35 @@
 """Verify the actual coin editor EXE with external Python blocked and templates hidden."""
-import hashlib,json,os,shutil,subprocess,sys
+import argparse,hashlib,json,os,shutil,subprocess,sys
 from datetime import datetime
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'Source/AuthorTools/Studio'))
+p=argparse.ArgumentParser();p.add_argument('--native-fixture',type=Path,help='Optional retained native fixture report; defaults to generated public review art');args=p.parse_args()
 import coin_artwork as coins
 from project_files import load_project
 from studio_folder_layout import overlay_bytes
 build=json.loads((ROOT/'Build/latest-standalone.json').read_text());proof=json.loads((ROOT/'Build/latest-coin-editor-test.json').read_text());assert build['result']==proof['result']=='PASS'
 exe=Path(build['exe']);run=ROOT/'Build/ExeTests'/(datetime.now().strftime('%Y%m%d-%H%M%S')+'-coin-editor');run.mkdir(parents=True);shutil.copy2(__file__,run/Path(__file__).name)
 rows=list(coins.catalogue().values());digests={r['id']:hashlib.sha256((coins.template(r['id'])/'atlas-contours.png').read_bytes()).hexdigest()for r in rows}
+if args.native_fixture:
+ game_fixture=json.loads(args.native_fixture.read_text())
+else:
+ # Self-contained reviewer fixture: no personal project, game install or private
+ # diagnostics are needed to exercise all meshes and four optional relief modes.
+ from PIL import Image,ImageDraw
+ for face,color in(('front','#c69c47'),('back','#327c9a')):
+  im=Image.new('RGB',(1024,1024),color);ImageDraw.Draw(im).ellipse((180,180,840,840),outline='white',width=24);im.save(run/(face+'.png'))
+ Image.linear_gradient('L').resize((2048,2048)).save(run/'height.png')
+ Image.new('RGB',(2048,2048),(128,128,255)).save(run/'normal.png')
+ generated=[]
+ for index,row in enumerate(rows):
+  c=dict(value=str(index+1),shape=row['id'],front=str(run/'front.png'),back=str(run/'back.png'))
+  if index==0:c['relief']=dict(mode='normal',normal_map=str(run/'normal.png'),strength=1)
+  elif index==1:c['relief']=dict(mode='height',height_map=str(run/'height.png'),strength=2)
+  elif index==2:c['relief']=dict(mode='scan',strength=2)
+  elif index==3:c['relief']=dict(mode='faces',height_front=str(run/'front.png'),height_back=str(run/'back.png'),strength=2)
+  generated.append(c)
+ game_path=run/'GeneratedCoins.json';game_path.write_text(json.dumps(dict(schema_version=1,currencies=[dict(id='ReviewCoins',code='RVC',name='Generated review coins',symbol='R',usd_rate=1,notes=[],coins=generated)]),indent=2))
+ game_fixture={'project':str(game_path)}
 project=load_project(proof['project']);coin=project['currencies'][0]['coins'][0];coins.compose(coin,run/'expected.png')
 temp=run/'SystemTemp';temp.mkdir();env=os.environ.copy();env.update(PATH=str(Path(os.environ['SystemRoot'])/'System32'),PYTHONHOME=str(run/'NoPython'),PYTHONPATH='',TEMP=str(temp),TMP=str(temp))
 for key in ['TCL_LIBRARY','TK_LIBRARY']:env.pop(key,None)
@@ -29,7 +50,6 @@ try:
  p=subprocess.run(command,cwd=run,env=env,capture_output=True,timeout=60);result=json.loads(report.read_text())if report.exists()else{}
  assert p.returncode==0 and result.get('result')=='PASS'and result['compiled'],result
  assert out.read_bytes()==(run/'expected.png').read_bytes()
- game_fixture=json.loads((ROOT.parents[1]/'Diagnostics/latest-coin-integration-build.json').read_text())
  game_report=run/'coin-game-build.json'
  p=subprocess.run([str(exe),'--build-project',game_fixture['project'],'--output',str(run/'CoinGame'),'--report',str(game_report)],cwd=run,env=env,capture_output=True,timeout=180)
  game=json.loads(game_report.read_text())if game_report.exists()else{}
