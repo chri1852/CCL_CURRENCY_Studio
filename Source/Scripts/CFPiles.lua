@@ -13,6 +13,9 @@ local function material(world,d,donor,mode)
 end
 local function extend(world,path,mode)
  local system=A.load(path);local count=0;local visited={}
+ if mode=='Bill' and rawget(_G,'CFMeshArrayExperiment')then
+  require('CFMeshArray').install(world,system,R,material);P.systems[mode]=system;return
+ end
  for i=1,system.EmitterHandles:GetArrayNum()do
   local emitter=system.EmitterHandles[i].VersionedInstance.Emitter
   if U.valid(emitter)then
