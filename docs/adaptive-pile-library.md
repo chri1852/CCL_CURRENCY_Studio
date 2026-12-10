@@ -48,3 +48,14 @@ as `lua`. The immutable public release provenance is intentionally unchanged.
 Experimental install preserves10 currencies,70 banknote variants/57 tags,
 7coins,248 images/maps and all quest definitions. Full package/rollback ZIPs
 are local artifacts, excluded from Git. Main/dev and public releases unchanged.
+
+## Corrected adaptive donor regression
+
+The startup library refactor incorrectly selected its donor through hooked
+GetDesiredBillMaterial(USD10). Reskinning USD10 returned a MID; a MID created from
+that MID had a null parent and drew the checkerboard despite valid texture
+parameters. Use immutable MI_MoneyBill_EUR20 directly and assert parent validity.
+All57 authored materials now pass. Full installed Lua/native mod set (39enabled)
+and actualSlot3 copy were used for the native check; rendered USD10reskin, CAD5
+andVEF100000 piles show their artwork, clean exit0. No runtime palette/per-pile
+algorithm changes. The public release baseline/provenance remain unchanged.

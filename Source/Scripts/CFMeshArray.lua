@@ -12,7 +12,12 @@ function X.install(world,system,R,material)
  local tags={};for tag,index in pairs(R.billPalette(world))do assert(index<meshCount,'Full native palette exceeds mesh lookup');tags[index]=tag end
  local visual=A.load('/Game/Core/Objects/System/FL_Visual.FL_Visual_C'):GetCDO()
  local byIndex={};for _,d in ipairs(R.order)do assert(d.pileIndex<meshCount,'Mesh lookup too small');byIndex[d.pileIndex]=d end
- local fallback=visual['Get Desired Bill Material'](visual,false,false,false,U.tag('Object.Property.Denomination.USD.10'),world);assert(U.valid(fallback),'Missing native material donor')
+ -- The visual function is hooked by CFVisuals. A reskinned USD10 returns a
+ -- MID there; a MID cannot parent another MID and produces the checkerboard.
+ -- Reuse the immutable material from the native Niagara bill renderer.
+ local fallback=A.load('/Game/Art/Money/MI_MoneyBill_EUR20.MI_MoneyBill_EUR20')
+ local dynamicClass=A.load('/Script/Engine.MaterialInstanceDynamic')
+ assert(not fallback:IsA(dynamicClass),'Pile donor must be immutable')
  for i=0,meshCount-1 do
   local mesh=A.load('/Game/Art/Money/SM_CFB'..string.format('%06d',i)..'.SM_CFB'..string.format('%06d',i))
   assert(U.valid(mesh),'Missing experimental mesh '..i)
@@ -22,7 +27,9 @@ function X.install(world,system,R,material)
    local tag=tags[i]
    mat=tag and visual['Get Desired Bill Material'](visual,false,false,false,U.tag(tag),world)or fallback
   end
-  assert(U.valid(mat),'Missing mesh material at '..i);A.retain(mat);mesh.StaticMaterials[1].MaterialInterface=mat;A.retain(mesh)
+  assert(U.valid(mat),'Missing mesh material at '..i)
+  if d and not(d.collectible and d.native_existing)then assert(U.valid(mat.Parent)and not mat.Parent:IsA(dynamicClass),'Invalid dynamic pile parent at '..i)end
+  A.retain(mat);mesh.StaticMaterials[1].MaterialInterface=mat;A.retain(mesh)
  end
  local seen={};local count=0
  for i=1,system.EmitterHandles:GetArrayNum()do local e=system.EmitterHandles[i].VersionedInstance.Emitter
