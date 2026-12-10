@@ -46,21 +46,9 @@ def markings(code,value,path=None):
  if path is not None:canvas.save(path)
  return canvas
 def build(packs,work,retoc,progress=lambda t:None):
- count=sum(len(p.get('coins',[]))for p in packs)
- if not count:return []
- if count>64:raise DataError('A package supports at most64 authored coin designs.')
- data=json.loads((LIBRARY/'reserves.json').read_text());variant=data['variants'][str(count)]
- work=Path(work);assets=work/'Assets/CashCleanerSimulator/Content/Art/FX';assets.mkdir(parents=True)
- for row in variant['files']:
-  source=LIBRARY/f'{count:02}'/row['name']
-  if hashlib.sha256(source.read_bytes()).hexdigest()!=row['sha256']:raise DataError('Coin pile template is damaged.')
-  shutil.copy2(source,assets/row['name'])
- package=work/'Package';package.mkdir();utoc=package/(PREFIX+'.utoc')
- progress(f'Building coin pile reserve: {count} coin designs / {48+count*2} renderers')
- for args in [('to-zen',str(work/'Assets'),str(utoc),'--version','UE5_4'),('verify',str(utoc))]:
-  r=subprocess.run([str(retoc),*args],capture_output=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));(work/(args[0]+'.log')).write_bytes(r.stdout+r.stderr)
-  if r.returncode:raise DataError('Coin pile build failed; see retained log.')
- return[package/(PREFIX+suffix)for suffix in['.pak','.utoc','.ucas']]
+ if sum(len(p.get('coins',[]))for p in packs)>64:raise DataError('A package supports at most64 authored coin designs.')
+ return [] # Complete native coin palette selects a shared template at startup.
+
 def import_sources(pack,package,mod,cache):
  rows=coin_data.drafts(pack)
  for target,source in zip(rows,pack.get('coins',[])):

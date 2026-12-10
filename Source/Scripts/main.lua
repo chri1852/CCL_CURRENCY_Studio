@@ -6,7 +6,26 @@ LoopInGameThreadAfterFrames(30,function()
  if initialized then return true end
  local gi=H.GetGameInstance();if not U.valid(gi)then return end
  initialized=true
- local ok,err=xpcall(function()R.load(root);R.install(gi:GetWorld());require('CFCoins').install(gi:GetWorld());V.install();require('CFPiles').install(gi:GetWorld());require('CFMachines').install();require('CFUI').install();require('CFSpawn').install();require('CFQuests').install();require('CFFrames').install()end,debug.traceback)
- if not ok then U.log('DISABLED: '..err)end
+ local ok,err=xpcall(function()R.load(root);R.install(gi:GetWorld());require('CFCoins').install(gi:GetWorld());V.install();require('CFMachines').install();require('CFUI').install();require('CFSpawn').install();require('CFQuests').install();require('CFFrames').install()end,debug.traceback)
+ if not ok then U.log('DISABLED: '..err);return true end
+ -- Wait for complete palettes to settle at startup, without inspecting piles.
+ -- Only graphics are deferred: currencies/quest restoration remain registered.
+ local previous,stable,attempts,finished=nil,0,0,false
+ LoopInGameThreadAfterFrames(30,function()
+  if finished then return true end
+  local success,why=xpcall(function()
+   local world=H.GetGameInstance():GetWorld();local C=require('CFCoins')
+   local bills=R.billPalette(world);local coins=C.refreshPalette(world);local keys={}
+   for tag,index in pairs(bills)do keys[#keys+1]='b:'..tag..'='..index end
+   for tag,index in pairs(coins)do keys[#keys+1]='c:'..tag..'='..index end
+   table.sort(keys);local fingerprint=table.concat(keys,';')
+   stable=fingerprint==previous and stable+1 or 1;previous=fingerprint;attempts=attempts+1
+   assert(attempts<=20,'Money palettes did not settle during startup')
+   if stable<3 then return end
+   require('CFPiles').install(world,bills);C.installPiles(world,coins)
+  end,debug.traceback)
+  if not success then finished=true;U.log('PILE_VISUALS_DISABLED: '..why);return true end
+  if stable>=3 then finished=true;return true end
+ end)
  return true
 end)

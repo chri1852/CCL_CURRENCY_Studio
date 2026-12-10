@@ -90,8 +90,7 @@ def base_info(archive):
     return {'version':manifest['version'],'packs':packs,'slots':sum(banknotes.slot_count(p['denominations'])for p in packs),'pile_capacity':capacity,'pile_capacity_limit':manifest.get('pile_capacity_limit',capacity),'pile_reserve_mode':manifest.get('pile_reserve_mode','fixed'),'story_support':manifest.get('story_support',False)and MOD+'/Scripts/CFStory.lua'in entries,'sha256':package_io.fingerprint(archive)}
 
 def pile_capacity(base):
-    # Every build receives current native visuals. An imported small reserve
-    # must not prevent adding notes: it is regenerated to the final selection.
+    # Authoring limit is independent of the complete startup palette coverage.
     return SLOTS
 
 def _image(path,label):
@@ -221,7 +220,7 @@ def validate_project(project,base):
         validate_pack(pack)
     limit=pile_capacity(base)
     if summary['slots']>limit:raise DataError('A package supports at most '+str(limit)+' enabled denomination slots; selected '+str(summary['slots'])+'. Exclude currencies or banknotes.')
-    summary.update(pile_capacity=max(1,summary['slots']),coin_pile_capacity=summary['coins'],pile_capacity_limit=limit,pile_reserve_mode='automatic')
+    summary.update(pile_capacity=128,coin_pile_capacity=128,pile_capacity_limit=limit,pile_reserve_mode='runtime-library')
     return summary
 
 def linear_color(color):
@@ -276,13 +275,16 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         # with the same names or lack newer modules entirely.
         from build_tools import runtime_scripts
         runtime=stage/MOD/'Scripts';runtime.mkdir(parents=True,exist_ok=True)
+        for obsolete in ('CFMeshArrayConfig.lua','mesh-array-materials.lua'):
+            (runtime/obsolete).unlink(missing_ok=True)
+            (stage/MOD/obsolete).unlink(missing_ok=True)
         for script in runtime_scripts():
             shutil.copy2(script,runtime/script.name)
         # Only the final enabled denomination identities consume a renderer slot.
         # The same tag's ordinary/collectible artwork shares that slot. Bake once
         # here; runtime CF code and native composition processing stay unchanged.
-        for old in (stage/'Content/Paks/~mods').glob('CurrencyFrameworkVisuals_*'):
-            if old.is_file()and old.suffix in('.pak','.utoc','.ucas'):old.unlink()
+        for old in (stage/'Content/Paks/~mods').glob('CurrencyFramework*'):
+            if old.is_file()and old.name.startswith(('CurrencyFrameworkVisuals_','CurrencyFrameworkCoins_'))and old.suffix in('.pak','.utoc','.ucas'):old.unlink()
         for asset in pile_assets.build(summary['pile_capacity'],work/'PileAssets',tool('retoc.exe'),progress):
             shutil.copy2(asset,stage/'Content/Paks/~mods'/asset.name)
         root=stage/MOD/'CurrencyPacks';all_packs=selected_base(project,base);ids=[p['id']for p in all_packs]
@@ -346,7 +348,7 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
             (dest/'SOURCES.txt').write_text(p.get('credits',"Image sources are provided by the pack author."),encoding='utf-8')
             ids.append(p['id']);all_packs.append(pack)
         for old in(stage/'Content/Paks/~mods').glob('CurrencyFrameworkCoins_*'):
-            if old.is_file()and old.suffix in('.pak','.utoc','.ucas'):old.unlink()
+            if old.is_file()and old.name.startswith(('CurrencyFrameworkVisuals_','CurrencyFrameworkCoins_'))and old.suffix in('.pak','.utoc','.ucas'):old.unlink()
         for resource in coin_assets.build(all_packs,work/'CoinAssets',tool('retoc.exe'),progress):shutil.copy2(resource,stage/'Content/Paks/~mods'/resource.name)
         custom_regular_frames, custom_groups = custom_frame_generation.stage_artwork(stage/MOD, project, all_packs, selected_by_id)
         for p in all_packs:
@@ -403,9 +405,9 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         for p in files:
             if authoring_path(p.relative_to(stage)):raise DataError('Authoring tools must not be included in a mod ZIP')
             if any(x in p.relative_to(stage).parts for x in('Diagnostics','TestScripts','History','__pycache__')):raise DataError("Diagnostic files were included in the build")
-        report={'version':base['version']+'-custom','built_with':'Currency Studio '+VERSION,'pile_capacity':summary['pile_capacity'],'pile_capacity_limit':summary['pile_capacity_limit'],'pile_reserve_mode':'automatic','story_support':base.get('story_support',False),'collection_frames':True,'story_quests':summary['story_quests'],'composition':[{'id':p['id'],'code':p['code'],'denominations':[d['value']for d in p['denominations']],'story_quests':len(story_data.plan(p))}for p in all_packs],
+        report={'version':base['version']+'-custom','built_with':'Currency Studio '+VERSION,'pile_capacity':summary['pile_capacity'],'pile_capacity_limit':summary['pile_capacity_limit'],'pile_reserve_mode':'runtime-library','pile_library_step':4,'pile_library_maximum':128,'story_support':base.get('story_support',False),'collection_frames':True,'story_quests':summary['story_quests'],'composition':[{'id':p['id'],'code':p['code'],'denominations':[d['value']for d in p['denominations']],'story_quests':len(story_data.plan(p))}for p in all_packs],
                 'validation':'Data, image layout, tags and ZIP integrity; not an in-game test','files':[{'path':p.relative_to(stage).as_posix(),'sha256':sha(p),'bytes':p.stat().st_size}for p in sorted(files)]}
-        report.update(coin_support=True,coin_pile_capacity=summary['coins'])
+        report.update(coin_support=True,coin_pile_capacity=128)
         for row,p in zip(report['composition'],all_packs):row['coins']=[d['minor_units']for d in p.get('coins',[])]
         manifest.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
         folder=(output/release_name).resolve()

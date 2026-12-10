@@ -1,5 +1,11 @@
 # Currency Studio
 
+Main includes **unreleased adaptive pile rendering improvements**: startup
+selection from4..128 positions and two MeshIndex renderers for loose bill piles.
+See [implementation and focused checks](docs/adaptive-pile-library.md) and the
+[two-renderer benchmark](docs/NIAGARA-TWO-RENDERER-RESULTS.md). The download and
+version information below describe the unchanged published1.19.0 Beta release.
+
 Visual currency editor and Currency Framework runtime for **Cash Cleaner Simulator**.
 Created by **Crazy Metal with Codex/GPT**.
 

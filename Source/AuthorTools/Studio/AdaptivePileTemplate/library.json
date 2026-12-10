@@ -1,0 +1,1439 @@
+{
+  "schema": 1,
+  "step": 4,
+  "maximum": 128,
+  "variants": {
+    "Bill": {
+      "4": "/Game/Art/FX/NS_CF_Bill004.NS_CF_Bill004",
+      "8": "/Game/Art/FX/NS_CF_Bill008.NS_CF_Bill008",
+      "12": "/Game/Art/FX/NS_CF_Bill012.NS_CF_Bill012",
+      "16": "/Game/Art/FX/NS_CF_Bill016.NS_CF_Bill016",
+      "20": "/Game/Art/FX/NS_CF_Bill020.NS_CF_Bill020",
+      "24": "/Game/Art/FX/NS_CF_Bill024.NS_CF_Bill024",
+      "28": "/Game/Art/FX/NS_CF_Bill028.NS_CF_Bill028",
+      "32": "/Game/Art/FX/NS_CF_Bill032.NS_CF_Bill032",
+      "36": "/Game/Art/FX/NS_CF_Bill036.NS_CF_Bill036",
+      "40": "/Game/Art/FX/NS_CF_Bill040.NS_CF_Bill040",
+      "44": "/Game/Art/FX/NS_CF_Bill044.NS_CF_Bill044",
+      "48": "/Game/Art/FX/NS_CF_Bill048.NS_CF_Bill048",
+      "52": "/Game/Art/FX/NS_CF_Bill052.NS_CF_Bill052",
+      "56": "/Game/Art/FX/NS_CF_Bill056.NS_CF_Bill056",
+      "60": "/Game/Art/FX/NS_CF_Bill060.NS_CF_Bill060",
+      "64": "/Game/Art/FX/NS_CF_Bill064.NS_CF_Bill064",
+      "68": "/Game/Art/FX/NS_CF_Bill068.NS_CF_Bill068",
+      "72": "/Game/Art/FX/NS_CF_Bill072.NS_CF_Bill072",
+      "76": "/Game/Art/FX/NS_CF_Bill076.NS_CF_Bill076",
+      "80": "/Game/Art/FX/NS_CF_Bill080.NS_CF_Bill080",
+      "84": "/Game/Art/FX/NS_CF_Bill084.NS_CF_Bill084",
+      "88": "/Game/Art/FX/NS_CF_Bill088.NS_CF_Bill088",
+      "92": "/Game/Art/FX/NS_CF_Bill092.NS_CF_Bill092",
+      "96": "/Game/Art/FX/NS_CF_Bill096.NS_CF_Bill096",
+      "100": "/Game/Art/FX/NS_CF_Bill100.NS_CF_Bill100",
+      "104": "/Game/Art/FX/NS_CF_Bill104.NS_CF_Bill104",
+      "108": "/Game/Art/FX/NS_CF_Bill108.NS_CF_Bill108",
+      "112": "/Game/Art/FX/NS_CF_Bill112.NS_CF_Bill112",
+      "116": "/Game/Art/FX/NS_CF_Bill116.NS_CF_Bill116",
+      "120": "/Game/Art/FX/NS_CF_Bill120.NS_CF_Bill120",
+      "124": "/Game/Art/FX/NS_CF_Bill124.NS_CF_Bill124",
+      "128": "/Game/Art/FX/NS_CF_Bill128.NS_CF_Bill128"
+    },
+    "Pack": {
+      "4": "/Game/Art/FX/NS_CF_Pack004.NS_CF_Pack004",
+      "8": "/Game/Art/FX/NS_CF_Pack008.NS_CF_Pack008",
+      "12": "/Game/Art/FX/NS_CF_Pack012.NS_CF_Pack012",
+      "16": "/Game/Art/FX/NS_CF_Pack016.NS_CF_Pack016",
+      "20": "/Game/Art/FX/NS_CF_Pack020.NS_CF_Pack020",
+      "24": "/Game/Art/FX/NS_CF_Pack024.NS_CF_Pack024",
+      "28": "/Game/Art/FX/NS_CF_Pack028.NS_CF_Pack028",
+      "32": "/Game/Art/FX/NS_CF_Pack032.NS_CF_Pack032",
+      "36": "/Game/Art/FX/NS_CF_Pack036.NS_CF_Pack036",
+      "40": "/Game/Art/FX/NS_CF_Pack040.NS_CF_Pack040",
+      "44": "/Game/Art/FX/NS_CF_Pack044.NS_CF_Pack044",
+      "48": "/Game/Art/FX/NS_CF_Pack048.NS_CF_Pack048",
+      "52": "/Game/Art/FX/NS_CF_Pack052.NS_CF_Pack052",
+      "56": "/Game/Art/FX/NS_CF_Pack056.NS_CF_Pack056",
+      "60": "/Game/Art/FX/NS_CF_Pack060.NS_CF_Pack060",
+      "64": "/Game/Art/FX/NS_CF_Pack064.NS_CF_Pack064",
+      "68": "/Game/Art/FX/NS_CF_Pack068.NS_CF_Pack068",
+      "72": "/Game/Art/FX/NS_CF_Pack072.NS_CF_Pack072",
+      "76": "/Game/Art/FX/NS_CF_Pack076.NS_CF_Pack076",
+      "80": "/Game/Art/FX/NS_CF_Pack080.NS_CF_Pack080",
+      "84": "/Game/Art/FX/NS_CF_Pack084.NS_CF_Pack084",
+      "88": "/Game/Art/FX/NS_CF_Pack088.NS_CF_Pack088",
+      "92": "/Game/Art/FX/NS_CF_Pack092.NS_CF_Pack092",
+      "96": "/Game/Art/FX/NS_CF_Pack096.NS_CF_Pack096",
+      "100": "/Game/Art/FX/NS_CF_Pack100.NS_CF_Pack100",
+      "104": "/Game/Art/FX/NS_CF_Pack104.NS_CF_Pack104",
+      "108": "/Game/Art/FX/NS_CF_Pack108.NS_CF_Pack108",
+      "112": "/Game/Art/FX/NS_CF_Pack112.NS_CF_Pack112",
+      "116": "/Game/Art/FX/NS_CF_Pack116.NS_CF_Pack116",
+      "120": "/Game/Art/FX/NS_CF_Pack120.NS_CF_Pack120",
+      "124": "/Game/Art/FX/NS_CF_Pack124.NS_CF_Pack124",
+      "128": "/Game/Art/FX/NS_CF_Pack128.NS_CF_Pack128"
+    },
+    "Dryer": {
+      "4": "/Game/Art/FX/NS_CF_Dryer004.NS_CF_Dryer004",
+      "8": "/Game/Art/FX/NS_CF_Dryer008.NS_CF_Dryer008",
+      "12": "/Game/Art/FX/NS_CF_Dryer012.NS_CF_Dryer012",
+      "16": "/Game/Art/FX/NS_CF_Dryer016.NS_CF_Dryer016",
+      "20": "/Game/Art/FX/NS_CF_Dryer020.NS_CF_Dryer020",
+      "24": "/Game/Art/FX/NS_CF_Dryer024.NS_CF_Dryer024",
+      "28": "/Game/Art/FX/NS_CF_Dryer028.NS_CF_Dryer028",
+      "32": "/Game/Art/FX/NS_CF_Dryer032.NS_CF_Dryer032",
+      "36": "/Game/Art/FX/NS_CF_Dryer036.NS_CF_Dryer036",
+      "40": "/Game/Art/FX/NS_CF_Dryer040.NS_CF_Dryer040",
+      "44": "/Game/Art/FX/NS_CF_Dryer044.NS_CF_Dryer044",
+      "48": "/Game/Art/FX/NS_CF_Dryer048.NS_CF_Dryer048",
+      "52": "/Game/Art/FX/NS_CF_Dryer052.NS_CF_Dryer052",
+      "56": "/Game/Art/FX/NS_CF_Dryer056.NS_CF_Dryer056",
+      "60": "/Game/Art/FX/NS_CF_Dryer060.NS_CF_Dryer060",
+      "64": "/Game/Art/FX/NS_CF_Dryer064.NS_CF_Dryer064",
+      "68": "/Game/Art/FX/NS_CF_Dryer068.NS_CF_Dryer068",
+      "72": "/Game/Art/FX/NS_CF_Dryer072.NS_CF_Dryer072",
+      "76": "/Game/Art/FX/NS_CF_Dryer076.NS_CF_Dryer076",
+      "80": "/Game/Art/FX/NS_CF_Dryer080.NS_CF_Dryer080",
+      "84": "/Game/Art/FX/NS_CF_Dryer084.NS_CF_Dryer084",
+      "88": "/Game/Art/FX/NS_CF_Dryer088.NS_CF_Dryer088",
+      "92": "/Game/Art/FX/NS_CF_Dryer092.NS_CF_Dryer092",
+      "96": "/Game/Art/FX/NS_CF_Dryer096.NS_CF_Dryer096",
+      "100": "/Game/Art/FX/NS_CF_Dryer100.NS_CF_Dryer100",
+      "104": "/Game/Art/FX/NS_CF_Dryer104.NS_CF_Dryer104",
+      "108": "/Game/Art/FX/NS_CF_Dryer108.NS_CF_Dryer108",
+      "112": "/Game/Art/FX/NS_CF_Dryer112.NS_CF_Dryer112",
+      "116": "/Game/Art/FX/NS_CF_Dryer116.NS_CF_Dryer116",
+      "120": "/Game/Art/FX/NS_CF_Dryer120.NS_CF_Dryer120",
+      "124": "/Game/Art/FX/NS_CF_Dryer124.NS_CF_Dryer124",
+      "128": "/Game/Art/FX/NS_CF_Dryer128.NS_CF_Dryer128"
+    },
+    "Coin": {
+      "4": "/Game/Art/FX/NS_CF_Coin004.NS_CF_Coin004",
+      "8": "/Game/Art/FX/NS_CF_Coin008.NS_CF_Coin008",
+      "12": "/Game/Art/FX/NS_CF_Coin012.NS_CF_Coin012",
+      "16": "/Game/Art/FX/NS_CF_Coin016.NS_CF_Coin016",
+      "20": "/Game/Art/FX/NS_CF_Coin020.NS_CF_Coin020",
+      "24": "/Game/Art/FX/NS_CF_Coin024.NS_CF_Coin024",
+      "28": "/Game/Art/FX/NS_CF_Coin028.NS_CF_Coin028",
+      "32": "/Game/Art/FX/NS_CF_Coin032.NS_CF_Coin032",
+      "36": "/Game/Art/FX/NS_CF_Coin036.NS_CF_Coin036",
+      "40": "/Game/Art/FX/NS_CF_Coin040.NS_CF_Coin040",
+      "44": "/Game/Art/FX/NS_CF_Coin044.NS_CF_Coin044",
+      "48": "/Game/Art/FX/NS_CF_Coin048.NS_CF_Coin048",
+      "52": "/Game/Art/FX/NS_CF_Coin052.NS_CF_Coin052",
+      "56": "/Game/Art/FX/NS_CF_Coin056.NS_CF_Coin056",
+      "60": "/Game/Art/FX/NS_CF_Coin060.NS_CF_Coin060",
+      "64": "/Game/Art/FX/NS_CF_Coin064.NS_CF_Coin064",
+      "68": "/Game/Art/FX/NS_CF_Coin068.NS_CF_Coin068",
+      "72": "/Game/Art/FX/NS_CF_Coin072.NS_CF_Coin072",
+      "76": "/Game/Art/FX/NS_CF_Coin076.NS_CF_Coin076",
+      "80": "/Game/Art/FX/NS_CF_Coin080.NS_CF_Coin080",
+      "84": "/Game/Art/FX/NS_CF_Coin084.NS_CF_Coin084",
+      "88": "/Game/Art/FX/NS_CF_Coin088.NS_CF_Coin088",
+      "92": "/Game/Art/FX/NS_CF_Coin092.NS_CF_Coin092",
+      "96": "/Game/Art/FX/NS_CF_Coin096.NS_CF_Coin096",
+      "100": "/Game/Art/FX/NS_CF_Coin100.NS_CF_Coin100",
+      "104": "/Game/Art/FX/NS_CF_Coin104.NS_CF_Coin104",
+      "108": "/Game/Art/FX/NS_CF_Coin108.NS_CF_Coin108",
+      "112": "/Game/Art/FX/NS_CF_Coin112.NS_CF_Coin112",
+      "116": "/Game/Art/FX/NS_CF_Coin116.NS_CF_Coin116",
+      "120": "/Game/Art/FX/NS_CF_Coin120.NS_CF_Coin120",
+      "124": "/Game/Art/FX/NS_CF_Coin124.NS_CF_Coin124",
+      "128": "/Game/Art/FX/NS_CF_Coin128.NS_CF_Coin128"
+    }
+  },
+  "files": [
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill004.uasset",
+      "sha256": "7d6cfe47ebd62090a7985260afc88c569de8526860f930e696d4df6f60bdf6d1",
+      "bytes": 36198
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill004.uexp",
+      "sha256": "4d679ef13097b3b23f9730d1cefef3f7e2eea26f039aea8c2668b870cf6616ee",
+      "bytes": 84395
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill008.uasset",
+      "sha256": "7e961b85243a44169c4e0fbcd8c4ba8d38186f745769da1133cd086cd93be241",
+      "bytes": 36454
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill008.uexp",
+      "sha256": "5f2c3ac8315bbd0cee68fee6fef08723817634efc308a026941088ce48bef8bc",
+      "bytes": 85067
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill012.uasset",
+      "sha256": "f008cd7c1207985ab8049a9289d4bbfda9c963929a7ba17d0bc16bd845767ad3",
+      "bytes": 36710
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill012.uexp",
+      "sha256": "0bc87417aab10902ea08388c3215b24259990bdc2c7b1985af871e24cd41f8ad",
+      "bytes": 85739
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill016.uasset",
+      "sha256": "bed85627edba9e5463fd3121dd05eacb9a316a8f697aeb27451f636b1fb6d0c4",
+      "bytes": 36966
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill016.uexp",
+      "sha256": "89ed1432a03f20eb77fa8d3165ffa74bb5a6dab7a9ab2436c54428455035a968",
+      "bytes": 86411
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill020.uasset",
+      "sha256": "fe573f8477bb83696b45b6213fb7df40c42f4588bab89f4cb2256f662682cbe0",
+      "bytes": 37222
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill020.uexp",
+      "sha256": "939fe4b4a328d14b2d9f2cdaf3436d424b6599204a88a0c0d2d37c20d7c3cdc8",
+      "bytes": 87083
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill024.uasset",
+      "sha256": "a24b5141f46d36c454b9b77d4db3c0c4b3e8f58deec7b2a0645c0af54459135a",
+      "bytes": 37478
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill024.uexp",
+      "sha256": "64b45a81d8d7573edf56a022761a142af90be84e12c6e7b2b4165003edcc2f11",
+      "bytes": 87755
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill028.uasset",
+      "sha256": "010105a514afd0e429b80942b1b855257fe420580f4561bd2cf27ca7277ed611",
+      "bytes": 37734
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill028.uexp",
+      "sha256": "2a0e072724045a47265b98de71859203a51f02d074d544ac56928ded70fb960b",
+      "bytes": 88427
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill032.uasset",
+      "sha256": "6b8ebce4fe9eb92c367698fcd4abd24409115d563a42392990b34c4460e33e14",
+      "bytes": 37990
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill032.uexp",
+      "sha256": "a1aa6bbe0fa9d6a1b60f293b4d40a868216a46d6afa2fa121ab662bf805897cc",
+      "bytes": 89099
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill036.uasset",
+      "sha256": "ec94024d7e6890b36625b1aa97d8714be8ea0f8a00a206ed2655076b7c11140e",
+      "bytes": 38246
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill036.uexp",
+      "sha256": "47620ed68efe2b584424b2650a683c567ec5a35935a3c73778aadfae6eec3b0e",
+      "bytes": 89771
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill040.uasset",
+      "sha256": "451913e3b591a20acc46583f98bc7c64d248799e6c36ad458f886f462bdba427",
+      "bytes": 38502
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill040.uexp",
+      "sha256": "ef90917b8ea1e468fdddaff3e5efa1153e34856eb6dfe53f1fb7465bff1a4740",
+      "bytes": 90443
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill044.uasset",
+      "sha256": "c5d0a15b7426dfa08bf71742112b852c7b5c913d8161613414dadf4e06c916b4",
+      "bytes": 38758
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill044.uexp",
+      "sha256": "d140287bdb3f7eef6f93c9d7174d5c73d829ccab301ff124138b47d395d9ecfe",
+      "bytes": 91115
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill048.uasset",
+      "sha256": "4bf02a501b9b007ccd7a0658a5cf54509623771c5bd1b5e6d9b0e9134499f565",
+      "bytes": 39014
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill048.uexp",
+      "sha256": "3624235b90269e296b96b32a4499eab669c95f69445299b227a39a2a78593383",
+      "bytes": 91787
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill052.uasset",
+      "sha256": "5435a2a2e45002ba46a30d6a925b151798805eef7a17cd5ef59a65397bf2d5e0",
+      "bytes": 39270
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill052.uexp",
+      "sha256": "bc5c1d0f2fccf0f1c11be6bb18e1bc48865be9bb78c1234e7f182dfe8712b22f",
+      "bytes": 92459
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill056.uasset",
+      "sha256": "574a01d9b7afed06272cb583978d10ea02ed52fed242a8b7fa5b3cca7b39faef",
+      "bytes": 39526
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill056.uexp",
+      "sha256": "a55d8923626e67ef7f65a4a0add17ff8c0979e3653b0daba1855fff8d8db50f1",
+      "bytes": 93131
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill060.uasset",
+      "sha256": "69b49ac4b26eddea6bb1959bd4cb1792c5d7b5bc3ecc78d656ef2c575ebef69c",
+      "bytes": 39782
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill060.uexp",
+      "sha256": "9efc65a06872ed7762bcd10d1011c228c6078e147c47bd2d8f018fd84c0eb02a",
+      "bytes": 93803
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill064.uasset",
+      "sha256": "18f0480117dbd46c83a4702cc6686a85c3070fc4a8b0fbb47f5a929c7dd8e6f3",
+      "bytes": 40038
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill064.uexp",
+      "sha256": "227421f876bb023e14efc1574bd9cbce11c78e66d97d1d8a86f34d9186c2ebb1",
+      "bytes": 94475
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill068.uasset",
+      "sha256": "5e6549e925d9633ba553a3f328066a98d11442645de4ad6afbfa6057bdb73b31",
+      "bytes": 40294
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill068.uexp",
+      "sha256": "3b33e499004ec583a06cac65b0d5981ac06fed95085c23f7e14ba1294fd6c28e",
+      "bytes": 95147
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill072.uasset",
+      "sha256": "c83f58cf458d056f3109e91d0c3fa851a676996e6ed6961081b8636b46d318d6",
+      "bytes": 40550
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill072.uexp",
+      "sha256": "b98ac25298c7371cc7b48a2a4bef6f377ab85a9084077765c4cb7f96acccff04",
+      "bytes": 95819
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill076.uasset",
+      "sha256": "80c139d9ca0ddb34666924be3c6ee140f72594ac27190e173e36d68d265b66be",
+      "bytes": 40806
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill076.uexp",
+      "sha256": "3c7ca5493fe63baf786f9bc50056ee3a249a821f79e0df19a7daa165bfc9b8ed",
+      "bytes": 96491
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill080.uasset",
+      "sha256": "ec244780ec8ed4a597334b027be549ef61153967c3df65216c54d8c866282c9c",
+      "bytes": 41062
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill080.uexp",
+      "sha256": "4219332347571100902677a90eedfdb1bfd55fd9b872668c101144a4bade5221",
+      "bytes": 97163
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill084.uasset",
+      "sha256": "ecf45eb5259b2dbf54e73fe3651eddf94ff7158968001083139b0d86371168ca",
+      "bytes": 41318
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill084.uexp",
+      "sha256": "839282375b2c5051464e2319e881431316c8bea272533faf44acb549da8aa181",
+      "bytes": 97835
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill088.uasset",
+      "sha256": "35cd6b9d6eb808ca2e45c8f991e7959af2b970adef50538d8e3f46c66fb2e93a",
+      "bytes": 41574
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill088.uexp",
+      "sha256": "c120704bd59dff17f7dfbe898b728e42750c3fc83cbf1842cc552b61b812e49d",
+      "bytes": 98507
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill092.uasset",
+      "sha256": "6be97b15a90e726a844be1fe4e79df234707f7db95aab4239304bc4179a519ca",
+      "bytes": 41830
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill092.uexp",
+      "sha256": "71240cdabe898c4dc8e4fb1a15fa7e29fb408129c09a0c0f0de66e7e0e5c2720",
+      "bytes": 99179
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill096.uasset",
+      "sha256": "4013d44279426a97e0be31bde08109a151d93da777bbb1ead7e18745a3fa9df1",
+      "bytes": 42086
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill096.uexp",
+      "sha256": "3c75c5902107c134eafa265847eba59f7571e4abf17482e10c26f64b8b834dd1",
+      "bytes": 99851
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill100.uasset",
+      "sha256": "61c5417c34187b7982475ed8a3ec6e4cb21e37629eef1f5ee1781967336f6757",
+      "bytes": 42342
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill100.uexp",
+      "sha256": "bb67bbc339bea2be27a8e7f9471133c91327d94da17d9cf5f27c6da8dc417ad8",
+      "bytes": 100523
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill104.uasset",
+      "sha256": "cc4695278f19d3e00633e1321bb36fd1b39741db71f992bbaa5b7c8676d4a8cb",
+      "bytes": 42598
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill104.uexp",
+      "sha256": "72beaf361ecea77e508f2e6a7585121032ea58f452b8a5ea5c38757a82c1c03c",
+      "bytes": 101195
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill108.uasset",
+      "sha256": "2ef58ad1ec0048aecbe1e0d9aeaf926b13492947e16d2817ba55e72d6ee00f31",
+      "bytes": 42854
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill108.uexp",
+      "sha256": "e55188605dbc9c897f6532786acc10afe26b878f81e932502d2714b956cca850",
+      "bytes": 101867
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill112.uasset",
+      "sha256": "646bf55a97cf0211cc6c1563836c6be70551966174257382eb3165c51f85051f",
+      "bytes": 43110
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill112.uexp",
+      "sha256": "39bb96c75f34226d436dbbe26cb127476d2efac73379fe9a39f3e8fc646d17a7",
+      "bytes": 102539
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill116.uasset",
+      "sha256": "b594470f75eca80f425eb1b97a36c6d69bbd202a316c83b97aa52fb46b2ce647",
+      "bytes": 43366
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill116.uexp",
+      "sha256": "993c5dd8f8199dc781f833e9702bb82b7a00f11de25b095b48e9f8a2f3c45073",
+      "bytes": 103211
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill120.uasset",
+      "sha256": "390d64b0615d77d94b47d1fb711f2306d83f9bcbc7058d9e2d8ffb976fa15d1a",
+      "bytes": 43622
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill120.uexp",
+      "sha256": "4fa58cd20312960a78ca408c707842cbfe10663694a42d7b50c439a6d794c15a",
+      "bytes": 103883
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill124.uasset",
+      "sha256": "4e0662ed2fdfac4793cdfe905784f32f6774fed940e00dfe09570a202ea5a5a7",
+      "bytes": 43878
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill124.uexp",
+      "sha256": "4211ccdc6342330674929cbbd265c26b3994fcc4c21f7470a84c0c206d18e427",
+      "bytes": 104555
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill128.uasset",
+      "sha256": "91493b99d4036aa7357dbb93df3ae2e26ccbda0b115e3f8e3526b81bb860be89",
+      "bytes": 44134
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Bill128.uexp",
+      "sha256": "679dc4266b914e1f6dfacf04d9ac5dd4a25ec7c90dc65edef12ec25cd0d270ba",
+      "bytes": 105227
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin004.uasset",
+      "sha256": "e2f3a08fd924b6012b74da65e1445d16157404ec470494383d0a95cefbcb28b3",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin004.uexp",
+      "sha256": "1092a2351e9277a2a4f18b2799d96c1d09b8448d43654ffd3e0a73ad003bda6c",
+      "bytes": 109824
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin008.uasset",
+      "sha256": "e30311e8fe71f8f26b60e048759952a783830fff3a252b3b7aa66a9db20c4893",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin008.uexp",
+      "sha256": "e658b0914e96243f7397238af41b2fc79fb49aee3ea9e8489313b102b85afc51",
+      "bytes": 109856
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin012.uasset",
+      "sha256": "30e3829684bbe8ef6713d312dd3436da11adde9d96b9c85e4b5ed55669c308e1",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin012.uexp",
+      "sha256": "64d1360fa1f50f4898dee8611452ac4dfdc8d559f99b47bae64db6f1ad469f6e",
+      "bytes": 109888
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin016.uasset",
+      "sha256": "a943cc5c277bfe4e266888c986e986f7a6b22e2984203c9406d6263739655e6f",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin016.uexp",
+      "sha256": "febb99d8f5fec8e3ac2d3b83623a38ab264273be95ab3f0464920e3e0528c805",
+      "bytes": 109920
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin020.uasset",
+      "sha256": "1c6324cc95c880a2b59f02a29cbaed9d4a7a00596f2d9f1d9ec02c73468bc96a",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin020.uexp",
+      "sha256": "b927312d84cd000728101405b7b34f6f0f40b38aca76b6a6513f1f8e54c4a876",
+      "bytes": 109952
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin024.uasset",
+      "sha256": "4e81ab9cfe0ea492965f2ae54f0f185c95e52af12e3e2a7fccc4a88d0eddfbd5",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin024.uexp",
+      "sha256": "5bdf0a205d484e347d7c052a2da3975d8736bae0bf4554e438145d727f5f0ff3",
+      "bytes": 109984
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin028.uasset",
+      "sha256": "ea8063d89c8e8ddaaf31d06caa485b28c0f45f95d3596d61cc8a919d156eb2ab",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin028.uexp",
+      "sha256": "1888f414cc9e066a05ef585427797ac256076715a73b033474ac4571f74a86fd",
+      "bytes": 110016
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin032.uasset",
+      "sha256": "752946fc045e61fb7949b6e6a45dca69e2b1c7ecf4b342c3958ba2c74783b32d",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin032.uexp",
+      "sha256": "b901c93791a388994150ae42baab9437ef11c1768fdf7dbbcdbc976e49df003c",
+      "bytes": 110048
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin036.uasset",
+      "sha256": "35045ac3259c7d9989a2b50fb213b0d1a4b5d974b08f6a93f1ffd75599dd4426",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin036.uexp",
+      "sha256": "fc3dd9f2d4d50a7136566cc9f22f97641118c1138b40ef4faea1ee4f45abbb87",
+      "bytes": 110080
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin040.uasset",
+      "sha256": "a996b361bc283d90a3a4742e980fc248854b91b4ade16cf1d1f9c44e3c87b15b",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin040.uexp",
+      "sha256": "18d2c87373573ee45be171f95d73eee08b326cbd54594f05a6819199764aebed",
+      "bytes": 110112
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin044.uasset",
+      "sha256": "7edf0afd5927421ea4b608fbefdf2b2a4cdaceba51ec7ea58bf4b6afbfdf533a",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin044.uexp",
+      "sha256": "fe3d2b7fc3fd6fe63eca7ba3cf3646b21505f4dcc8a33788164ae9b00cc289bf",
+      "bytes": 110144
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin048.uasset",
+      "sha256": "bcea606aea416c0a2d67f2905a8b54401d0e55cf998e321747cfb531d9c0ff7d",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin048.uexp",
+      "sha256": "47efca2eed864daff33f88be0fef8dc720cda6eba40fabbb25b25e79b8308d9c",
+      "bytes": 110176
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin052.uasset",
+      "sha256": "53a62d9a2001487b3f3b6b490a8eff5fe5ac9aeb5fcc840a99667ae34e8397dd",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin052.uexp",
+      "sha256": "4eb6456a701c884050efb204923a1d4a0cdc09da0f58ce6c0528556364e3b473",
+      "bytes": 110208
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin056.uasset",
+      "sha256": "a5eb0fa4c3d58f4da706a5868909c45015c03efba83d6e453ec895045211b060",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin056.uexp",
+      "sha256": "edc477388ef48cc52470d4c59cc189a57b8bec14c034f5aeef34b1477d574d61",
+      "bytes": 110240
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin060.uasset",
+      "sha256": "764657154b01061fc7db9b56458451bc2ecb9c3180cf6b2576b08884324bb81b",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin060.uexp",
+      "sha256": "d778ba8d04059b5253906d90d4f49ab34b70743af0c959af8da7151f091a5d3c",
+      "bytes": 110272
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin064.uasset",
+      "sha256": "88e3a6fe404d6a6b978f8524d9b7252f0889732e35a778845dc1f4eef50c9ec6",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin064.uexp",
+      "sha256": "8c4e73380006146119803bdae9c869a25452d50b2496c86a9a9ca000b44efdbf",
+      "bytes": 110304
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin068.uasset",
+      "sha256": "25ae061a07f701aa0c6ad21cb124154f439c10680ebea32b3b469a551c4ec4d6",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin068.uexp",
+      "sha256": "e09d9b77ca889975475ce6932a6f6dd06f14749bc4e328f16f0667074f3a0e74",
+      "bytes": 110336
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin072.uasset",
+      "sha256": "e468bd2bc3dcb0ca1d11daf50c51a71f5839d0dcc2b428f02244c645b238e1b6",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin072.uexp",
+      "sha256": "055d1b3ec46b1b276564e09eb5c56748da234ab62fbcc122771b10e1c1d3c856",
+      "bytes": 110368
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin076.uasset",
+      "sha256": "e7bfffe444c8d1a31f196197102605d743151d46d29f31771ec8cbc590914b53",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin076.uexp",
+      "sha256": "b889e187d1d3af9da88e4d003695d3286adc218c8267ea85a68a343db910b37a",
+      "bytes": 110400
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin080.uasset",
+      "sha256": "6e4d5cf80bc195e6e04bbb95e0c87aced59df1d1baf16d0babc490dc42db53e9",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin080.uexp",
+      "sha256": "522215e8dfc7f1239184db3c31e6792abdb58c11665fc155ba14aeca63da0271",
+      "bytes": 110432
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin084.uasset",
+      "sha256": "340f39fe37d7e3cf336ba77de81fadd72595d7c088d16380e6c8e386335be984",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin084.uexp",
+      "sha256": "bd1bf1b54bbd8900abe80838e60e0d01687093c31ad6a8b6848366b01ce88590",
+      "bytes": 110464
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin088.uasset",
+      "sha256": "b2090d07987b4c8fac16fd94c0da96b9706349cab063a12d9a66a759e4c2d503",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin088.uexp",
+      "sha256": "7fd4c5384df6a0a310b0c72eff56733f2a79a5a720c15f4633b832281805219c",
+      "bytes": 110496
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin092.uasset",
+      "sha256": "c072cbd937a26e2d016d764a43a8505d9c614465b6e082257e7bd8d871f5896e",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin092.uexp",
+      "sha256": "48279ade2077194663ea4b36d130e368a8ca36904d3f89a5e0359783c8e70208",
+      "bytes": 110528
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin096.uasset",
+      "sha256": "a64390296360b0c222231f78c4e24d0fa2051ae56fe9e666a8db3928ca2e715d",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin096.uexp",
+      "sha256": "d9b7f3972c0fed24093aad57fc0078475190ba39a36825ed7b78b7309dcc46c5",
+      "bytes": 110560
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin100.uasset",
+      "sha256": "0cba12d4525e315f855c52be74c7af3b49103d82663911355f561658fc830bf0",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin100.uexp",
+      "sha256": "eb3a596c4068c926a580eac0d13b309d2ceab579ea298c639db6665ea3a418f0",
+      "bytes": 110592
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin104.uasset",
+      "sha256": "acfea3bd10579beda9cd771be8922a38b27191fe2cb6e1f2eda6f8b044ed8047",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin104.uexp",
+      "sha256": "b95f87bd701b76c48eb95a523c57c11ff777a3eb722389278fbc58a41a55a864",
+      "bytes": 110624
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin108.uasset",
+      "sha256": "d1bbd1f049f7902219d7bc3fc5313c545b2a80aeffa9e22900ca26a9e79809f1",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin108.uexp",
+      "sha256": "53298c7f433ff95f42f07ffd5b5f942717c8c79a43f03c6b459b54ab5263cf42",
+      "bytes": 110656
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin112.uasset",
+      "sha256": "4821cf49d60ce78580f6bfafd7a5c089622809bfaefca4322d3d5589c68a433b",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin112.uexp",
+      "sha256": "97f49b90751cdf25f9a20f37bde34a49179432397d842b78a7925fc4f448d77c",
+      "bytes": 110688
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin116.uasset",
+      "sha256": "6385fce34e63e2e661ce9f55ea3f2616d709749fa19fdd9365bfa6aa965f87f2",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin116.uexp",
+      "sha256": "2a9e3ac9763e249e61cccfd86bab4f294f171abe83c0156b84408badd1b868f3",
+      "bytes": 110720
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin120.uasset",
+      "sha256": "17ae2ada4a59ab92648ff2bc6466d1e706da01b430378c5e31f0246dc18111ac",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin120.uexp",
+      "sha256": "0e716e142fe51bee250748e09163c2558486dd8d747d6dbf359464d547c336ea",
+      "bytes": 110752
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin124.uasset",
+      "sha256": "c52e2005c72041fa105e66186662d99547d44a1df2d8cea3c7068652a8b59b3d",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin124.uexp",
+      "sha256": "fa620add708ef860a14b130a411409c740d06c48e7d249e89c3683752a0125fd",
+      "bytes": 110784
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin128.uasset",
+      "sha256": "c80a4524686653b5b85a3839160a303de2de98806cb5e0a77ab57e2fa35d09d6",
+      "bytes": 61619
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Coin128.uexp",
+      "sha256": "b7139ec8a63cf658bd6fd30efa1e53b148f278584b148f46fe302f728b034f3d",
+      "bytes": 110816
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer004.uasset",
+      "sha256": "cf7bcf80123db87b7a7ff47742e0a259e8dad066cd6e4bb9798ebdf6bc348a45",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer004.uexp",
+      "sha256": "b0e3c6c253669cc84e8c9f83bd700723fef60d61ccfb74a233eeb458e62d57b3",
+      "bytes": 51128
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer008.uasset",
+      "sha256": "1dfc2d78a94d6b97527f7e0237de3451dc6315ef346b363d71f040f5265b0649",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer008.uexp",
+      "sha256": "c57ba29e5edf165ff9150ec7795eb694fba933293fa4dbe5944c72c48d82a4b7",
+      "bytes": 51144
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer012.uasset",
+      "sha256": "e4d32f011d3415628c405a596caa8dda8f49e2046b25239390a5d104ecca9688",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer012.uexp",
+      "sha256": "bb0622ad67b7c8474c94cfcdbf43d88b593a7dcebd6809eacbaea5e4f6b852ed",
+      "bytes": 51160
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer016.uasset",
+      "sha256": "d10d8f36b8f743469850f81b922462a01c0e2bf803222bb995e616465bc83aa2",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer016.uexp",
+      "sha256": "07ba6e2c4a349e80879ba15ea9b5dcc030bb7da46a3b9558be3dfcd4165f4c58",
+      "bytes": 51176
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer020.uasset",
+      "sha256": "02403661ddc366e6ad0d8978e6644280da6f601256eb6b720c8a8083ebfa0cf6",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer020.uexp",
+      "sha256": "02a1ed54347a8b70254cd7a9023a14471cc9c31d4ec0201481b318ccfd8d40be",
+      "bytes": 51192
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer024.uasset",
+      "sha256": "fb9aa398a6b6364620f162bf686c2ad00e96705349c088a495c2b369990562ac",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer024.uexp",
+      "sha256": "778f58a9a797ace5dbac6f5df9e5946e845002f428b5cde2a40b403a41953a2f",
+      "bytes": 51208
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer028.uasset",
+      "sha256": "bdfe0c23394ab46eb1091b84d17c81b5c0fc608353db46d283e03d7a138e8869",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer028.uexp",
+      "sha256": "940f2334580d47b8cc8f66f3da4c9ebf8131f749e3002fbbc346fb83cf687103",
+      "bytes": 51224
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer032.uasset",
+      "sha256": "d8f6f56d384786a43da0d14475dce0ba360c6b9b00d67a93871fc3559d5283c1",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer032.uexp",
+      "sha256": "008ffa03e1227c98ed63936e221014972fbfc22cc52a194c69b97a8fa3d5e31e",
+      "bytes": 51240
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer036.uasset",
+      "sha256": "fb97248f1261cefe49fbd29fe743ec7fc6e31b053a4a8e94e5138bbf015e448d",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer036.uexp",
+      "sha256": "90f3ab60fbaac9a31196df873dacbf6628df64c4e019dbfe26749ff177f4a107",
+      "bytes": 51256
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer040.uasset",
+      "sha256": "8341140d513d64cc2f69d724e14270b268ad60a25d7d586b9f77884b27ea26b4",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer040.uexp",
+      "sha256": "3d74fa3642a0980dc695b06768c17398b6aa1970f56594cd4c91722f7dca251c",
+      "bytes": 51272
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer044.uasset",
+      "sha256": "7294904304c03e4ddfb055ebe3b8c1f6254be314f6c5f7d0061916920e3983a9",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer044.uexp",
+      "sha256": "9be46b93f8e114a8038db978f4154882a90bb84c8ad36e046039ddc6e8fe4559",
+      "bytes": 51288
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer048.uasset",
+      "sha256": "4d157960f1bcd8a22d7c5a621e5bde7ac6d0cd045e2b8a6dd0e50bba1a7ecf5e",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer048.uexp",
+      "sha256": "6c27966c8eb842fa2aad1eff3a9584ea2d92afc2cd32e2b8df39d5f86c88cb5b",
+      "bytes": 51304
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer052.uasset",
+      "sha256": "fd07393a282ed45f759dca87ff65ebddbff4268882e734913d2b258f89339b1f",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer052.uexp",
+      "sha256": "310239c394a86ce22e59054d48a98c28cafbc53e6b2e56a20acc41e7395867bc",
+      "bytes": 51320
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer056.uasset",
+      "sha256": "c4992e64fd71fa47d2ee59d847a96c81cb22b126ae0341bd4323021c93e1f385",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer056.uexp",
+      "sha256": "1e5635669610a765ab8ee7585a00ab4fa3086f1aa675e642a257ecc8d1b33bcd",
+      "bytes": 51336
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer060.uasset",
+      "sha256": "c2d5e3631d0d7803be2c5a1a5acfc524901ce72c9e002a43f19ac71a799a07bd",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer060.uexp",
+      "sha256": "49df75c34a9d966141fd1ce1dcac2d26ad97b37c7783d248c432eec891012b62",
+      "bytes": 51352
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer064.uasset",
+      "sha256": "34482031a92f4bec40074dfd665e9b446a68122c01fed186dcbbbf94c997a09a",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer064.uexp",
+      "sha256": "a75cc94b990d770a46d2f60cd3402b6308599ac36efa4936b3508cd06276b822",
+      "bytes": 51368
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer068.uasset",
+      "sha256": "29e458b6f33786986d824abc326614607c85cb368fcf29dfec1a007b2b329954",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer068.uexp",
+      "sha256": "544a2871be5feb4989a7f9fc9b03cf233164213c836a3e143801a4b0cf711695",
+      "bytes": 51384
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer072.uasset",
+      "sha256": "1265ff4b23fccd920934267935f2ac5b281af4327b8a62078903774996dd1aa3",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer072.uexp",
+      "sha256": "4d3d42b911f76f755a976c5db0cd14b7dbef0e11c83cc8aa96296edd67636723",
+      "bytes": 51400
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer076.uasset",
+      "sha256": "f155f66e052833856e0a33fec2097a483063fc5d09fbda1f26f8136273753bc1",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer076.uexp",
+      "sha256": "2045d4fbee042eeacc1b97f942ff5abd81187cf3eebc89cc1fba6d50468caeee",
+      "bytes": 51416
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer080.uasset",
+      "sha256": "a4d3f2d4fd1b414ed5c8eb5e37fcb952c09aec7da202c8ce83f459c0567ad041",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer080.uexp",
+      "sha256": "aec43fa25c5f58af8934d1b23e9bc1f35daea3587a4db8b57b1862cac520a862",
+      "bytes": 51432
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer084.uasset",
+      "sha256": "aae3f97b036638969945358788bf139a81aa537ff6efaf34f0c70a57310bd93c",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer084.uexp",
+      "sha256": "4923586b29715e06a918a218ddf8276addcc4e44056223273cfc7dde8f67d0ff",
+      "bytes": 51448
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer088.uasset",
+      "sha256": "9034f8360fe90d0c09aa22fac95c7f170672b761e2883575eb07dc752095b5d7",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer088.uexp",
+      "sha256": "bf6a880349b0a3ab7406a6eea6c161115e6d6ea59c644f021431dc0824eeb60c",
+      "bytes": 51464
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer092.uasset",
+      "sha256": "92834c64a4b48f363da09dc47adcb66f1afc99af1551ac444a782217cb1cdadf",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer092.uexp",
+      "sha256": "5629671d672b28b3c26e3ce2192c139874aefaa26bc6d1ce97b51516bf699c67",
+      "bytes": 51480
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer096.uasset",
+      "sha256": "03c6364bff33f32f133a81cf01e9b0bc330025f46b13699d8a864833753b7d88",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer096.uexp",
+      "sha256": "9ccaf9b7e238e806052039c59c2c036cc0a054eca8f558f5169516482e654657",
+      "bytes": 51496
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer100.uasset",
+      "sha256": "6705f2a32ffba6c2296acdb03701e25fbe98360a3130e011ee09d27a15882498",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer100.uexp",
+      "sha256": "9975ee6188edded3a227b88c2489af5f4776eabedec7a144829236a46905bb2d",
+      "bytes": 51512
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer104.uasset",
+      "sha256": "b05ec5da3c42e188a3db99750ff35844cc47398b71d068e8292067597c93e3b1",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer104.uexp",
+      "sha256": "9f9b4bc32161e8f044cc907b97982c39ab8c9d23d7aa0fb6c9dab6c7e3d58a4c",
+      "bytes": 51528
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer108.uasset",
+      "sha256": "2ae6eecd89289826f00d0348a62cb5f2979b8ee48440348312fc07b908060bab",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer108.uexp",
+      "sha256": "837ba0e0c9f11dd3c8e2f8fd52cbb64eec7a8b7628d0ada4d88b55fcf8f1d161",
+      "bytes": 51544
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer112.uasset",
+      "sha256": "da01c819f5a3a8908047d298b13e9942ff60c4449bba00c0eb3742eae358b9b2",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer112.uexp",
+      "sha256": "4f43c86280251053dae2c7ea155b180ecb5ffca52793b61a992be85dd5627003",
+      "bytes": 51560
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer116.uasset",
+      "sha256": "60f8fb3a59616f4b1c4548ff4e02c57dc108e08be496b68cc55f076698d3d0ad",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer116.uexp",
+      "sha256": "16d6bb016ff0860d8248f6d965f1d3d50c4dc669249b8aef4503a7f3b80bf4ab",
+      "bytes": 51576
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer120.uasset",
+      "sha256": "99923378b80ebf0962e1f63852150d953f938656d1fea2a25810a92ee6fac999",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer120.uexp",
+      "sha256": "ac9a72b94aa16e3ecdbf49c7e54fff53890e065db4bef359037c75dde19643ac",
+      "bytes": 51592
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer124.uasset",
+      "sha256": "fec8629221b5a74b74a60bc17c4586bad1179cc8ea5a157300b7a1d11606001f",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer124.uexp",
+      "sha256": "bb272c18d0b8e026e7399125c7c4af1eb8cd370b5cef5d36a8aa84b62b4ca55e",
+      "bytes": 51608
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer128.uasset",
+      "sha256": "674b37b882f1bc48a76f0de832122baa0ebc12d8943574ad0a52c77b72869e03",
+      "bytes": 30963
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Dryer128.uexp",
+      "sha256": "183f8ab99d7bbbe714c58de68953c4b6acbe012ba0ff32b1421bf80b911ad8ee",
+      "bytes": 51624
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack004.uasset",
+      "sha256": "b9d72f1e07b2e533e0720829a3608213690ffa24f8cca0053150ec34d06961c6",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack004.uexp",
+      "sha256": "a517612d27cdbe601311f6ed5c10dec4d4e1a34fcb9841699ef8cf58cb8bd2aa",
+      "bytes": 194988
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack008.uasset",
+      "sha256": "e2fc5e9c208c19109aab96b720b9790e8660ceefcf088fdba70b26f5a2af7a10",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack008.uexp",
+      "sha256": "8866d6411d076d499679ac03cb80ea3055f2b09d740b578af521aab7f8ed1df5",
+      "bytes": 195020
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack012.uasset",
+      "sha256": "b4f876dd7502371b56bab1161244b28ae039e4ab6095bf1aad521f2e21857253",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack012.uexp",
+      "sha256": "964d40265aaca4f5d29f0d180153225e3101b8824caf884538b456f489e4d6de",
+      "bytes": 195052
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack016.uasset",
+      "sha256": "91f563be55503cbe141cf26786dbfe1d5663789fd6f462b7f78f718d0b9ffb3e",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack016.uexp",
+      "sha256": "9a0ea4ebe57fbf89ddeb0087b6d79a3c8ec9efa7b6087e534e19030feb150037",
+      "bytes": 195084
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack020.uasset",
+      "sha256": "3d283ed3f8bcc5e1a381ac9da74679ba37d2e0637104039a54559e6f15fc7c43",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack020.uexp",
+      "sha256": "e970544bf938fece1688fd5d95b249d83294d46e8b4bfb3022cef78355a89cc3",
+      "bytes": 195116
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack024.uasset",
+      "sha256": "cfd221bfcfc1d988236e9ffbc8f1760ebda9735679830d7be7d27b45f05b8885",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack024.uexp",
+      "sha256": "2fa4a8ba741afe3468fb30764ba9f87e7ac77bfc723fc4fdc2217fd2fe5a8795",
+      "bytes": 195148
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack028.uasset",
+      "sha256": "d0f81887425b6b7f37adc2ffe01afb355753a189b0d33cb524c3ccba037c79b9",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack028.uexp",
+      "sha256": "8a0f7f61067cae076c28dd64285ba5be4f7ac0526d9e14c440f4b6cd9e0fd20e",
+      "bytes": 195180
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack032.uasset",
+      "sha256": "d9f52b9e3acece447290de3e6e256af46b86bf09bf491f4dc43979ce96467060",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack032.uexp",
+      "sha256": "5a16925086e422bdfa310d8a549fc78548608e095e08b1ab3f2de23060bbdc2f",
+      "bytes": 195212
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack036.uasset",
+      "sha256": "b37a43f66b8c36f8318afe2eab2a796de7b443c429b19f9bd863f74604b584e2",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack036.uexp",
+      "sha256": "01d671112af242e4285714ff6661a1d45fdf17529bb6f481d734c231f6862bc5",
+      "bytes": 195244
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack040.uasset",
+      "sha256": "966859bf4b3ae335e48a803867aa473d344a0a0df69be873f85d89315174869c",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack040.uexp",
+      "sha256": "cc58cb6cafec5ad09f184566805b18a1a184224d38153bebc7a80649465f9d6c",
+      "bytes": 195276
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack044.uasset",
+      "sha256": "4cbcf7a6306a7c782ff81ab6a0b08e6df25bdeb64a878bb1199cc4182dc2df92",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack044.uexp",
+      "sha256": "394eeca4879f501e48a119159f75f7556ba645a0b927a3a26fbbf9c62a892d8f",
+      "bytes": 195308
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack048.uasset",
+      "sha256": "154c8aafb7649f8c29ee848e3921b20c5d2ab56a2670e5547b8a858c777785fc",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack048.uexp",
+      "sha256": "60ad2a1f737d09b0295666e07e1bd0ec1a220f17aac821427a7dfe560e2d9752",
+      "bytes": 195340
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack052.uasset",
+      "sha256": "3838e0110cc3d0af218663abd07cc93e7d686cf71cd4fbc23a2d71b468eb5bc0",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack052.uexp",
+      "sha256": "17585b654bfd46383c64ac2b59d54fe3bc337830ed65afb872eb34fcf3a73a32",
+      "bytes": 195372
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack056.uasset",
+      "sha256": "9328400f2f83cce35ff00c908ddc546814618f0f11fae6b94961bd58339895d1",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack056.uexp",
+      "sha256": "c43296f7d0f9c97e48942d1685c6c9445d85d0881b90b343fb01ba6729c29d0d",
+      "bytes": 195404
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack060.uasset",
+      "sha256": "a31c61709fef69680c2b3b650ae7f25c3ffeab684fbad3c7360dfe9380523b8e",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack060.uexp",
+      "sha256": "6a992a90d0ed38a42c71ef4ba57ebc3caa902347538e9edbb5440f2ea7c9f507",
+      "bytes": 195436
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack064.uasset",
+      "sha256": "498c2d782168cca7433222e31bfbe0ea6e32a89e195c433ba251de37d4fa9075",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack064.uexp",
+      "sha256": "0c17f65706107ce50392dca1327f3e1c113ca37fefc43a56a186e9010f1fa7a4",
+      "bytes": 195468
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack068.uasset",
+      "sha256": "3c85f87679fdb2afc5200705e4eac9d1525d8905f631017238fccf858d3db375",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack068.uexp",
+      "sha256": "383fb0508033ff1986d41ece8ef5a9312e52cea77844f746f267943accec022d",
+      "bytes": 195500
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack072.uasset",
+      "sha256": "4ca6b4730003eecb13d707c22502a01ce59f3940a1eae736754a85afc0c332ea",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack072.uexp",
+      "sha256": "38896abf4b1a593b02b92ac08241908aaebffc405b93b9e6f63da89037cbf1e3",
+      "bytes": 195532
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack076.uasset",
+      "sha256": "4d771f2defcb362f13b73f5afb5956490a8c83a1710469ac22927a02b1c9f916",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack076.uexp",
+      "sha256": "90575c8c6429ff4de93cda3e8a7547cc0bc974473e079600927e6b7b54382a37",
+      "bytes": 195564
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack080.uasset",
+      "sha256": "7f2da39952d44b1fd4dcdd96a21c6674f829f9c690d72871c302f4c89efaae69",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack080.uexp",
+      "sha256": "e18b49b2ee19ac0b9f8d5b16021a4518c5f5977b14e300f0b50f5670ce820224",
+      "bytes": 195596
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack084.uasset",
+      "sha256": "0dda7c9c39a55cf978d3486bbfabecaa39d300db0fff940e2115a276a8faaa6d",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack084.uexp",
+      "sha256": "ce327ed8c1589fb5253951ecc8adc295b55b85e0294813218475efe0551f95ff",
+      "bytes": 195628
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack088.uasset",
+      "sha256": "0db626950a5dc1cd19b82d88133fb2ab10ed9776074955c3145fab80faa6d080",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack088.uexp",
+      "sha256": "d6c1257316cf8826437a47296aea7e46e4bfa7275808ecd653ea8b4256631a09",
+      "bytes": 195660
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack092.uasset",
+      "sha256": "0fbe083bed1a89a77933f3be32fbb9b2ffd772a826ed63b83541828657ff40de",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack092.uexp",
+      "sha256": "acb8a3f386015cb79b182a1c222f6545a283267b76a57bfea1291d68a7a189e1",
+      "bytes": 195692
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack096.uasset",
+      "sha256": "ae14d987209b9efefe005f8a94e871b267d5e06db1c096739f9904529334fbcf",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack096.uexp",
+      "sha256": "d62474767f5bfa3ba36d831a5c09ad049cf3b4df54849ba66a593d094b769978",
+      "bytes": 195724
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack100.uasset",
+      "sha256": "b4281c6edb3d9c4331484ac341ef0cb16593c7cd87a51d46ee99e40f127d5fe2",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack100.uexp",
+      "sha256": "83d64e46a916b6ea6d14165e1630c421485824cd221e9118e2257cc371d67118",
+      "bytes": 195756
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack104.uasset",
+      "sha256": "52ca0b2905eb2fe6cf05a1822b24b8f986bb6a4fa919918d7ef265366354ecad",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack104.uexp",
+      "sha256": "886dc4ba86a7f286ea160ed17b8d94c97b9c0fe220c71a2085b1f8c588c46d6a",
+      "bytes": 195788
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack108.uasset",
+      "sha256": "7e5abf755fd3b31be6d15a45995816c67c40f532ee9a920d7b1dde623867c8ac",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack108.uexp",
+      "sha256": "6cfafacaadaa1dac12fb6357c7ac460f2f24672a636b033f85f00bd7cb741b61",
+      "bytes": 195820
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack112.uasset",
+      "sha256": "459b7dfd540c89aee7b9558c2762d5970c5acb95c451a8bc8a61242a177751c3",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack112.uexp",
+      "sha256": "edd798711adfb9036e522f5b0f9f10274f771562b61ebd377df6297b1c9ed7fb",
+      "bytes": 195852
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack116.uasset",
+      "sha256": "600248db78b5780b0d40272fda161fa4ad17f1a1a805d9730fb31af5ceb662bb",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack116.uexp",
+      "sha256": "0692ba8e6e5d65a0e3e362720db188228aec412f7be6277ac75bb653d8ae2609",
+      "bytes": 195884
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack120.uasset",
+      "sha256": "793ffb81202a31a195caaca471597752ecad961dc9afb5ef731a8c756a1cfe00",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack120.uexp",
+      "sha256": "cb50e26f43dac9453b5de30a1daf8158f7bbbf49da043be94c78fb32ca0aa2eb",
+      "bytes": 195916
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack124.uasset",
+      "sha256": "e567c61e6e5352ba15ef1da4f505d5500e346ae5529be16b7e7802d81c1ac894",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack124.uexp",
+      "sha256": "f6160f9747b8b1a210790c5bcb2d4593f414de7dd859713bdf673fbafb5ca429",
+      "bytes": 195948
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack128.uasset",
+      "sha256": "fa053a9fa936ddf37635cc5f712a8af86528238d772006255aff9d8665382903",
+      "bytes": 59957
+    },
+    {
+      "path": "CashCleanerSimulator/Content/Art/FX/NS_CF_Pack128.uexp",
+      "sha256": "f6b26945d0b8415b904c9f539fa80851e6d964249ffea11e02223f9384dab5f8",
+      "bytes": 195980
+    }
+  ],
+  "mesh_seed": [
+    {
+      "name": "SM_CFB000000.uasset",
+      "sha256": "d3b7c2341eed8f38d9705f864d3540d0f348e2a3e2c3389f9667f69c7c9fb764"
+    },
+    {
+      "name": "SM_CFB000000.ubulk",
+      "sha256": "6856ca912eaaacb78aae7d1ccb4c0abf2f31755d113b86c7181ad260260e314c"
+    },
+    {
+      "name": "SM_CFB000000.uexp",
+      "sha256": "6e68c00614e6b31e7385909528ac470a14e998268537fe9d81c26edaf70baaac"
+    }
+  ]
+}

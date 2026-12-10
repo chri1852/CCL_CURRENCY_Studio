@@ -12,7 +12,10 @@ local function material(world,d,donor,mode)
  materialCache[key]=m;return m
 end
 local function extend(world,path,mode)
- local system=A.load(path);local count=0;local visited={}
+ local system=require('CFPileLibrary').select(mode,P.palette);local count=0;local visited={}
+ if mode=='Bill'then
+  require('CFMeshArray').install(world,system,R,material);P.systems[mode]=system;return
+ end
  for i=1,system.EmitterHandles:GetArrayNum()do
   local emitter=system.EmitterHandles[i].VersionedInstance.Emitter
   if U.valid(emitter)then
@@ -56,11 +59,11 @@ local function extend(world,path,mode)
  assert(count>0 or P.activeCount==0,'No extendable Niagara pile renderers: '..path)
  P.systems[mode]=system;U.log('Extended '..mode..' pile: '..count..' Niagara renderers')
 end
-function P.install(world)
+function P.install(world,capturedPalette)
  -- Resolve the game's actual bill palette once. Native CollectTagIndices then
  -- handles an entire pile in C++, instead of marshalling every bill through Lua
  -- again on each removal/top-up. Machine/UI denomination indices stay separate.
- local seen=0;local palette=R.billPalette(world);P.replaced={};P.palette=palette;P.activeCount=0
+ local seen=0;local palette=capturedPalette or R.billPalette(world);P.replaced={};P.palette=palette;P.activeCount=0
  for _,d in ipairs(R.order)do
   local index=assert(palette[d.tag],'Custom bill missing from native palette: '..d.tag)
   d.pileIndex=index

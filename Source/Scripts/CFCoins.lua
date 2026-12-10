@@ -51,7 +51,7 @@ local function caps(a)
 end
 local function extend(world)
  if #C.order==0 then return end
- local system=A.load('/Game/Art/FX/NS_CoinPile.NS_CoinPile');C.system=system
+ local system=require('CFPileLibrary').select('Coin',C.palette);C.system=system
  local visited={};local count=0;local replaced={}
  for _,d in ipairs(C.order)do d.pileIndex=assert(C.palette[d.tag:lower()],'Coin missing from native palette');replaced[d.pileIndex]=true end
  for i=1,system.EmitterHandles:GetArrayNum()do local emitter=system.EmitterHandles[i].VersionedInstance.Emitter
@@ -83,7 +83,6 @@ function C.install(world)
   assert(d.value>=0 and d.sub_value>=0 and d.sub_value<100 and d.minor_units==d.value*100+d.sub_value,'Invalid coin amount')
   C.order[#C.order+1]=d;C.byTag[d.tag:lower()]=d
  end end
- if #C.order==0 then C.ready=true;return end
  assert(#C.order<=64,'Coin design limit exceeded')
  A.hook(prefix..'GetDenominations',function(_,w,bills,coins,rare)
   local map=U.unwrap(coins)
@@ -97,6 +96,7 @@ function C.install(world)
  capturing=true;R.lib:GetDenominations(world,{},{},{});C.original=C.captured
  active=true;R.lib:GetDenominations(world,{},{},{});capturing=false
  for i,t in ipairs(C.captured)do C.palette[t:lower()]=i-1 end
+ if #C.order==0 then C.ready=true;return end
  local roll=A.load('/Game/Core/Objects/BP_MoneyCoinRoll.BP_MoneyCoinRoll_C')
  A.hook(visual..'GetDesiredCoinMesh',function(_,denomination,w,mesh,material)
   local d=C.find(U.tagName(denomination));local context=U.unwrap(w)
@@ -117,6 +117,17 @@ function C.install(world)
   local key=U.unwrap(ctx):GetAddress();local s=C.rolls[key]
   if s then for _,c in ipairs(s.components or{})do if U.valid(c)then c:K2_DestroyComponent(s.actor)end end;C.rolls[key]=nil end
  end)
- extend(world);C.ready=true;U.log('Registered '..#C.order..' coins / '..#C.renderers..' pile renderers; native composition')
+ C.ready=true;U.log('Registered '..#C.order..' coins; native composition, pile visuals pending startup selection')
+end
+function C.refreshPalette(world)
+ capturing=true;R.lib:GetDenominations(world,{},{},{});capturing=false
+ C.palette={};for i,t in ipairs(C.captured)do C.palette[t:lower()]=i-1 end
+ return C.palette
+end
+function C.installPiles(world,palette)
+ assert(not C.pilesReady,'Coin pile visuals already initialized')
+ C.palette=palette or C.refreshPalette(world)
+ if #C.order>0 then extend(world)else require('CFPileLibrary').select('Coin',C.palette)end
+ C.pilesReady=true
 end
 return C

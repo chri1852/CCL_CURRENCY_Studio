@@ -379,7 +379,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         ttk.Label(body,text='Renderer reserve: measured reference',style='Heading.TLabel').pack(anchor='w',pady=(0,12))
         ttk.Label(body,text=pile_budget.BENCHMARK_TABLE,wraplength=650).pack(anchor='w',pady=(0,12))
         ttk.Label(body,text=pile_budget.BENCHMARK_CONTEXT,wraplength=650,style='Muted.TLabel').pack(anchor='w')
-        ttk.Label(body,text='The reserve is matched to enabled denominations once during the build, up to 64.\nOrdinary and collectible versions of the same denomination share a slot.\nAuthored artwork for existing game denominations also uses this reserve.\nThe game uses its normal pile processing; no per-pile Lua selection is added.',wraplength=650).pack(anchor='w',pady=14)
+        ttk.Label(body,text='The complete game palettes select templates once at startup: 4, 8, 12…128.\nOrdinary and collectible versions of the same denomination share a slot.\nAuthored artwork for existing game denominations also uses this reserve.\nBills and coins select independently. No per-pile palette scans are added.',wraplength=650).pack(anchor='w',pady=14)
         ttk.Button(body,text='Close',command=dialog.destroy).pack(anchor='e')
 
     def _composition_layout(self):

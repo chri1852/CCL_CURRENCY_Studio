@@ -17,15 +17,12 @@ def prepare(tools):
   if sha(ROOT/name)!=digest:raise RuntimeError('Resource input changed: '+name)
  sys.path.insert(0,str(source))
  import pile_assets
- reserves=pile_assets.library()
- for capacity,variant in reserves['variants'].items():
-  for row in variant['files']:
-   path=pile_assets.LIBRARY/f'{int(capacity):02}'/Path(row['path']).name
-   if not path.is_file()or sha(path)!=row['sha256']:raise RuntimeError('Pile reserve input changed: '+str(path))
+ pile_assets.library()
  work=ROOT/'Build/Resources';work.mkdir(parents=True,exist_ok=True)
  native=work/'Native';native.mkdir(exist_ok=True)
+ adaptive=pile_assets.prepare_inputs(work/'AdaptiveInputs')
  commands=[[str(bins/'repak.exe'),'pack',str(ROOT/'Resources/Tags'),str(native/'CurrencyFrameworkTags_999_P.pak')],
-  [str(bins/'retoc.exe'),'to-zen',str(ROOT/'Resources/Visuals'),str(native/'CurrencyFrameworkVisuals_1000_P.utoc'),'--version','UE5_4'],
+  [str(bins/'retoc.exe'),'to-zen',str(adaptive),str(native/'CurrencyFrameworkVisuals_1000_P.utoc'),'--version','UE5_4'],
   [str(bins/'retoc.exe'),'verify',str(native/'CurrencyFrameworkVisuals_1000_P.utoc')]]
  for i,command in enumerate(commands):
   result=subprocess.run(command,capture_output=True)
@@ -37,7 +34,7 @@ def prepare(tools):
  for file in native.iterdir():
   if file.suffix in('.pak','.utoc','.ucas'):payload['Content/Paks/~mods/'+file.name]=file.read_bytes()
  from studio_version import RUNTIME_VERSION
- manifest={'version':RUNTIME_VERSION,'pile_capacity':64,'pile_capacity_limit':64,'pile_reserve_mode':'automatic','story_support':True,'currency_icons':True,'collection_frames':True,'clean_core':True,'files':[{'path':n,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}for n,raw in sorted(payload.items())]}
+ manifest={'version':RUNTIME_VERSION,'pile_capacity':128,'coin_pile_capacity':128,'pile_capacity_limit':64,'pile_reserve_mode':'runtime-library','pile_library_step':4,'pile_library_maximum':128,'story_support':True,'currency_icons':True,'collection_frames':True,'clean_core':True,'files':[{'path':n,'bytes':len(raw),'sha256':hashlib.sha256(raw).hexdigest()}for n,raw in sorted(payload.items())]}
  template=source/'Template';template.mkdir(exist_ok=True);core=template/'CurrencyFramework-Core';core.mkdir(exist_ok=True)
  previous=template/'CurrencyFramework-Core.zip'
  if previous.exists():
@@ -56,6 +53,6 @@ def prepare(tools):
  if result.returncode:raise RuntimeError('Could not verify native chunks')
  report['visual_chunk_sha256']={p.relative_to(raw).as_posix():sha(p)for p in(raw/'chunks').rglob('*')if p.is_file()}
  report['matches_original_visual_chunks']=report['visual_chunk_sha256']==provenance.get('native_visual_chunk_sha256',{})
- (work/'result.json').write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2));return core
+ (work/'result.json').write_text(json.dumps(report,indent=2));print(json.dumps({k:v for k,v in report.items()if k!='visual_chunk_sha256'},indent=2));return core
 if __name__=='__main__':
  p=argparse.ArgumentParser();p.add_argument('--tools-dir',type=Path,required=True);args=p.parse_args();prepare(args.tools_dir)
