@@ -13,7 +13,7 @@ def main():
     assert args.development and section in('source_sha256','runtime_sha256'),('Release input changed',name)
     changed.append(name)
  resources=json.loads((ROOT/'Build/Resources/result.json').read_text())
- if all(resources['tools'][name]==value['sha256']for name,value in provenance['original_tools'].items()):assert resources['matches_original_visual_chunks'],'Rebuilt native chunk content changed'
+ if not args.development and all(resources['tools'][name]==value['sha256']for name,value in provenance['original_tools'].items()):assert resources['matches_original_visual_chunks'],'Rebuilt native chunk content changed'
  for file in list(SOURCE.glob('*.py'))+list((ROOT/'Tools').glob('*.py')):ast.parse(file.read_text(encoding='utf-8'),filename=str(file))
  import builder,story_assets,frame_assets
  from PIL import Image

@@ -1,65 +1,48 @@
-"""Build exactly-sized native pile resources; never runs inside the game."""
-import hashlib
-import json
-import shutil
-import subprocess
+"""Universal prebuilt library; individual packages never choose/cook a reserve."""
+import hashlib,json,shutil
 from functools import lru_cache
-from pathlib import Path, PurePosixPath
+from pathlib import Path,PurePosixPath
 from currency_data import DataError
-from studio_version import PILE_CAPACITY
-
-PREFIX = 'CurrencyFrameworkVisuals_1000_P'
-LIBRARY = Path(__file__).resolve().parent / 'PileTemplate'
-
+PREFIX='CurrencyFrameworkVisuals_1000_P'
+LIBRARY=Path(__file__).resolve().parent/'AdaptivePileTemplate'
 @lru_cache(maxsize=1)
 def library():
-    try:
-        data = json.loads((LIBRARY / 'reserves.json').read_text(encoding='utf-8'))
-        if data.get('schema_version') != 1 or data.get('maximum') != PILE_CAPACITY:
-            raise ValueError('Unsupported reserve library')
-        if set(data['variants']) != {str(n) for n in range(1, PILE_CAPACITY+1)}:
-            raise ValueError('Incomplete reserve library')
-        return data
-    except (OSError, ValueError, KeyError) as e:
-        raise DataError('Pile renderer resources are missing or damaged. Extract the complete Currency Studio folder.') from e
-
-def build(capacity, work, retoc, progress=lambda text: None):
-    if type(capacity) is not int or not 1 <= capacity <= PILE_CAPACITY:
-        raise DataError('The pile reserve must be between 1 and 64 denominations.')
-    source = LIBRARY / f'{capacity:02}'
-    definition = library()['variants'][str(capacity)]
-    work = Path(work)
-    assets = work / 'Assets'
-    assets.mkdir(parents=True)
-    if len(definition['files']) != 6:
-        raise DataError('Invalid pile renderer resource list')
-    expected = {f'CashCleanerSimulator/Content/Art/FX/{name}{suffix}'
-                for name in ('NS_MoneyPile', 'NS_MoneyPacksPile', 'NS_MoneyDryer')
-                for suffix in ('.uasset', '.uexp')}
-    if {row['path'] for row in definition['files']} != expected:
-        raise DataError('Invalid pile renderer resource paths')
-    for row in definition['files']:
-        relative = PurePosixPath(row['path'])
-        if relative.is_absolute() or '..' in relative.parts or relative.suffix not in ('.uasset', '.uexp'):
-            raise DataError('Unsafe pile renderer resource path')
-        # Keep app data paths short on Windows; path describes the game's
-        # virtual destination, while each reserve stores six flat input files.
-        file = source / relative.name
-        if not file.is_file() or hashlib.sha256(file.read_bytes()).hexdigest() != row['sha256']:
-            raise DataError('A pile renderer resource is missing or damaged: ' + file.name)
-        dest = assets / str(relative)
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(file, dest)
-    package = work / 'Package'
-    package.mkdir()
-    utoc = package / (PREFIX + '.utoc')
-    progress(f'Building pile reserve: {capacity} / {PILE_CAPACITY} denomination slots')
-    for command in (('to-zen', str(assets), str(utoc), '--version', 'UE5_4'), ('verify', str(utoc))):
-        r = subprocess.run([str(retoc), *command], capture_output=True,
-                           creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
-        (work / ('retoc-' + command[0] + '.log')).write_bytes(r.stdout + r.stderr)
-        if r.returncode:
-            raise DataError('Pile renderer build failed; see the retained build log.')
-    (work / 'reserve.json').write_text(json.dumps(dict(capacity=capacity, maximum=PILE_CAPACITY,
-        renderer_counts=definition['renderer_counts'], inputs=definition['files']), indent=2))
-    return [package / (PREFIX + suffix) for suffix in ('.pak', '.utoc', '.ucas')]
+    data=json.loads((LIBRARY/'library.json').read_text())
+    expected={str(n)for n in range(4,129,4)}
+    if data.get('step')!=4 or data.get('maximum')!=128 or any(set(data['variants'].get(k,{}))!=expected for k in ('Bill','Pack','Dryer','Coin')):
+        raise DataError('Incomplete adaptive pile library')
+    return data
+def prepare_inputs(destination):
+    destination=Path(destination)
+    for row in library()['files']:
+        relative=PurePosixPath(row['path'])
+        if relative.is_absolute()or '..'in relative.parts:raise DataError('Unsafe adaptive input path')
+        source=LIBRARY/'Assets'/str(relative)
+        if hashlib.sha256(source.read_bytes()).hexdigest()!=row['sha256']:raise DataError('Damaged pile template: '+source.name)
+        target=destination/str(relative);target.parent.mkdir(parents=True,exist_ok=True);shutil.copy2(source,target)
+    seeds=[]
+    for row in library()['mesh_seed']:
+        source=LIBRARY/'MeshSeed'/row['name'];raw=source.read_bytes()
+        if hashlib.sha256(raw).hexdigest()!=row['sha256']:raise DataError('Damaged bill mesh seed')
+        seeds.append((source.name,raw))
+    folder=destination/'CashCleanerSimulator/Content/Art/Money';folder.mkdir(parents=True,exist_ok=True)
+    for i in range(128):
+        name='SM_CFB'+str(i).zfill(6)
+        for source,raw in seeds:(folder/source.replace('SM_CFB000000',name)).write_bytes(raw.replace(b'SM_CFB000000',name.encode()))
+    return destination
+def build(capacity,work,retoc,progress=lambda text:None):
+    # Kept signature for existing builder callers; selection belongs to startup.
+    from build_tools import core_template
+    import package_io
+    work=Path(work);package=work/'Package';package.mkdir(parents=True)
+    with package_io.open_package(core_template())as z:
+        manifest=json.loads(z.read('CurrencyFramework-manifest.json'))
+        if manifest.get('pile_reserve_mode')!='runtime-library':raise DataError('Rebuild the clean core with the adaptive library first.')
+        listed={r['path']:r for r in manifest['files']};result=[]
+        for suffix in('.pak','.utoc','.ucas'):
+            name='Content/Paks/~mods/'+PREFIX+suffix;raw=z.read(name)
+            if hashlib.sha256(raw).hexdigest()!=listed[name]['sha256']:raise DataError('Damaged universal pile library')
+            target=package/(PREFIX+suffix);target.write_bytes(raw);result.append(target)
+    progress('Including universal pile library: startup selects 4–128 bill and coin positions')
+    (work/'reserve.json').write_text(json.dumps(dict(mode='runtime-library',maximum=128,step=4,independent_bill_coin_palettes=True),indent=2))
+    return result

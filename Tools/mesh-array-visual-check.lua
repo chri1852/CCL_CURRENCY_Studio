@@ -24,6 +24,11 @@ function C.start(w,write,f)
   local index=require('CFPiles').palette[d.tag]
   for j=1,require('LineUtil').count(arr)do assert(U.unwrap(arr[j])==index,'Visual-control input index mismatch')end
   local P=require('CFPiles');local checks=0
+  if package.loaded.CFPileLibrary then
+   log('ACTUAL_PILE_SYSTEM '..pile.Niagara.Asset:GetFullName())
+   assert(pile.Niagara.Asset:GetAddress()==P.systems.Bill:GetAddress(),'Actual pile did not inherit selected system')
+   log('ACTUAL_PILE_SYSTEM '..pile.Niagara.Asset:GetFullName())
+  end
   for n=1,P.systems.Bill.EmitterHandles:GetArrayNum()do local e=P.systems.Bill.EmitterHandles[n].VersionedInstance.Emitter
    if U.valid(e)then for v=1,e.VersionData:GetArrayNum()do local list=e.VersionData[v].RendererProperties
     for j=1,list:GetArrayNum()do local r=list[j]

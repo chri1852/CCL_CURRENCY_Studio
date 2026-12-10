@@ -3,11 +3,11 @@ from studio_version import PILE_CAPACITY
 
 # Reserve, measured end-to-end mean frame milliseconds (two runs pooled).
 MEASURED_MS = {8: 8.843, 16: 10.425, 64: 19.891, 128: 31.761, 256: 60.227, 512: 114.369}
-BENCHMARK_TABLE = 'Measured reserve → FPS: 8 → 113.1   ·   16 → 95.9   ·   64 → 50.3\nAdditional stress tests: 128 → 31.5   ·   256 → 16.6   ·   512 → 8.7 (outside the 64-slot build limit).'
+BENCHMARK_TABLE = 'Measured reserve → FPS: 8 → 113.1   ·   16 → 95.9   ·   64 → 50.3\nAdditional stress tests: 128 → 31.5   ·   256 → 16.6   ·   512 → 8.7 (historical renderer-per-design implementation).'
 BENCHMARK_CONTEXT = ('Reference workload: 16 stationary piles × 30,000 bills, 8 active denominations; '
     '1280 × 720, DX11, i7-14700KF, RTX 4070 Ti. Two runs per size. '
     'This compares renderer reserves, not the cost of adding each currency. Actual gameplay FPS varies. '
-    'Between measured sizes, frame time is interpolated; below 8 slots no direct measurement is available.')
+    'These older renderer counts do not predict the new Mesh Index implementation. A separate 57-design test measured 45.15 → 60.61 FPS; the startup-rounded 64-position variant has not been benchmarked.')
 
 def estimate(slots):
     if type(slots) is not int or not 1 <= slots <= PILE_CAPACITY:
@@ -27,19 +27,9 @@ def estimate(slots):
 
 def preview(slots):
     if slots == 0:
-        return ('No banknotes included', 'Include a currency or banknote to calculate the build reserve.')
+        return ('Automatic at game startup: bills and coins each use 4–128 positions', 'The complete game palettes choose their own templates. Coin-only packages are supported.')
     if slots > PILE_CAPACITY:
         return (f'{slots} denomination slots selected — maximum {PILE_CAPACITY}',
                 'Exclude currencies or banknotes before building.')
-    row = estimate(slots)
-    title = f'Automatic pile reserve: {slots} / {PILE_CAPACITY} denomination slots'
-    if row['below_measured_range']:
-        detail = 'No direct measurement below 8 slots. The 8-slot stress-test reference is about 113 FPS.'
-    else:
-        kind = 'Measured' if row['measured'] else 'Interpolated'
-        detail = f'{kind} stress-test reference: about {row["fps"]:.0f} FPS'
-        if slots > 8:
-            detail += f' — about {row["drop_fps"]:.0f} FPS ({row["drop_percent"]:.0f}%) below the 8-slot reference.'
-        else:
-            detail += ' — the baseline for comparing reserve sizes.'
-    return title, detail
+    title = 'Automatic at game startup: bills and coins each use 4–128 positions'
+    return title, f'{slots} authored banknote identities included. The complete game palettes (including other mods) select the next multiple of 4 once. Package builds do not choose a Niagara size.'

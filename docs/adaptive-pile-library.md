@@ -1,0 +1,50 @@
+# Adaptive pile library — experimental branch
+
+Startup selects complete cooked Niagara systems independently for bills and
+coins: 4,8,12,...128. The highest native palette index determines capacity;
+native currencies and other installed currency packs count too. Authoring still
+allows64 enabled banknote identities and64 coin designs per package.
+
+Currency registration and quest hooks remain early. Graphics wait for three
+equal startup palette observations, bounded to20 attempts. Selection is cached;
+the original component archetypes are updated once, along with existing matching
+components. Newly spawned and deserialized actors inherit the selected asset.
+There is no pile-content enumeration, per-pile selection or denomination loop
+during gameplay. Arbitrarily late currency registration after this startup
+window is not supported. Native slow-spawn burst FX remains unchanged.
+
+Bill piles use three MeshIndex renderers. Pack/dryer and coin variants retain
+their renderer-per-design layouts; coins are not a MeshIndex optimization.
+System renderer/emitter arrays must not be transplanted between systems: a
+retained failed experiment crashed while loading a scene. Select the whole
+cooked system and keep its compiled bindings together. Newly named assets use
+Kismet blocking soft-path loading; UE4SS registry loading missed these names.
+
+The editor includes one universal prebuilt container. Each package copies it
+from the clean core, independent of its selected denominations. Old exact-size
+coin and experimental bill overrides/config files are removed during builds.
+The Build page describes startup sizing and no longer forecasts FPS from the
+project count. Historical benchmark data is labeled as such.
+
+Focused validation: complete4..128 libraries in all four families,256 hashed
+system input files, Lua parsing, rounding and128/129 boundaries; projects of
+different sizes copy the same native library. Private native smoke with the
+installed NewBanknotes/NewDenoms assets selected bills61→64 and coins31→32.
+CAD5 andVEF100000 material checks pass on actual selected pile components.
+A60-coin UAH pile survives serialization/restoration with the selected32 system;
+all14 authored coin renderers have their intended materials. Pack/dryer choose64.
+Each family logs selection exactly once; clean menu return and exit0.
+The compiled standalone editor builds a two-note package with the same library.
+retoc rebuild order can change archive hashes: all389 uncompressed payload
+chunks were compared and match the tested container. No new FPS benchmark,
+large-pile stress suite, T3 throughput claim or quest-crash fix is made.
+
+Build: use `python Tools/build.py --mode standalone --development --tools-dir
+<repak-retoc-folder>`. Inputs are checked in under AdaptivePileTemplate; the
+research baker needs retained local diagnostics and is not needed to rebuild.
+Focused check: `python Tools/check-adaptive-pile-source.py` with Lua5.4 on PATH
+as `lua`. The immutable public release provenance is intentionally unchanged.
+
+Experimental install preserves10 currencies,70 banknote variants/57 tags,
+7coins,248 images/maps and all quest definitions. Full package/rollback ZIPs
+are local artifacts, excluded from Git. Main/dev and public releases unchanged.

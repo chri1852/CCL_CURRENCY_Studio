@@ -2,19 +2,27 @@
 local U=require('CFUtil');local A=require('CFAssets')
 local X={}
 function X.install(world,system,R,material)
- local root=debug.getinfo(1,'S').source:gsub('^@',''):gsub('\\','/'):match('^(.*)/Scripts/')
- local loader=loadfile(root..'/Scripts/CFMeshArrayConfig.lua')or loadfile(root..'/mesh-array-materials.lua')
- local spec=assert(loader,'Missing mesh-array configuration')()
- local meshCount=spec.mesh_count or 128
+ local meshCount
+ for i=1,system.EmitterHandles:GetArrayNum()do local e=system.EmitterHandles[i].VersionedInstance.Emitter
+  if U.valid(e)then for v=1,e.VersionData:GetArrayNum()do local r=e.VersionData[v].RendererProperties
+   for j=1,r:GetArrayNum()do meshCount=meshCount or r[j].meshes:GetArrayNum();assert(meshCount==r[j].meshes:GetArrayNum())end
+  end end
+ end
+ assert(meshCount,'Missing selected mesh lookup')
+ local tags={};for tag,index in pairs(R.billPalette(world))do assert(index<meshCount,'Full native palette exceeds mesh lookup');tags[index]=tag end
+ local visual=A.load('/Game/Core/Objects/System/FL_Visual.FL_Visual_C'):GetCDO()
  local byIndex={};for _,d in ipairs(R.order)do assert(d.pileIndex<meshCount,'Mesh lookup too small');byIndex[d.pileIndex]=d end
- local fallback=A.load(spec.native[4]or spec.native[0]);assert(U.valid(fallback))
+ local fallback=visual['Get Desired Bill Material'](visual,false,false,false,U.tag('Object.Property.Denomination.USD.10'),world);assert(U.valid(fallback),'Missing native material donor')
  for i=0,meshCount-1 do
   local mesh=A.load('/Game/Art/Money/SM_CFB'..string.format('%06d',i)..'.SM_CFB'..string.format('%06d',i))
   assert(U.valid(mesh),'Missing experimental mesh '..i)
   local d=byIndex[i];local mat
   if d and not(d.collectible and d.native_existing)then mat=material(world,d,fallback,'Bill')
-  else mat=spec.native[i]and A.load(spec.native[i])or fallback end
-  assert(U.valid(mat));mesh.StaticMaterials[1].MaterialInterface=mat;A.retain(mesh)
+  else
+   local tag=tags[i]
+   mat=tag and visual['Get Desired Bill Material'](visual,false,false,false,U.tag(tag),world)or fallback
+  end
+  assert(U.valid(mat),'Missing mesh material at '..i);A.retain(mat);mesh.StaticMaterials[1].MaterialInterface=mat;A.retain(mesh)
  end
  local seen={};local count=0
  for i=1,system.EmitterHandles:GetArrayNum()do local e=system.EmitterHandles[i].VersionedInstance.Emitter

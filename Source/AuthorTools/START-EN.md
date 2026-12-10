@@ -1,3 +1,10 @@
+# Experimental adaptive build
+
+The universal library supports independent startup palettes of4–128 positions
+for bills and coins, rounded up to a multiple of4. Rebuilding a pack does not
+select a Niagara size. Register all currencies during startup. See the Build
+page for details. This is an unreleased experimental editor.
+
 # Currency Studio 1.19.0 Beta
 
 Create/import a project or open an existing package. For coins, select a native

@@ -13,7 +13,7 @@ def main():
  provenance=json.loads((ROOT/'release-provenance.json').read_text())
  if not args.development and sources!=provenance['source_sha256']:raise RuntimeError('The application source differs from the reviewed release. Use --development for an unreleased snapshot.')
  stamp=datetime.now().strftime('%Y%m%d-%H%M%S');run=ROOT/'Build/Logs'/stamp;run.mkdir(parents=True)
- (run/'source-snapshot.json').write_text(json.dumps({'development':args.development,'version':VERSION,'baseline_release':provenance['version'],'source_sha256':sources,'pile_template_manifest_sha256':sha(SOURCE/'PileTemplate/reserves.json')},indent=2))
+ (run/'source-snapshot.json').write_text(json.dumps({'development':args.development,'version':VERSION,'baseline_release':provenance['version'],'source_sha256':sources,'pile_template_manifest_sha256':sha(SOURCE/'AdaptivePileTemplate/library.json')},indent=2))
  if args.mode=='onefile':
   from patch_nuitka import patch
   (run/'nuitka-path-patch.json').write_text(json.dumps({'file':patch(),'reason':'Keep extraction anchored to EXE/CashStudioData'},indent=2))
@@ -27,11 +27,11 @@ def main():
  config=run/'nuitka-package.config.yml';relative='Bin'
  config.write_text("- module-name: 'build_tools'\n  dlls:\n    - from_filenames:\n        relative_path: '"+relative+"'\n        prefixes: ['repak', 'retoc']\n        suffixes: ['exe']\n        executable: 'yes'\n      dest_path: 'Bin'\n      when: 'win32'\n")
  version=VERSION.split('-')[0]+'.0'
- command=[sys.executable,'-m','nuitka','--mode='+args.mode,'--msvc=latest','--enable-plugin=tk-inter','--windows-console-mode=disable','--assume-yes-for-downloads','--jobs='+str(args.jobs),'--output-filename=CurrencyStudio.exe','--output-dir='+str(out),'--report='+str(run/'compilation-report.xml'),'--user-package-configuration-file='+str(config),'--include-data-dir='+str(SOURCE/'Template')+'=Template','--include-data-dir='+str(SOURCE/'StoryTemplate')+'=StoryTemplate','--include-data-dir='+str(SOURCE/'FrameTemplate')+'=FrameTemplate','--include-data-dir='+str(SOURCE/'PileTemplate')+'=PileTemplate','--include-data-files='+str(SOURCE.parent/'Bin/*LICENSE*')+'=Bin/','--nofollow-import-to=numpy,pandas,IPython,pytest,matplotlib','--company-name=Crazy Metal','--product-name=Currency Studio','--file-version='+version,'--product-version='+version]
+ command=[sys.executable,'-m','nuitka','--mode='+args.mode,'--msvc=latest','--enable-plugin=tk-inter','--windows-console-mode=disable','--assume-yes-for-downloads','--jobs='+str(args.jobs),'--output-filename=CurrencyStudio.exe','--output-dir='+str(out),'--report='+str(run/'compilation-report.xml'),'--user-package-configuration-file='+str(config),'--include-data-dir='+str(SOURCE/'Template')+'=Template','--include-data-dir='+str(SOURCE/'StoryTemplate')+'=StoryTemplate','--include-data-dir='+str(SOURCE/'FrameTemplate')+'=FrameTemplate','--include-data-files='+str(SOURCE.parent/'Bin/*LICENSE*')+'=Bin/','--nofollow-import-to=numpy,pandas,IPython,pytest,matplotlib','--company-name=Crazy Metal','--product-name=Currency Studio','--file-version='+version,'--product-version='+version]
  for script in sorted((ROOT/'Source/Scripts').glob('*.lua')):
   command.append('--include-data-files='+str(script)+'=FrameRuntime/'+script.name)
  if (SOURCE/'CoinTemplate').is_dir():command.append('--include-data-dir='+str(SOURCE/'CoinTemplate')+'=CoinTemplate')
- if (SOURCE/'CoinPileTemplate').is_dir():command.append('--include-data-dir='+str(SOURCE/'CoinPileTemplate')+'=CoinPileTemplate')
+
  if (SOURCE/'CoinRollTemplate').is_dir():command.append('--include-data-dir='+str(SOURCE/'CoinRollTemplate')+'=CoinRollTemplate')
  if args.mode=='onefile':command.append('--onefile-tempdir-spec={PROGRAM_DIR}/CashStudioData/Runtime/{PID}_{RANDOM}')
  else:command.append('--user-plugin='+str(ROOT/'Tools/cash_studio_layout_plugin.py'))
@@ -53,6 +53,6 @@ def main():
    shutil.move(str(target),str(history))
   exe=assemble(exe.parent,target,{'START-EN.md':ROOT/'Source/AuthorTools/START-EN.md','AUTHORING-RU.md':ROOT/'Source/AuthorTools/AUTHORING-RU.md','THIRD_PARTY_NOTICES.md':ROOT/'THIRD_PARTY_NOTICES.md'})
  if args.mode=='onefile':assert '{PROGRAM_DIR}'in(out/'CurrencyStudio.onefile-build/onefile_definitions.h').read_text()
- report={'result':'PASS','development':args.development,'mode':args.mode,'version':VERSION,'exe':str(exe),'sha256':sha(exe),'application_sha256':application_sha,'layout':'single-main-exe'if args.mode=='standalone'else'onefile','core_sha256':fingerprint(core),'source_sha256':sources,'pile_template_manifest_sha256':sha(SOURCE/'PileTemplate/reserves.json'),'log':str(run)}
+ report={'result':'PASS','development':args.development,'mode':args.mode,'version':VERSION,'exe':str(exe),'sha256':sha(exe),'application_sha256':application_sha,'layout':'single-main-exe'if args.mode=='standalone'else'onefile','core_sha256':fingerprint(core),'source_sha256':sources,'pile_template_manifest_sha256':sha(SOURCE/'AdaptivePileTemplate/library.json'),'log':str(run)}
  (run/'result.json').write_text(json.dumps(report,indent=2));(ROOT/'Build'/('latest-'+args.mode+'.json')).write_text(json.dumps(report,indent=2));print(json.dumps(report,indent=2))
 if __name__=='__main__':main()
