@@ -1,4 +1,4 @@
-# Adaptive pile library — unreleased main implementation
+# Adaptive pile library —1.20 Beta
 
 Startup selects complete cooked Niagara systems independently for bills and
 coins: 4,8,12,...128. The highest native palette index determines capacity;
@@ -47,14 +47,14 @@ Build: use `python Tools/build.py --mode standalone --development --tools-dir
 <repak-retoc-folder>`. Inputs are checked in under AdaptivePileTemplate; the
 research baker needs retained local diagnostics and is not needed to rebuild.
 Focused check: `python Tools/check-adaptive-pile-source.py` with Lua5.4 on PATH
-as `lua`. The immutable public release provenance is intentionally unchanged.
+as `lua`. The1.20 release provenance binds these source and resource inputs.
 
 Experimental install preserves10 currencies,70 banknote variants/57 tags,
 7coins,248 images/maps and all quest definitions. Full package/rollback ZIPs
 are local artifacts, excluded from Git. Merged from experiment/niagara-mesh-array
 into main after the user's gameplay check and a second player's informal report
 of fewer visible stalls. These are subjective play observations, separate from
-the synthetic benchmark. Public releases and their provenance remain unchanged.
+the synthetic benchmark. Included in1.20 Beta; earlier release tags stay unchanged.
 
 ## Corrected adaptive donor regression
 
@@ -65,4 +65,4 @@ parameters. Use immutable MI_MoneyBill_EUR20 directly and assert parent validity
 All57 authored materials now pass. Full installed Lua/native mod set (39enabled)
 and actualSlot3 copy were used for the native check; rendered USD10reskin, CAD5
 andVEF100000 piles show their artwork, clean exit0. No runtime palette/per-pile
-algorithm changes. The public release baseline/provenance remain unchanged.
+algorithm changes beyond the documented startup library integration.

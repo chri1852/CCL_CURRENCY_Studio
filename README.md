@@ -1,18 +1,17 @@
 # Currency Studio
 
-Main includes **unreleased adaptive pile rendering improvements**: startup
-selection from4..128 positions and two MeshIndex renderers for loose bill piles.
-See [implementation and focused checks](docs/adaptive-pile-library.md) and the
-[two-renderer benchmark](docs/NIAGARA-TWO-RENDERER-RESULTS.md). The download and
-version information below describe the unchanged published1.19.0 Beta release.
+Version1.20.0 Beta adds adaptive pile templates and two-renderer bill piles.
+See [implementation](docs/adaptive-pile-library.md), the
+[benchmark and limits](docs/NIAGARA-TWO-RENDERER-RESULTS.md), and
+[release notes](RELEASE_NOTES.md).
 
 Visual currency editor and Currency Framework runtime for **Cash Cleaner Simulator**.
 Created by **Crazy Metal with Codex/GPT**.
 
-**Current version: 1.19.0 Beta — Windows x64 standalone folder.**
+**Current version: 1.20.0 Beta — Windows x64 standalone folder.**
 
-[Download the Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v1.19.0-beta)
-and choose **CurrencyStudio-1.19.0-beta-Standalone.zip** under Assets.
+[Download the Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v1.20.0-beta)
+and choose **CurrencyStudio-1.20.0-beta-Standalone.zip** under Assets.
 The automatically generated **Source code** archives are for building the program,
 not for running it. Python is not required for the ready-to-use release.
 
@@ -38,19 +37,16 @@ Use a fresh folder for the new release rather than mixing different distribution
 
 Public beta: bugs may occur. Back up your game saves.
 
-## Changes in 1.19.0 Beta
+## Changes in1.20.0 Beta
 
-- Custom Darknet clients with optional portraits, also usable for random money jobs.
-- Branching story conversations in the game's phone Messenger.
-- Chapter titles/rewards and multiple specific banknote requirements.
-- Coin chapter title/chat fixes and a complete runtime refresh for imported packs.
+- Two MeshIndex renderers for loose bill piles; interior drawing removed.
+- Independent bill/coin startup template selection from4..128 positions.
+- Shared prebuilt library; no per-pile Lua palette scanning or size selection.
+- Fixed checkerboard material parenting for custom/reskinned banknotes.
+- Authoring limits remain64 banknote identities and64 coin designs per package.
 
-See [quest editor](docs/QUEST-EDITOR.md) for controls and saved-quest behavior.
-[Currency series](docs/CURRENCY-SERIES.md) remain supported; existing pack IDs,
-series and saved money are not renamed by this update.
-
-See [RELEASE_NOTES.md](RELEASE_NOTES.md) for upgrade instructions and
-[NEXUS_REVIEW.md](NEXUS_REVIEW.md) for source review and submitted hashes.
+See [RELEASE_NOTES.md](RELEASE_NOTES.md) for upgrading existing mods and the
+scope/limits of the measured93FPS stationary-pile result.
 
 ## What it does
 
@@ -98,7 +94,7 @@ caches are not part of this repository.
 [NEXUS_REVIEW.md](NEXUS_REVIEW.md) documents the submitted artifact, its hashes
 and file/process behavior. [VALIDATION.md](VALIDATION.md) and
 [validation-summary.json](validation-summary.json) record the checks performed.
-Tag `v1.19.0-beta` identifies the release source snapshot.
+Tag `v1.20.0-beta` identifies the release source snapshot.
 [release-provenance.json](release-provenance.json) binds source and resource inputs
 to that release by SHA-256. Earlier releases retain their original tags.
 
@@ -165,11 +161,11 @@ modified by resource preparation or application compilation.
 ```
 
 Output: `Build/standalone/CurrencyStudio/CurrencyStudio.exe`. Keep the entire
-`CurrencyStudio` folder together. This is the mode used for release 1.19.0. All libraries
+`CurrencyStudio` folder together. This is the mode used for release 1.20.0. All libraries
 and data remain inspectable. CashStudioData stays inside the distribution,
 beside CurrencyStudio.exe. The core is a directory, not an embedded/nested ZIP.
 
-### Optional onefile build (not the 1.19.0 distribution)
+### Optional onefile build (not the 1.20.0 distribution)
 
 ```powershell
 .\.venv\Scripts\python.exe -B Tools/build.py --tools-dir ThirdParty/bin --mode onefile
@@ -201,7 +197,7 @@ After preparing the resources:
 # After compiling the standalone application:
 .\.venv\Scripts\python.exe -B Tools/test_coin_editor_exe.py
 .\.venv\Scripts\python.exe -B Tools/test_coin_roll_artwork_exe.py
-# Onefile is optional and is not the published 1.19.0 format.
+# Onefile is optional and is not the published 1.20.0 format.
 .\.venv\Scripts\python.exe -B Tools/audit_repository.py
 ```
 

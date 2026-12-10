@@ -1,11 +1,11 @@
-# Experimental adaptive build
+# Adaptive pile rendering
 
-The universal library supports independent startup palettes of4–128 positions
-for bills and coins, rounded up to a multiple of4. Rebuilding a pack does not
-select a Niagara size. Register all currencies during startup. See the Build
-page for details. This is an unreleased experimental editor.
+The shared library supports independent startup palettes of4–128 positions for
+bills and coins, rounded up to a multiple of4. Register currencies during startup.
+Loose banknote piles use two renderers. To upgrade an older mod, open the complete
+package/project, rebuild and install with the game closed. See RELEASE_NOTES.md.
 
-# Currency Studio 1.19.0 Beta
+# Currency Studio 1.20.0 Beta
 
 Create/import a project or open an existing package. For coins, select a native
 shape and Front/Back/Rim pictures; optional Height Front/Back adds relief.

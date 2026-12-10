@@ -1,4 +1,4 @@
-# Two bill renderers — unreleased main implementation
+# Two bill renderers —1.20 Beta
 
 Keep Shape and Noise as the two connected MeshIndex renderers. Remove the
 Insides emitter's RendererProperties reference in all32 bill templates,
@@ -70,4 +70,5 @@ experiment/niagara-mesh-array into main after the user confirmed that bill piles
 felt substantially lighter during gameplay. A second player independently
 reported fewer visible stalls; no synthetic test was performed by that player.
 These subjective observations do not establish a precise performance percentage.
-Public release artifacts and their source-review provenance remain unchanged.
+Included in1.20 Beta. Its exact EXE/ZIP/source hashes are in NEXUS_REVIEW.md and
+release-provenance.json. Earlier published artifacts/tags are unchanged.

@@ -20,6 +20,8 @@ def main():
    import io
    from PIL import Image
    with Image.open(io.BytesIO(raw))as picture:assert picture.format=='PNG';picture.verify()
+  elif path.suffix.lower()=='.ubulk':
+   assert path.parent.as_posix()=='Source/AuthorTools/Studio/AdaptivePileTemplate/MeshSeed','Unexpected bulk-data input: '+name
   elif path.suffix.lower()not in('.uasset','.uexp','.pdn'):
    text=raw.decode('utf-8-sig')
    assert not any(p.search(text)for p in patterns),'Potential private data; inspect '+name
