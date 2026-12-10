@@ -3,7 +3,8 @@ local U=require('CFUtil');local A=require('CFAssets')
 local X={}
 function X.install(world,system,R,material)
  local root=debug.getinfo(1,'S').source:gsub('^@',''):gsub('\\','/'):match('^(.*)/Scripts/')
- local spec=assert(loadfile(root..'/mesh-array-materials.lua'))()
+ local loader=loadfile(root..'/Scripts/CFMeshArrayConfig.lua')or loadfile(root..'/mesh-array-materials.lua')
+ local spec=assert(loader,'Missing mesh-array configuration')()
  local meshCount=spec.mesh_count or 128
  local byIndex={};for _,d in ipairs(R.order)do assert(d.pileIndex<meshCount,'Mesh lookup too small');byIndex[d.pileIndex]=d end
  local fallback=A.load(spec.native[4]or spec.native[0]);assert(U.valid(fallback))
