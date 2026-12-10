@@ -31,9 +31,10 @@ function X.install(world,system,R,material)
   if d and not(d.collectible and d.native_existing)then assert(U.valid(mat.Parent)and not mat.Parent:IsA(dynamicClass),'Invalid dynamic pile parent at '..i)end
   A.retain(mat);mesh.StaticMaterials[1].MaterialInterface=mat;A.retain(mesh)
  end
- local seen={};local count=0
- for i=1,system.EmitterHandles:GetArrayNum()do local e=system.EmitterHandles[i].VersionedInstance.Emitter
+ local seen={};local count=0;local emptyInner=0
+ for i=1,system.EmitterHandles:GetArrayNum()do local handle=system.EmitterHandles[i];local e=handle.VersionedInstance.Emitter
   if U.valid(e)then for v=1,e.VersionData:GetArrayNum()do local list=e.VersionData[v].RendererProperties
+   if handle.Name:ToString():lower():match('^insides')then assert(list:GetArrayNum()==0,'Insides renderer must be removed in the template');emptyInner=emptyInner+1 end
    for n=1,list:GetArrayNum()do local r=list[n];local address=r:GetAddress()
     if not seen[address]then
      seen[address]=true;assert(r:GetFName():ToString():match('^CF_MeshArray'),'Unexpected renderer')
@@ -49,7 +50,8 @@ function X.install(world,system,R,material)
    end
   end end
  end
- assert(count==3,'Expected three bill renderers');U.log('MESH_ARRAY_READY billRenderers=3 palette='..#R.order)
+ assert(count==2,'Expected exactly two bill renderers');assert(emptyInner==1,'Expected one renderer-free Insides emitter')
+ U.log('MESH_ARRAY_READY billRenderers=2 storedRenderers=2 disabledLayer=Insides palette='..#R.order)
 end
 return X
 

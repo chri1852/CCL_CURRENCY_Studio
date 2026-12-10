@@ -13,7 +13,8 @@ There is no pile-content enumeration, per-pile selection or denomination loop
 during gameplay. Arbitrarily late currency registration after this startup
 window is not supported. Native slow-spawn burst FX remains unchanged.
 
-Bill piles use three MeshIndex renderers. Pack/dryer and coin variants retain
+Bill piles use two MeshIndex renderers, Shape and Noise. Insides has no
+connected renderer; all three native emitter simulations remain. Pack/dryer and coin variants retain
 their renderer-per-design layouts; coins are not a MeshIndex optimization.
 System renderer/emitter arrays must not be transplanted between systems: a
 retained failed experiment crashed while loading a scene. Select the whole
@@ -36,8 +37,11 @@ all14 authored coin renderers have their intended materials. Pack/dryer choose64
 Each family logs selection exactly once; clean menu return and exit0.
 The compiled standalone editor builds a two-note package with the same library.
 retoc rebuild order can change archive hashes: all389 uncompressed payload
-chunks were compared and match the tested container. No new FPS benchmark,
-large-pile stress suite, T3 throughput claim or quest-crash fix is made.
+chunks were compared and match the tested container. Those initial checks
+predate removal of the interior renderer. The current two-renderer build was
+subsequently measured at93.0FPS in the full-mod sixteen-pile scene; see
+[method, validation and limits](NIAGARA-TWO-RENDERER-RESULTS.md). No T3 throughput
+or quest-crash fix is claimed.
 
 Build: use `python Tools/build.py --mode standalone --development --tools-dir
 <repak-retoc-folder>`. Inputs are checked in under AdaptivePileTemplate; the

@@ -2,7 +2,8 @@
 
 This branch contains an **unreleased adaptive Niagara experiment**. See
 [implementation and focused checks](docs/adaptive-pile-library.md). Public
-release information below describes the unchanged published baseline.
+release information below describes the unchanged published baseline. Bill piles now use two MeshIndex renderers; see the
+[two-renderer implementation and benchmark](docs/NIAGARA-TWO-RENDERER-RESULTS.md).
 
 Visual currency editor and Currency Framework runtime for **Cash Cleaner Simulator**.
 Created by **Crazy Metal with Codex/GPT**.
