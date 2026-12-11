@@ -4,7 +4,7 @@ from ui_widgets import widget_under_pointer
 from tkinter import ttk,filedialog,StringVar,messagebox
 from PIL import Image,ImageTk,ImageOps
 import coin_artwork as coins
-import coin_data
+import coin_data,scanner_colors
 
 class CoinEditor:
  def __init__(self,app):
@@ -33,6 +33,13 @@ class CoinEditor:
   ttk.Entry(top,textvariable=self.value,width=10).grid(row=1,column=0,sticky='w',padx=(0,16))
   self.picker=ttk.Combobox(top,textvariable=self.shape,values=list(self.shape_labels),state='readonly',width=32);self.picker.grid(row=1,column=1,sticky='ew')
   ttk.Button(top,text='Remove',command=lambda:app.guarded(self.remove)).grid(row=1,column=2,padx=(14,0))
+  self.scanner_band=StringVar(master=app)
+  ttk.Label(top,text='Scanner band color').grid(row=2,column=0,sticky='w',pady=(8,0))
+  scanner_colors.field(top,self.scanner_band,'Scanner band color').grid(row=2,column=1,sticky='w',pady=(8,0))
+  self.scanner_background=StringVar(master=app)
+  ttk.Label(top,text='Scanner background color').grid(row=3,column=0,sticky='w',pady=(4,0))
+  scanner_colors.field(top,self.scanner_background,'Scanner background color').grid(row=3,column=1,sticky='w',pady=(4,0))
+  for variable in (self.scanner_band,self.scanner_background):variable.trace_add('write',self.store_scanner_colors)
   shape_row=ttk.Frame(self.details);shape_row.pack(fill='x',pady=(0,12))
   self.shape_preview=ttk.Label(shape_row,background='#e0e9ed');self.shape_preview.pack(side='left',padx=(0,12))
   info=ttk.Frame(shape_row);info.pack(side='left',fill='x',expand=True)
@@ -91,12 +98,19 @@ class CoinEditor:
 
  def show(self,index):
   self.loading=True;self.index=index;coin=self.current()or{}
+  self.scanner_band.set(coin.get('scanner_colors',{}).get('border',''))
+  self.scanner_background.set(coin.get('scanner_colors',{}).get('background',''))
   self.value.set(coin.get('value',''));shape=coin.get('shape',next(iter(coins.catalogue())))
   self.shape.set(coins.catalogue()[shape]['title'])
   for p,v in self.paths.items():v.set(coin.get(p,''))
   for p,v in self.height_paths.items():v.set(coin.get('relief',{}).get('height_'+p,''))
   if index is not None:self.list.selection_set(str(index))
   self.loading=False;self.draw()
+
+ def store_scanner_colors(self,*_):
+  if self.loading:return
+  coin=self.current()
+  if coin is not None:scanner_colors.store(coin,self.scanner_band.get().strip(),self.scanner_background.get().strip())
 
  def select(self,event=None):
   selected=self.list.selection()

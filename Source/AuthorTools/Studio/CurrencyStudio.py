@@ -2,6 +2,7 @@
 import copy,json,os,queue,shutil,sys,threading,tempfile,hashlib,io,zipfile
 from pathlib import Path
 from ui_widgets import widget_under_pointer
+import scanner_colors
 sys.dont_write_bytecode=True
 from studio_paths import data_directory,migrate_legacy
 PORTABLE_CACHE=data_directory(Path(__compiled__.containing_dir).resolve()if __compiled__.onefile else Path(__file__).resolve().parent)if'__compiled__'in globals()else None
@@ -112,7 +113,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         super().__init__()
         self.title('Currency Studio · Cash Cleaner Simulator');self.geometry('1280x900');self.minsize(1120,790)
         self.configure(bg='#eef3f5');self.currencies=[];self.current=None;self.note_index=None;self.base=None;self.base_selection={};self.story_choices={};self.story_widgets={};self.loaded_base_path=None;self.events=queue.Queue();self.photos=[];self.composition_photos=[];self.composition_rows={}
-        self.vars={k:tk.StringVar()for k in('id','code','series','name','symbol','icon_image','usd_rate','value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_donor','tape_color','ribbon_image','credits')}
+        self.vars={k:tk.StringVar()for k in('id','code','series','name','symbol','icon_image','usd_rate','value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_donor','tape_color','ribbon_image','scanner_band','scanner_background','credits')}
         self.base_edits={};self.editing_base=None;self.identity_entries={};self.frame_sets={};self.frame_preview_members={}
         self.collectible=tk.BooleanVar(value=False)
         self.is_vertical={side:tk.BooleanVar(value=False) for side in FACE_SETTINGS}
@@ -310,6 +311,12 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         ttk.Label(ribbon,text='341 × 114 px · 3:1 · Grayscale mask; game applies ribbon colors',style='Muted.TLabel',wraplength=340).grid(row=3,column=1,sticky='w',pady=4)
         self.ribbon_preview=tk.Label(ribbon,bg='#e0e9ed',text='No custom ribbon image',cursor='hand2');self.ribbon_preview.grid(row=4,column=1,sticky='w')
         self.ribbon_preview.bind('<Button-1>',lambda event:self.open_ribbon_image())
+        ttk.Label(ribbon,text='Scanner band color',style='Muted.TLabel').grid(row=5,column=0,sticky='w',pady=(8,0))
+        scanner_colors.field(ribbon,self.vars['scanner_band'],'Scanner band color').grid(row=5,column=1,sticky='w',pady=(8,0))
+        ttk.Label(ribbon,text='Scanner background color',style='Muted.TLabel').grid(row=6,column=0,sticky='w',pady=(4,0))
+        scanner_colors.field(ribbon,self.vars['scanner_background'],'Scanner background color').grid(row=6,column=1,sticky='w',pady=(4,0))
+        self.scanner_default_hint=tk.StringVar()
+        ttk.Label(ribbon,textvariable=self.scanner_default_hint,style='Muted.TLabel',wraplength=340).grid(row=7,column=1,sticky='w',pady=(4,0))
         self.vars['ribbon_image'].trace_add('write',self.update_ribbon_preview)
         artwork=ttk.Frame(editor);artwork.grid(row=1,column=0,columnspan=4,sticky='ew',pady=(8,4));artwork.columnconfigure((0,1),weight=1,uniform='artwork')
         self.artwork_cards={};self.artwork_entries={};self.note_previews={}
@@ -476,6 +483,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                     if d.get('custom_ribbon'):
                         with Image.open(io.BytesIO(z.read(MOD+'/CurrencyPacks/'+original['id']+'/'+d['texture'])))as im:
                             crop=cache/(banknotes.stem(d['value'],d.get('collectible',False))+'_ribbon.png');im.crop(RIBBON).save(crop);note['ribbon_image']=str(crop)
+                    scanner_colors.copy(d,note)
                     note['tape_donor']=tape.get('tag','').split('Denomination.')[-1]
                     note['tape_color']=base_edit.ribbon_hex(tape['color'])if'color'in tape else'';p['notes'].append(note)
                 if 'collection_frame' in p:
@@ -1079,10 +1087,11 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         else:self.clear_note()
         self.update_native_controls()
     def clear_note(self):
+        self.scanner_default_hint.set('')
         self.value_entry.state(['!disabled'])
         self.collectible.set(False);self.collectible_toggle.state(['!disabled'])
         for vertical in self.is_vertical.values():vertical.set(False)
-        for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','ribbon_image'):self.vars[key].set('')
+        for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','ribbon_image','scanner_band','scanner_background'):self.vars[key].set('')
         self.vars['tape_donor'].set("Auto");self.no_uv.set(True);self.keep_native_uv.set(False);self.preview()
     def add_note(self):
         if self.editing_currency()is None:self.add_currency()
@@ -1105,6 +1114,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         n=p['notes'][self.note_index]
         previous=banknotes.key(n,currency_tag(p))
         for key in('front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','ribbon_image'):n[key]=self.vars[key].get().strip()
+        scanner_colors.store(n,self.vars['scanner_band'].get().strip(),self.vars['scanner_background'].get().strip())
         try:n['value']=n['value']if n.get('base_tag')else int(self.vars['value'].get())
         except ValueError:n['value']=0
         if not n.get('base_tag'):n['collectible']=self.collectible.get()
@@ -1123,6 +1133,12 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         for side,settings in FACE_SETTINGS.items():
             self.is_vertical[side].set(n.get(settings,{}).get('isVertical',False))
         for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','ribbon_image'):self.vars[key].set(str(n.get(key,'')))
+        self.vars['scanner_band'].set(n.get('scanner_colors',{}).get('border',''))
+        self.vars['scanner_background'].set(n.get('scanner_colors',{}).get('background',''))
+        inherited=scanner_colors.inherited_colors(n,self.editing_currency()['notes'])
+        defaults=', '.join(f"{label}: {inherited.get(key,'game default')}"
+                           for key,label in (('background','Background'),('border','Band')))
+        self.scanner_default_hint.set('When blank: '+defaults if n.get('collectible') else '')
         self.vars['tape_donor'].set(n.get('tape_donor')or"Auto");self.no_uv.set(n.get('no_uv',True));self.keep_native_uv.set(n.get('keep_native_uv',False));self.refresh_notes();self.table.selection_set(str(index));self.preview()
         self.update_native_controls()
     def select_note(self,event=None):
