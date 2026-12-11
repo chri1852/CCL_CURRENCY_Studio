@@ -1,13 +1,13 @@
-# Nexus Mods source review — 1.20.0-beta
+# Nexus Mods source review вЂ” 1.20.1-beta
 
 Creator: Crazy Metal with Codex/GPT.
 
-- Exact source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v1.20.0-beta
-- Application: 36 Python modules compiled with Nuitka4.3.4, Python3.12.
+- Exact source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v1.20.1-beta
+- Application: 37 Python modules compiled with Nuitka4.3.4, Python3.12.
 - Framework0.13.0-alpha: 19 readable Lua modules.
-- Distribution: `CurrencyStudio-1.20.0-beta-Standalone.zip` (33,615,349 bytes).
-- ZIP SHA-256: `125f26a09d05f1a0419bf5858aa4230b84a1d3652674a38da0be41b2b5e60d29`.
-- EXE SHA-256: `115685d8bcdea5e0bf6ef5060a8057dbd5a3129e270764257eba983916087a2a`.
+- Distribution: `CurrencyStudio-1.20.1-beta-Standalone.zip` (33,648,385 bytes).
+- ZIP SHA-256: `18ef7edf331fe681ee37cc307507614378727fe91b08bae8b0962140e7cbebc2`.
+- EXE SHA-256: `ab9a57d00d9d76a6dccdec8ad7cf240fb8e979c818c0fd047bc5e12eb70e44e3`.
 
 ## Build and focused checks
 
@@ -27,24 +27,29 @@ timestamps/paths can change whole-EXE hashes; byte-identical EXE rebuilds are no
 claimed. Source-only ZIP is a separate release asset, without binaries, currencies,
 user artwork, saves or diagnostic outputs.
 
-## What changed since1.19.0
+## What changed since1.20.0
 
-Two connected MeshIndex renderers for loose bill piles; Insides drawing removed
-while native simulation remains. Startup selects complete4..128-position templates
-independently for bills and coins. The universal library includes native/other-mod
-palette entries without per-pile Lua scanning. Fixed custom pile material parents.
-See RELEASE_NOTES.md and docs/NIAGARA-TWO-RENDERER-RESULTS.md.
+Per-denomination scanner background/border settings, separate bill/coin rows,
+scanner ordering, shared regular/collectible settings and early color validation.
+See RELEASE_NOTES.md and docs/SCANNER-COLORS.md. The native pile library is unchanged.
 
 ## Verification scope
 
-Freshly compiled standalone EXE builds custom and modified native currencies,
-including story/frame output; exact Lua bytes verified. GUI starts/closes as the
-single main process, external Python discovery blocked, temporary files local.
-Source package, native UV/frame validation and collectible checks passed. Native
-uncompressed resource chunks match the previously tested installed two-renderer
-library. Prior full-mod native visual/save restoration checks and the uncapped
-16x30000 bill benchmark are documented; the release build did not rerun a full
-game suite. This is not an antivirus certification or a guaranteed performance gain.
+Two isolated native game launches retained all39 enabled mods and native containers.
+The scanner counted17 bills+7 coins, then20 bills+7 coins including a collectible
+batch. Background/border linear RGB values matched the supplied hex settings;
+both launches returned to the menu and exited with code0. Scripted scanning used
+real generated money and native Blueprint result forwarding. The world was paused
+after scanning to prevent the fixture's untargeted next scan replacing its result.
+No full game suite or visual screenshot approval is claimed. The user's actual
+installation and saves were unchanged.
+
+Focused real-Tk checks cover editing either rarity, clearing shared colors,
+deterministic migration, package rebuild/reload, no model mutation and rejecting
+invalid selected colors before creating output. The compiled standalone checks
+verify package builds, exact Lua, single main process, local temporary files and
+operation without an external Python installation. Native pile resource chunks
+match the1.20.0 library. This is not antivirus certification or a performance test.
 
 ## Inspectable behavior
 

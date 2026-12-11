@@ -1,8 +1,8 @@
 {
-  "version": "1.20.0-beta",
-  "validation_date": "2026-12-10",
+  "version": "1.20.1-beta",
+  "validation_date": "2026-12-11",
   "distribution_mode": "standalone",
-  "source_modules": 36,
+  "source_modules": 37,
   "runtime_files": 19,
   "source_tests": "PASS",
   "compiled_editor_tests": {
@@ -22,11 +22,23 @@
     "single_app_process": true
   },
   "native_visual_chunks_match_previously_tested_build": true,
-  "benchmark_fps": 93.038259651257,
-  "benchmark_capacity": 64,
-  "benchmark_piles": 16,
-  "benchmark_bills_per_pile": 30000,
-  "benchmark_all_installed_mods": 39,
-  "new_game_suite_run": false,
+  "native_scanner_launches": 2,
+  "native_scanner_all_installed_mods": 39,
+  "native_scanner_counts": [
+    [
+      17,
+      7
+    ],
+    [
+      20,
+      7
+    ]
+  ],
+  "native_scanner_colors": "exact background/border linear RGB PASS",
+  "native_graceful_exit_codes": [
+    0,
+    0
+  ],
+  "full_game_suite_run": false,
   "whole_exe_byte_reproducibility_claimed": false
 }
