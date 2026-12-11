@@ -2,7 +2,7 @@
 from decimal import Decimal
 from pathlib import Path
 from currency_data import DataError,safe_relative
-import coin_artwork
+import coin_artwork,scanner_colors
 MAX_COINS=64
 def key(coin):return str(minor(coin))
 
@@ -36,6 +36,7 @@ def validate(rows,code,runtime=False,root=None):
  seen=set()
  for c in rows:
   if not isinstance(c,dict):raise DataError('Invalid coin data.')
+  scanner_colors.settings(c)
   n=minor(c)
   if n in seen:raise DataError(code+': duplicate coin value '+amount(c))
   seen.add(n)
@@ -61,4 +62,9 @@ def validate(rows,code,runtime=False,root=None):
  return rows
 def drafts(pack):
  import copy
- return [dict(value=amount(c),shape=c['shape'],base_tag=c['tag'],front='',back='',rim='',relief=copy.deepcopy(c.get('relief',{'mode':'flat'})))for c in pack.get('coins',[]) ]
+ result=[]
+ for c in pack.get('coins',[]):
+  row=dict(value=amount(c),shape=c['shape'],base_tag=c['tag'],front='',back='',rim='',relief=copy.deepcopy(c.get('relief',{'mode':'flat'})))
+  scanner_colors.copy(c,row)
+  result.append(row)
+ return result

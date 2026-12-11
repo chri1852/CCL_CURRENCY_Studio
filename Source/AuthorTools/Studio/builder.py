@@ -13,7 +13,7 @@ import story_data,story_assets,base_edit,frame_assets,native_currencies
 import custom_frame_generation
 import package_io
 import banknotes,pile_assets
-import coin_data,coin_assets
+import coin_data,coin_assets,scanner_colors
 from currency_icons import make_icon,validate_icon,FILENAME
 from build_tools import tool,authoring_path
 
@@ -76,6 +76,7 @@ def base_info(archive):
         for id in ids:
             if not re.fullmatch(r'[A-Za-z0-9_\-]+',str(id)):raise DataError("Invalid ID in the base ZIP")
             p=validate_pack(load_lua(z.read(MOD+'/CurrencyPacks/'+id+'/currency.lua').decode('utf-8-sig')))
+            scanner_colors.migrate(p)
             if p['id']!=id:raise DataError("Folder ID does not match the currency definition")
             for note in p['denominations']:
                 for key in('texture','uv'):z.getinfo(MOD+'/CurrencyPacks/'+id+'/'+safe_relative(note[key]))
@@ -142,7 +143,8 @@ def selected_new(project):
         if not isinstance(notes,list):raise DataError("Invalid banknote list")
         if any(not isinstance(n,dict)or not isinstance(n.get('enabled',True),bool)for n in notes):raise DataError("Invalid banknote selection")
         if not original.get('enabled',True):continue
-        pack=copy.deepcopy(original);pack['notes']=[n for n in notes if n.get('enabled',True)]
+        pack=copy.deepcopy(original);pack['notes']=[copy.deepcopy(n)for n in notes if n.get('enabled',True)]
+        scanner_colors.normalize_notes(pack['notes'])
         if pack['notes']or any(c.get('enabled',True)for c in pack.get('coins',[])):result.append(pack)
     return result
 
@@ -196,6 +198,7 @@ def validate_project(project,base):
     ids={p['id'].casefold()for p in base['packs']}
     for p in currencies:
         validate_icon(p.get('icon_image'))
+        scanner_colors.background(p)
         if p.get('coin_roll_image')and any(c.get('enabled',True)for c in p.get('coins',[])):
             import coin_roll_artwork
             coin_roll_artwork.load(p['coin_roll_image'])
@@ -207,6 +210,7 @@ def validate_project(project,base):
         for n in ds:
             if n.get('keep_native_uv')and(not p.get('native')or n.get('value')not in native_currencies.CATALOG[p['code']]['values']):raise DataError('Provide UV images for new denominations; native UV only exists for game banknotes')
             value=n.get('value');rows.append({'value':value,'tag':currency_tag(p)+'.'+str(value),'collectible':n.get('collectible',False),'texture':'Textures/B.png','uv':'Textures/U.png'})
+            scanner_colors.copy(n,rows[-1])
             validate_art(n)
             donor=n.get('tape_donor')or DONORS.get(value,'USD.10')
             entry={'tag':'Object.Property.Denomination.'+donor}
@@ -261,6 +265,11 @@ def make_atlases(note,bc,uv):
         atlas=Image.new('RGB',(1024,1024),'black');_paste(atlas,note['uv_front'],FRONT);_paste(atlas,note['uv_back'],BACK);atlas.save(uv)
 
 def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progress=lambda s:None,export_zip=True):
+    drafts=project.get('currencies',[])+list(project.get('base_edits',{}).values())
+    if any('scanner_background' in draft for draft in drafts):
+        project=copy.deepcopy(project)
+        for draft in project.get('currencies',[])+list(project.get('base_edits',{}).values()):
+            scanner_colors.migrate(draft)
     base=base_info(base_zip);summary=validate_project(project,base)
     if not re.fullmatch(r'[A-Za-z0-9_.\-]+',release_name):raise DataError("Build name: Latin letters, digits, _, - and period")
     output=Path(output).resolve();output.mkdir(parents=True,exist_ok=True)
@@ -335,6 +344,7 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
                 if note.get('collectible'):row['collectible']=True
                 if note.get('ribbon_image')or note.get('custom_ribbon'):row['custom_ribbon']=True
                 if pack.get('native')and note.get('keep_native_uv'):row['keep_native_uv']=True
+                scanner_colors.copy(note,row)
                 pack['denominations'].append(row)
                 tape={'tag':'Object.Property.Denomination.'+(note.get('tape_donor')or DONORS.get(n,'USD.10'))}
                 if note.get('tape_color'):tape['color']=linear_color(note['tape_color'])

@@ -3,7 +3,7 @@ import hashlib,json,shutil,subprocess
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
 from currency_data import DataError
-import coin_artwork,coin_data,coin_relief
+import coin_artwork,coin_data,coin_relief,scanner_colors
 PREFIX='CurrencyFrameworkCoins_1004_P'
 LIBRARY=Path(__file__).resolve().parent/'CoinPileTemplate'
 def stage(pack,draft,dest):
@@ -15,6 +15,7 @@ def stage(pack,draft,dest):
   atlas=coin_artwork.compose(c,folder/(stem+'-art.png'))
   filled=Image.new('RGBA',atlas.size,(167,174,184,255));filled.alpha_composite(atlas);filled.convert('RGB').save(folder/(stem+'-art.png'))
   row=dict(tag=coin_data.tag(pack['code'],c,pack.get('tag')),minor_units=n,value=n//100,sub_value=n%100,shape=c['shape'],mesh=coin_artwork.catalogue()[c['shape']]['asset'],texture='CoinTextures/'+stem+'-art.png')
+  scanner_colors.copy(c,row)
   for side in ['front','back','rim']:
    if not c.get(side):continue
    path=folder/(stem+'-'+side+'.png');coin_artwork.image(c[side],2048 if side=='rim'else 1024).save(path);row['source_'+side]='CoinTextures/'+path.name
