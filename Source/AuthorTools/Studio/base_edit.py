@@ -1,6 +1,6 @@
 """Edit a base currency while preserving its original identity and banknote tags."""
 import copy
-import banknotes
+import banknotes,scanner_colors
 from currency_data import DataError,validate_pack
 
 def ribbon_hex(color):
@@ -26,6 +26,7 @@ def expanded(original,edit):
    value=n.get('value');name='Studio_'+banknotes.stem(value,n.get('collectible',False))
    row={'value':value,'tag':pack['tag']+'.'+str(value),'texture':'Textures/'+name+'_BC.png','uv':'Textures/'+name+'_UV.png'}
    if n.get('collectible'):row['collectible']=True
+  scanner_colors.copy(n,row)
   rows.append(row)
   if n.get('ribbon_image')or n.get('custom_ribbon'):row['custom_ribbon']=True
   else:row.pop('custom_ribbon',None)

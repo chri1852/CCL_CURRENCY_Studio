@@ -3,13 +3,14 @@ import json
 from pathlib import Path
 from currency_data import DataError
 from custom_frame_generation import resolve_paths
-import darknet_clients
+import darknet_clients,scanner_colors
 
 def load_project(name):
  path=Path(name).resolve();p=json.loads(path.read_text(encoding='utf-8-sig'))
  if p.get('schema_version')!=1 or not isinstance(p.get('currencies'),list):raise DataError('Invalid project format')
  if p.get('base_zip')and not Path(p['base_zip']).is_absolute():p['base_zip']=str((path.parent/p['base_zip']).resolve())
  for currency in p['currencies']+list(p.get('base_edits',{}).values()):
+  scanner_colors.migrate(currency)
   if currency.get('icon_image')and not Path(currency['icon_image']).is_absolute():currency['icon_image']=str((path.parent/currency['icon_image']).resolve())
   for note in currency['notes']:
    for key in('front','back','uv_front','uv_back','atlas','uv_atlas','ribbon_image'):

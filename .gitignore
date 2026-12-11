@@ -26,3 +26,4 @@ WorkingFolders/
 Backups/
 *.pending
 /.vs
+/StudioBaseCache

@@ -4,6 +4,7 @@ Does not execute Lua. The supported format is the framework's documented data
 tables, including comments, strings, numbers, booleans and numeric tape keys.
 """
 import json,math,re
+import scanner_colors
 from pathlib import Path
 
 class DataError(ValueError):pass
@@ -93,6 +94,7 @@ def quote(s):return json.dumps(str(s),ensure_ascii=False)
 
 def validate_pack(pack):
     if not isinstance(pack,dict):raise DataError("Expected a currency table")
+    scanner_colors.background(pack)
     if pack.get('schema_version')!=1:raise DataError("Unsupported currency schema")
     if not re.fullmatch(r'[A-Za-z0-9_\-]+',str(pack.get('id',''))):raise DataError("ID: Latin letters, digits, _ and -")
     if not re.fullmatch(r'[A-Z][A-Z0-9_]{1,15}',str(pack.get('code',''))):raise DataError("Currency code: 2–16 uppercase Latin letters/digits")
@@ -123,6 +125,7 @@ def validate_pack(pack):
         if not tag.startswith(root+'.')or(tag,rare)in seen:raise DataError("Invalid or duplicate banknote identity "+tag)
         previous=(n,rare);seen.add((tag,rare))
         if pack.get('native')and tag!=root+'.'+str(n):raise DataError('Keep the native denomination tag and value unchanged')
+        scanner_colors.settings(d)
         if d.get('keep_native_uv')and not pack.get('native'):raise DataError('Only game currencies can keep native UV artwork')
         for key in('texture','uv'):safe_relative(d.get(key,''))
     safe_relative(pack.get('fake_uv',''))
@@ -153,9 +156,13 @@ def dump_pack(p):
     rows+=[' usd_rate = '+repr(p['usd_rate'])+',',' denominations = {']
     for d in p['denominations']:
         tape=''
+        colors=scanner_colors.settings(d)
+        if colors:
+            from story_data import lua
+            tape=',scanner_colors='+lua(colors)
         if d.get('tape'):
             from story_data import lua
-            tape=',tape='+lua(d['tape'])
+            tape+=',tape='+lua(d['tape'])
         rows.append('  {tag='+quote(d['tag'])+',value='+str(d['value'])+',texture='+quote(d['texture'])+',uv='+quote(d['uv'])+(',collectible=true'if d.get('collectible')else'')+tape+(',keep_native_uv=true'if d.get('keep_native_uv')else'')+(',custom_ribbon=true'if d.get('custom_ribbon')else'')+'},')
     rows+=[' },',' pack_tapes = {']
     for n,t in p.get('pack_tapes',{}).items():
