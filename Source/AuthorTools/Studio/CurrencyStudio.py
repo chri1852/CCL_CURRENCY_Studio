@@ -15,9 +15,9 @@ from tkinter import ttk,filedialog,messagebox,colorchooser
 from PIL import Image,ImageTk,ImageOps
 import custom_frame_generation
 import custom_frame_layout
-from builder import base_info,validate_project,composition_summary,pile_capacity,selected_base,selected_new,build,sha,MOD,FRONT,BACK,RIBBON
+from builder import base_info,validate_project,composition_summary,pile_capacity,selected_base,selected_new,sha,MOD,FRONT,BACK,RIBBON
 from studio_version import VERSION,CREATOR
-import story_data,zip_import,banknotes,pile_budget,coin_data
+import story_data,banknotes,pile_budget,coin_data
 from currency_data import currency_tag,currency_label
 import package_io,game_install
 from build_tools import core_template
@@ -117,7 +117,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.base_edits={};self.editing_base=None;self.identity_entries={};self.frame_sets={};self.frame_preview_members={}
         self.collectible=tk.BooleanVar(value=False)
         self.is_vertical={side:tk.BooleanVar(value=False) for side in FACE_SETTINGS}
-        self.no_uv=tk.BooleanVar(value=True);self.base_path=tk.StringVar();self.output=tk.StringVar(value=str(workspace()/'StudioBuilds'));self.release=tk.StringVar(value='CurrencyFramework-Custom');self.status=tk.StringVar(value="Choose your ZIP contents. Use the button on the left to add currencies.");self.counts=tk.StringVar(value='')
+        self.no_uv=tk.BooleanVar(value=True);self.base_path=tk.StringVar();self.output=tk.StringVar(value=str(workspace()/'StudioBuilds'));self.release=tk.StringVar(value='CurrencyFramework-Custom');self.status=tk.StringVar(value="Add a currency or open a saved project.");self.counts=tk.StringVar(value='')
         self.base_display=tk.StringVar();self.base_path.trace_add('write',self.update_base_display)
         style=ttk.Style(self);style.theme_use('clam')
         style.configure('.',font=('Segoe UI',10),background='#eef3f5',foreground='#182e3b')
@@ -157,10 +157,9 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         ttk.Button(top,text="Open project",command=self.open_project).pack(side='right')
         ttk.Button(top,text="Save project",command=self.save_project).pack(side='right',padx=8)
         ttk.Button(top,text='New package',command=lambda:self.guarded(self.new_package)).pack(side='right',padx=8)
-        paths=ttk.Frame(self,padding=(24,0,24,14));paths.pack(fill='x');paths.columnconfigure(1,weight=1);self.paths_frame=paths
-        ttk.Label(paths,text="Base mod").grid(row=0,column=0,sticky='w',padx=(0,12))
-        self.base_entry=ttk.Entry(paths,textvariable=self.base_display,state='readonly');self.base_entry.grid(row=0,column=1,sticky='ew');ttk.Button(paths,text="Choose ZIP…",command=self.choose_base).grid(row=0,column=2,padx=(10,0))
-        self.import_zips_button=ttk.Button(paths,text='Import ZIPs…',command=lambda:self.guarded(self.import_zips));self.import_zips_button.grid(row=0,column=3,padx=(8,0))
+        paths=ttk.Frame(self,padding=(24,0,24,14));paths.pack(fill='x');paths.columnconfigure(1,weight=1)
+        ttk.Label(paths,text="Project source").grid(row=0,column=0,sticky='w',padx=(0,12))
+        ttk.Entry(paths,textvariable=self.base_display,state='readonly').grid(row=0,column=1,sticky='ew')
         ttk.Label(paths,textvariable=self.counts,style='Muted.TLabel').grid(row=1,column=1,sticky='w',pady=(5,0))
         body=ttk.Panedwindow(self,orient='horizontal');body.pack(fill='both',expand=True,padx=24)
         sidebar=ttk.Frame(body,padding=12);body.add(sidebar,weight=1);self.currency_sidebar=sidebar
@@ -356,7 +355,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         ttk.Button(form,text="Choose…",command=self.choose_output).grid(row=1,column=1,padx=(8,0))
         ttk.Label(form,text="Package name").grid(row=2,column=0,columnspan=2,sticky='w',pady=(12,5))
         ttk.Entry(form,textvariable=self.release).grid(row=3,column=0,columnspan=2,sticky='ew')
-        description=ttk.Label(form,text="Builds only enabled currencies and banknotes. ZIP export is optional.\nChoose the game folder in Settings for deployment; close the game before installation.",style='Muted.TLabel',wraplength=400)
+        description=ttk.Label(form,text="Builds the open project as a Project Pack ZIP and updates the Core ZIP when needed.",style='Muted.TLabel',wraplength=400)
         description.grid(row=4,column=0,columnspan=2,sticky='w',pady=12)
         buttons=ttk.Frame(form);buttons.grid(row=5,column=0,columnspan=2,sticky='w',pady=(0,8))
         ttk.Button(buttons,text="Validate data",command=self.check).pack(side='left')
@@ -451,7 +450,8 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.currencies=[];self.base_edits={};self.editing_base=None;self.current=None;self.note_index=None;self.frame_sets={}
         self.coin_editor.load(None)
         self.base_selection={};self.story_choices={};self.story_widgets={};self.loaded_base_path=None
-        self.base_path.set(str(core));self.refresh_list();self.table.delete(*self.table.get_children());self.clear_note();self.editing_enabled(False)
+        self.base_path.set(str(core));self.release.set('CurrencyFramework-Custom')
+        self.refresh_list();self.table.delete(*self.table.get_children());self.clear_note();self.editing_enabled(False)
         self.load_base(silent=True);self.tabs.select(self.composition_tab);self.status.set('Empty package ready. Add your first currency; no previous mod ZIP is needed.')
 
     def edit_base_currency(self):
@@ -979,42 +979,12 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
 
     def about(self):messagebox.showinfo('About Currency Studio',self.about_text(),parent=self)
 
-    def choose_base(self):
-        p=filedialog.askopenfilename(title="Currency Framework base, 0.2.0+",filetypes=[("Currency Framework mod",'*.zip')])
-        if p:self.base_path.set(p);self.guarded(self.load_base)
     def update_base_display(self,*args):
         value=self.base_path.get()
         if not value:self.base_display.set('');return
         path=Path(value).resolve()
         core=core_template(required=False)
-        if core is not None and path==core.resolve():caption='Built-in core'
-        elif path.is_relative_to((workspace()/'StudioImportCache').resolve()):caption='Combined ZIPs'
-        else:caption=value
-        self.base_display.set(caption)
-    def resolve_import_conflict(self,existing,incoming,source):
-        answer=messagebox.askyesnocancel('Choose currency version',currency_label(existing)+' already has a different version in this project.\n\nUse the version from '+source.name+'?\n\nYes: use imported currency and reset its project edits and quest overrides.\nNo: keep the version and edits already in the project.\nCancel: stop this entire import.',parent=self)
-        return 'cancel'if answer is None else'replace'if answer else'keep'
-    def import_zips(self,paths=None):
-        if paths is None:paths=filedialog.askopenfilenames(title='Import Currency Framework mod ZIPs',filetypes=[('Currency Framework mod','*.zip')])
-        if not paths:return None
-        self.store_currency();self.store_quests();base_path=self.base_path.get()
-        if not base_path:
-            core=core_template()
-            base_path=str(core)
-        def progress(text):self.status.set(text);self.update_idletasks()
-        result=zip_import.merge(base_path,paths,workspace()/'StudioImportCache',self.resolve_import_conflict,reserved=self.currencies,progress=progress)
-        if result is None:self.status.set('Import cancelled. Project contents kept.');return None
-        base=base_info(result['zip'])
-        for id in result['replaced']:
-            self.base_selection.pop(id,None);self.base_edits.pop(id,None);self.story_choices.pop(id,None)
-        # Commit once after every ZIP and conflict choice has succeeded.
-        self.story_widgets={};self.editing_base=None;self.current=None;self.note_index=None
-        self.base=base;self.base_path.set(result['zip']);self.loaded_base_path=str(Path(result['zip']).resolve())
-        self.import_frame_sets()
-        self.table.delete(*self.table.get_children());self.clear_note();self.editing_enabled(False)
-        self.refresh_list();self.refresh_composition();self.refresh_quests();self.tabs.select(self.composition_tab)
-        self.status.set('ZIPs imported: '+str(result['currencies'])+' base currencies, '+str(result['slots'])+' banknotes. Identical duplicates skipped: '+str(len(result['duplicates']))+'. Review ZIP contents, then Save project or Build ZIP.')
-        return result
+        self.base_display.set('New project' if core is not None and path==core.resolve() else path.name)
     def load_base(self,silent=False):
         path=str(Path(self.base_path.get()).resolve());base=base_info(path)
         if self.loaded_base_path is not None and self.loaded_base_path!=path:
@@ -1023,7 +993,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         if self.loaded_base_path!=path:
             self.loaded_base_path=path;self.import_frame_sets()
         self.refresh_composition();self.refresh_quests()
-        if not silent:self.status.set("Base verified. Choose the currencies and banknotes in ZIP contents.")
+        if not silent:self.status.set("Project source loaded. Review which currencies and banknotes to include.")
     def import_frame_sets(self):
         with package_io.open_package(self.loaded_base_path) as package:
             cache=workspace()/'StudioBaseCache'/self.base['sha256']/'FrameSets'
@@ -1264,8 +1234,9 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             p=load_project(name)
             self.frame_sets=p.get('frame_sets',{})
             self.currencies=p['currencies'];self.base_edits=p.get('base_edits',{});self.editing_base=None;self.base_selection=p.get('base_selection',{});self.story_choices=p.get('story_quests',{});self.story_widgets={};self.current=None;self.note_index=None;self.loaded_base_path=None
-            for var,key in((self.base_path,'base_zip'),(self.output,'output'),(self.release,'release')):
-                if p.get(key):var.set(p[key])
+            self.base_path.set(p.get('base_zip') or str(core_template()))
+            if p.get('output'):self.output.set(p['output'])
+            self.release.set(p.get('release') or 'CurrencyFramework-Custom')
             self.refresh_list();self.table.delete(*self.table.get_children())
             if self.currencies:self.show_currency(0)
             else:self.editing_enabled(False);self.coin_editor.load(None)
@@ -1276,7 +1247,9 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         if self._game_busy:return
         p=self.check()
         if p is None:return
-        auto=self.auto_install.get();game=self.game_path.get();export=self.export_zip.get()
+        from modular_exports import build_modular
+        import modular_game
+        auto=self.auto_install.get();game=self.game_path.get()
         if auto:
             try:self.require_game();game_install.require_closed()
             except Exception as e:messagebox.showerror('Installation',str(e),parent=self);return
@@ -1284,9 +1257,9 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         def worker():
             try:
                 progress=lambda s:self.events.put(('progress',s))
-                result=build(p,archive,output,release,progress,export_zip=export)
+                result=build_modular(p,archive,output,release,progress)
                 if auto:
-                    try:result['installation']=game_install.deploy(game,result['folder'],self.game_cache,progress)
+                    try:result['installation']=modular_game.deploy(game,(result['core_zip'],result['zip']),self.game_cache,progress)
                     except Exception as e:result['install_error']=str(e)
                 self.events.put(('done',result))
             except Exception as e:self.events.put(('error',str(e)))

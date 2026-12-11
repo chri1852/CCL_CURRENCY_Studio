@@ -84,6 +84,42 @@ denominations authored in the project.
 4. **Build folder**, then install the folder or enable automatic installation.
 5. Export ZIP separately if required. Close the game before installation/cleaning.
 
+## Core and Project Packs (development)
+
+In the development editor, **Build folder** refreshes `CurrencyFramework-Core.zip`
+in the output folder when its contents change and builds the open project as a
+Project Pack ZIP named `<package name>.zip`. Give each project a unique, stable package name.
+Studio uses that name in the exported `.pak`, `.ucas`, and `.utoc` filenames.
+The author CLI can also convert a previously built combined ZIP or folder.
+
+```powershell
+python Tools/export_modular_packs.py core CurrencyFramework-Core.zip
+python Tools/export_modular_packs.py project MyStudioBuild.zip my-pack MyProjectPack.zip
+```
+
+With the game closed and UE4SS installed, remove the previous combined Currency
+Framework installation. Extract Core once, then extract each Project Pack into
+the same `CashCleanerSimulator` directory that contains `Binaries` and `Content`.
+Players only need UE4SS, Core and their chosen Project Pack ZIPs. Keep each
+currency identity in one installed pack. Projects built against a common base
+should omit duplicate currencies and their assets before export. The development
+editor's **Game installation** tab shows Core status and installed Project Packs.
+Use **Install ZIPs…** to install or update selected packs, or **Install latest
+build** to install the Core and Project Pack from your most recent build. Select
+a pack and choose **Open selected pack** to edit a working copy.
+
+Core starts with no added currencies. To change the shared budgets or choose
+which packs load first, edit
+`Binaries/Win64/ue4ss/Mods/CurrencyFramework/project-config.lua`. The defaults
+are 64 distinct banknote identities and 64 coin designs across the installed
+packs. Regular and collectible notes of the same denomination share one
+identity. The complete game palettes have a separate 128-position limit per
+type, including base-game money and entries already visible from other mods.
+List pack IDs in `priority` to load them first. Unlisted packs follow in
+alphabetical order. If one would exceed a limit, Core skips it and all later
+packs and logs them as `PROJECT_SKIPPED`. Successfully registered packs log
+`PROJECT_LOADED` in the UE4SS console and log.
+
 ## Source and review information
 
 This repository contains the application source, Lua runtime, resource inputs,
