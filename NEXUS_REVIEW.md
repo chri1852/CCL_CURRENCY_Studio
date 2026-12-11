@@ -1,4 +1,4 @@
-# Nexus Mods source review вЂ” 1.20.1-beta
+# Nexus Mods source review - 1.20.1-beta
 
 Creator: Crazy Metal with Codex/GPT.
 
