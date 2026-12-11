@@ -59,11 +59,21 @@ def run(legacy_build, independent_pack):
         assert 'banknotes=12' in config.read_text(encoding='utf-8')
         assert marker.stat().st_mtime_ns == before and other.read_bytes() == b'keep'
         assert len(modular_game.inspect(game)['packs']) == 2
+        owned = modular_game._existing(game, 'workflow-test-pack')
+        assert any(name.endswith('.utoc') for name in owned)
+        untouched = game_install.installed_files(game)
+        removal = modular_game.remove_project(game, 'workflow-test-pack', cache)
+        assert removal['id'] == 'workflow-test-pack'
+        assert not (game / modular_game.PROJECTS / 'workflow-test-pack').exists()
+        assert game_install.installed_files(game) == {name: digest for name, digest in untouched.items() if name not in owned}
+        assert all((Path(removal['backup']) / name).is_file() for name in owned)
+        remaining = modular_game.inspect(game)
+        assert remaining['core'] and [pack['id'] for pack in remaining['packs']] == [unrelated]
         game_install.clean(game, cache)
         assert not modular_game.inspect(game)['core'] and not modular_game.inspect(game)['packs']
         assert not (game / 'CurrencyFramework-manifest.json').exists()
         assert other.read_bytes() == b'keep'
-    print('Direct build, Core refresh, inventory, open/rebuild and isolated installation passed.')
+    print('Direct build, Core refresh, inventory, open/rebuild, isolated installation and single-pack removal passed.')
 
 
 if __name__ == '__main__':

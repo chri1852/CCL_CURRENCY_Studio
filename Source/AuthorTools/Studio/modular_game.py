@@ -202,9 +202,6 @@ def deploy(game, sources, cache, progress=lambda _: None):
     game_install.require_closed()
     if (game / MOD / 'CurrencyPacks/packs.lua').is_file():
         raise DataError('Remove the combined Currency Framework using Clean framework before installing modular ZIPs.')
-    cache = Path(cache).resolve()
-    if cache.is_relative_to(game / 'Content/Paks') or cache.is_relative_to(game / 'Binaries/Win64/ue4ss/Mods'):
-        raise DataError('The backup folder must be outside game-loaded mod folders.')
     items, previous, seen = {}, set(), set()
     for source in sources:
         identifier, payload = _archive_payload(source)
@@ -215,18 +212,45 @@ def deploy(game, sources, cache, progress=lambda _: None):
         items.update(payload)
     if CORE_CONFIG in previous and CORE_CONFIG in items:
         items[CORE_CONFIG] = _safe_path(game, CORE_CONFIG).read_bytes()
+    return _replace(game, items, previous, cache, progress, 'install',
+                    'Installing Core and Project Pack files' if None in seen and len(seen) > 1 else 'Installing package files')
+
+
+def remove_project(game, identifier, cache, progress=lambda _: None):
+    game = game_install.game_folder(game)
+    game_install.require_closed()
+    if project_id(identifier) != identifier:
+        raise DataError('Invalid installed Project Pack ID.')
+    root = _safe_path(game, _root(identifier))
+    if not root.is_dir():
+        raise DataError(f'Project Pack {identifier} is no longer installed.')
+    previous = _existing(game, identifier)
+    directories = [_safe_path(game, path.relative_to(game)) for path in root.rglob('*') if path.is_dir()]
+    directories.sort(key=lambda path: len(path.parts), reverse=True)
+    result = _replace(game, {}, previous, cache, progress, 'remove-project',
+                      f'Removing Project Pack {identifier}', [*directories, root])
+    return {**result, 'id': identifier}
+
+
+def _replace(game, items, previous, cache, progress, operation, message, directories=()):
+    cache = Path(cache).resolve()
+    if cache.is_relative_to(game / 'Content/Paks') or cache.is_relative_to(game / 'Binaries/Win64/ue4ss/Mods'):
+        raise DataError('The backup folder must be outside game-loaded mod folders.')
     touched = {*previous, *items}
     for name in touched:
         path = _safe_path(game, name)
         if path.exists() and not path.is_file():
             raise DataError(f'Expected a file at {name}.')
-    backup = cache / 'Backups' / (datetime.now().strftime('%Y%m%d-%H%M%S-%f') + '-modular')
+    backup = cache / 'Backups' / (datetime.now().strftime('%Y%m%d-%H%M%S-%f') + '-' + operation)
     backup.mkdir(parents=True)
     progress('Backing up the packages being updated')
     for name in previous:
         saved = backup / name
         saved.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(game / name, saved)
+        source = game / name
+        shutil.copy2(source, saved)
+        if saved.read_bytes() != source.read_bytes():
+            raise DataError(f'Backup verification failed: {name}')
     with tempfile.TemporaryDirectory(dir=cache, prefix='modular-install-') as temp:
         stage = Path(temp)
         for name, data in items.items():
@@ -234,7 +258,8 @@ def deploy(game, sources, cache, progress=lambda _: None):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
         game_install.require_closed()
-        progress('Installing Core and Project Pack files' if None in seen and len(seen) > 1 else 'Installing package files')
+        progress(message)
+        removed_directories = []
         try:
             for name in previous - items.keys():
                 (game / name).unlink()
@@ -244,12 +269,18 @@ def deploy(game, sources, cache, progress=lambda _: None):
                 shutil.copy2(stage / name, target)
                 if target.read_bytes() != data:
                     raise DataError(f'Installed file verification failed: {name}')
+            for directory in directories:
+                directory.rmdir()
+                removed_directories.append(directory)
         except Exception:
+            for directory in reversed(removed_directories):
+                directory.mkdir(parents=True, exist_ok=True)
             for name in touched:
                 target = game / name
                 if name in previous:
+                    target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copy2(backup / name, target)
                 else:
                     target.unlink(missing_ok=True)
             raise
-    return {'operation': 'install', 'backup': str(backup)}
+    return {'operation': operation, 'backup': str(backup)}
