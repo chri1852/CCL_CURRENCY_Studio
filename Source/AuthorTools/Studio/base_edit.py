@@ -44,4 +44,5 @@ def expanded(original,edit):
    else:tapes[row['value']]=tape
  if seen!=set(source):raise DataError('Keep existing base banknotes in the project; use Include to exclude them')
  pack['denominations']=sorted(rows,key=banknotes.identity);pack['pack_tapes']=tapes
+ scanner_colors.normalize_notes(pack['denominations'])
  return validate_pack(pack)

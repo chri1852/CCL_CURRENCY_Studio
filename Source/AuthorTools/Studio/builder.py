@@ -143,7 +143,8 @@ def selected_new(project):
         if not isinstance(notes,list):raise DataError("Invalid banknote list")
         if any(not isinstance(n,dict)or not isinstance(n.get('enabled',True),bool)for n in notes):raise DataError("Invalid banknote selection")
         if not original.get('enabled',True):continue
-        pack=copy.deepcopy(original);pack['notes']=[n for n in notes if n.get('enabled',True)]
+        pack=copy.deepcopy(original);pack['notes']=[copy.deepcopy(n)for n in notes if n.get('enabled',True)]
+        scanner_colors.normalize_notes(pack['notes'])
         if pack['notes']or any(c.get('enabled',True)for c in pack.get('coins',[])):result.append(pack)
     return result
 
@@ -209,6 +210,7 @@ def validate_project(project,base):
         for n in ds:
             if n.get('keep_native_uv')and(not p.get('native')or n.get('value')not in native_currencies.CATALOG[p['code']]['values']):raise DataError('Provide UV images for new denominations; native UV only exists for game banknotes')
             value=n.get('value');rows.append({'value':value,'tag':currency_tag(p)+'.'+str(value),'collectible':n.get('collectible',False),'texture':'Textures/B.png','uv':'Textures/U.png'})
+            scanner_colors.copy(n,rows[-1])
             validate_art(n)
             donor=n.get('tape_donor')or DONORS.get(value,'USD.10')
             entry={'tag':'Object.Property.Denomination.'+donor}
