@@ -1,17 +1,16 @@
 # Currency Studio
 
-Version1.20.0 Beta adds adaptive pile templates and two-renderer bill piles.
-See [implementation](docs/adaptive-pile-library.md), the
-[benchmark and limits](docs/NIAGARA-TWO-RENDERER-RESULTS.md), and
-[release notes](RELEASE_NOTES.md).
+Version 1.20.1 Beta adds per-denomination scanner icon colors, shared settings
+for regular/collectible notes, and early validation. See
+[scanner settings](docs/SCANNER-COLORS.md) and [release notes](RELEASE_NOTES.md).
 
 Visual currency editor and Currency Framework runtime for **Cash Cleaner Simulator**.
 Created by **Crazy Metal with Codex/GPT**.
 
-**Current version: 1.20.0 Beta — Windows x64 standalone folder.**
+**Current version: 1.20.0 Beta вЂ” Windows x64 standalone folder.**
 
-[Download the Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v1.20.0-beta)
-and choose **CurrencyStudio-1.20.0-beta-Standalone.zip** under Assets.
+[Download the Beta](https://github.com/ekibanu4/CCL_CURRENCY_Studio/releases/tag/v1.20.1-beta)
+and choose **CurrencyStudio-1.20.1-beta-Standalone.zip** under Assets.
 The automatically generated **Source code** archives are for building the program,
 not for running it. Python is not required for the ready-to-use release.
 
@@ -37,16 +36,15 @@ Use a fresh folder for the new release rather than mixing different distribution
 
 Public beta: bugs may occur. Back up your game saves.
 
-## Changes in1.20.0 Beta
+## Changes in 1.20.1 Beta
 
-- Two MeshIndex renderers for loose bill piles; interior drawing removed.
-- Independent bill/coin startup template selection from4..128 positions.
-- Shared prebuilt library; no per-pile Lua palette scanning or size selection.
-- Fixed checkerboard material parenting for custom/reskinned banknotes.
-- Authoring limits remain64 banknote identities and64 coin designs per package.
+- Scanner background/border controls for banknotes and coins.
+- Shared regular/collectible colors for the same denomination.
+- Separate bill/coin rows and consistent scanner ordering.
+- Invalid colors rejected before a build creates output.
 
-See [RELEASE_NOTES.md](RELEASE_NOTES.md) for upgrading existing mods and the
-scope/limits of the measured93FPS stationary-pile result.
+The two-renderer pile optimization from 1.20.0 is retained. See
+[RELEASE_NOTES.md](RELEASE_NOTES.md) for upgrade instructions.
 
 ## What it does
 
@@ -61,7 +59,7 @@ scope/limits of the measured93FPS stationary-pile result.
 - Shows installed currencies, deploys complete packages and cleans the framework,
   with backups and rollback. Game installation is explicitly selected in Settings.
 
-The embedded Currency Framework core is **0.12.0-alpha**, with an automatic reserve of 1-64 distinct authored denomination values, selected once during each package build. Collectible variants share their denomination slot.
+The embedded Currency Framework core is **0.13.0-alpha**. A shared library selects independent bill/coin pile templates once at startup, rounded to a multiple of four up to 128 registered positions. Authoring limits remain 64 banknote identities and 64 coin designs per package. Collectible variants share their denomination slot.
 Unchanged native notes do not consume those slots. Additional denominations of
 stock currencies remain in their existing T3 currency. Project artwork takes
 priority for the same value. Generated frames include the stock set plus
@@ -70,15 +68,15 @@ denominations authored in the project.
 ## Quick use
 
 1. Select the game folder in **Settings**.
-2. Create a currency (optionally set **Series** before publishing) or use **Game installation → Open installed mod**.
-   For stock currencies, choose **Edit game currency... → USD/EUR/GBP/JPY**.
-   Use **Game banknote → Replace images** for an existing note, or **+ Banknote**
+2. Create a currency (optionally set **Series** before publishing) or use **Game installation в†’ Open installed mod**.
+   For stock currencies, choose **Edit game currency... в†’ USD/EUR/GBP/JPY**.
+   Use **Game banknote в†’ Replace images** for an existing note, or **+ Banknote**
    for an additional denomination or a collectible variant. Enable **Collectible**
    to create the rare version of a value; leave it off for its regular version. Other stock notes remain unchanged.
 3. For coins, open **Coins**, choose a shape and Front/Back/Rim pictures; optional
    Height Front/Back adds relief. Scroll to **Roll wrappers (optional)** for custom
-   perfect/mixed wrappers and saveable drawing templates. For banknotes, add denominations and Front/Back/UV Front/UV Back images (1008×430 recommended).
-   Optionally add a grayscale ribbon mask (341×114 recommended) and choose its color.
+   perfect/mixed wrappers and saveable drawing templates. For banknotes, add denominations and Front/Back/UV Front/UV Back images (1008Г—430 recommended).
+   Optionally add a grayscale ribbon mask (341Г—114 recommended) and choose its color.
    In **Quests**, enable story chapters and edit/randomize their amounts, types,
    levels, incoming delivery containers and required return containers.
 4. **Build folder**, then install the folder or enable automatic installation.
@@ -130,7 +128,7 @@ caches are not part of this repository.
 [NEXUS_REVIEW.md](NEXUS_REVIEW.md) documents the submitted artifact, its hashes
 and file/process behavior. [VALIDATION.md](VALIDATION.md) and
 [validation-summary.json](validation-summary.json) record the checks performed.
-Tag `v1.20.0-beta` identifies the release source snapshot.
+Tag `v1.20.1-beta` identifies the release source snapshot.
 [release-provenance.json](release-provenance.json) binds source and resource inputs
 to that release by SHA-256. Earlier releases retain their original tags.
 

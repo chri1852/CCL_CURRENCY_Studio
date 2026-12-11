@@ -1084,7 +1084,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         n=p['notes'][self.note_index]
         previous=banknotes.key(n,currency_tag(p))
         for key in('front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','ribbon_image'):n[key]=self.vars[key].get().strip()
-        scanner_colors.store(n,self.vars['scanner_band'].get().strip(),self.vars['scanner_background'].get().strip())
+        scanner_colors.store_note(n,p['notes'],self.vars['scanner_band'].get().strip(),self.vars['scanner_background'].get().strip())
         try:n['value']=n['value']if n.get('base_tag')else int(self.vars['value'].get())
         except ValueError:n['value']=0
         if not n.get('base_tag'):n['collectible']=self.collectible.get()
@@ -1103,12 +1103,10 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         for side,settings in FACE_SETTINGS.items():
             self.is_vertical[side].set(n.get(settings,{}).get('isVertical',False))
         for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','ribbon_image'):self.vars[key].set(str(n.get(key,'')))
-        self.vars['scanner_band'].set(n.get('scanner_colors',{}).get('border',''))
-        self.vars['scanner_background'].set(n.get('scanner_colors',{}).get('background',''))
-        inherited=scanner_colors.inherited_colors(n,self.editing_currency()['notes'])
-        defaults=', '.join(f"{label}: {inherited.get(key,'game default')}"
-                           for key,label in (('background','Background'),('border','Band')))
-        self.scanner_default_hint.set('When blank: '+defaults if n.get('collectible') else '')
+        colors=scanner_colors.note_colors(n,self.editing_currency()['notes'])
+        self.vars['scanner_band'].set(colors.get('border',''))
+        self.vars['scanner_background'].set(colors.get('background',''))
+        self.scanner_default_hint.set('Shared by regular and collectible versions of this denomination. Blank uses the game default.')
         self.vars['tape_donor'].set(n.get('tape_donor')or"Auto");self.no_uv.set(n.get('no_uv',True));self.keep_native_uv.set(n.get('keep_native_uv',False));self.refresh_notes();self.table.selection_set(str(index));self.preview()
         self.update_native_controls()
     def select_note(self,event=None):

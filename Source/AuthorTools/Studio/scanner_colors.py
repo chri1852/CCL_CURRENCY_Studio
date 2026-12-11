@@ -16,6 +16,42 @@ def settings(row):
     return {key: value.upper() for key,value in colors.items()}
 
 
+def note_owner(note, notes):
+    # Native scanner results aggregate by denomination tag, without rarity.
+    return next((row for row in notes if row.get('value') == note.get('value')
+                 and not row.get('collectible') and row.get('enabled', True)), note)
+
+
+def note_colors(note, notes):
+    owner = note_owner(note, notes)
+    colors = owner.get('scanner_colors', {})
+    return dict(colors) if isinstance(colors, dict) else {}
+
+
+def store_note(note, notes, band, background):
+    # Editing either rarity edits the shared denomination setting.
+    for row in notes:
+        if row.get('value') == note.get('value'):
+            store(row, band, background)
+
+
+def normalize_notes(notes):
+    groups = {}
+    for row in notes:
+        colors = settings(row)  # Validate every selected draft, including rare rows.
+        groups.setdefault(row.get('value'), []).append((row, colors))
+    for group in groups.values():
+        shared = {}
+        for row, colors in sorted(group, key=lambda pair: bool(pair[0].get('collectible'))):
+            for key, value in colors.items():
+                shared.setdefault(key, value)
+        for row, _ in group:
+            if shared:
+                row['scanner_colors'] = dict(shared)
+            else:
+                row.pop('scanner_colors', None)
+
+
 def inherited_colors(note, notes):
     if not note.get('collectible'):
         return {}
@@ -50,14 +86,15 @@ def store(row, band, background):
 
 
 def migrate(currency):
-    if 'scanner_background' not in currency:
-        return
-    shared = background(currency)
-    if shared:
-        for key in ('notes', 'denominations', 'coins'):
-            for row in currency.get(key, []):
-                row.setdefault('scanner_colors', {}).setdefault('background', shared)
-    currency.pop('scanner_background')
+    if 'scanner_background' in currency:
+        shared = background(currency)
+        if shared:
+            for key in ('notes', 'denominations', 'coins'):
+                for row in currency.get(key, []):
+                    row.setdefault('scanner_colors', {}).setdefault('background', shared)
+        currency.pop('scanner_background')
+    for key in ('notes', 'denominations'):
+        normalize_notes(currency.get(key, []))
 
 
 def field(parent, variable, title):
