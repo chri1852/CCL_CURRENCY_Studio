@@ -5,6 +5,7 @@ import re
 import subprocess
 import tempfile
 import zipfile
+from uuid import uuid4
 from pathlib import Path
 
 import builder
@@ -30,10 +31,16 @@ return {banknotes=64, coins=64, priority={}}
 
 
 def project_id(value):
+    if not isinstance(value, str):
+        raise DataError('Expected a Project Pack ID.')
     value = value.strip().lower()
     if not re.fullmatch(r'[a-z0-9][a-z0-9_-]{0,63}', value):
         raise DataError('Project ID must start with a letter or number and contain up to 64 letters, numbers, underscores or hyphens.')
     return value
+
+
+def new_project_id():
+    return str(uuid4())
 
 
 def _run(exe, *args):
@@ -122,15 +129,45 @@ def export_core(destination, progress=lambda _: None, *, reuse_current=False):
     return _write_zip(destination, payload, package_io.MANIFEST, metadata)
 
 
-def build_modular(project, base, output, package_name, progress=lambda _: None):
+def build_modular(project, base, output, package_name, progress=lambda _: None, *, output_format='ZIP'):
     package_name = package_name.strip()
     if (package_name + '.zip').casefold() == CORE_ZIP.casefold():
         raise DataError('Choose a package name other than CurrencyFramework-Core.')
-    identifier = project_id(package_name.replace('.', '-').replace(' ', '-'))
+    identifier = project_id(project.setdefault('project_id', new_project_id()))
+    if output_format not in ('ZIP', 'Folder', 'Both'):
+        raise DataError('Invalid build output format.')
     output = Path(output).resolve()
-    core = export_core(output / CORE_ZIP, progress, reuse_current=True)
-    result = builder.build(project, base, output, package_name, progress, project_pack_id=identifier)
-    return {**result, 'core_zip': str(core)}
+    zip_output = output / 'BuildHistory' / 'FolderArchives' if output_format == 'Folder' else output
+    core = export_core(zip_output / CORE_ZIP, progress, reuse_current=True)
+    result = builder.build(project, base, zip_output, package_name, progress, project_pack_id=identifier)
+    result = {**result, 'core_zip': str(core)}
+    if output_format != 'ZIP':
+        result['core_folder'] = str(_export_folder(core, output / 'CurrencyFramework-Core'))
+        result['folder'] = str(_export_folder(result['zip'], output / package_name))
+    result['output_format'] = output_format
+    return result
+
+
+def _export_folder(source, destination):
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    marker = '.currency-studio-export'
+    if package_io.linked(destination) or (destination.exists() and not (destination / marker).is_file()):
+        raise DataError(f'Choose an output location that does not already contain {destination.name}.')
+    with tempfile.TemporaryDirectory(dir=destination.parent) as temp:
+        stage = Path(temp) / 'new'
+        prior = Path(temp) / 'previous'
+        with zipfile.ZipFile(source) as archive:
+            archive.extractall(stage)
+        (stage / marker).touch()
+        if destination.exists():
+            destination.rename(prior)
+        try:
+            stage.rename(destination)
+        except OSError:
+            if prior.exists():
+                prior.rename(destination)
+            raise
+    return destination
 
 
 def _header_chunk(raw):
@@ -173,7 +210,7 @@ def _project_container(source, old_prefix, new_prefix, work):
             for suffix in ('.pak', '.utoc', '.ucas')}
 
 
-def export_project(source, destination, identifier, progress=lambda _: None):
+def export_project(source, destination, identifier, progress=lambda _: None, *, display_name=None):
     identifier = project_id(identifier)
     if Path(source).resolve() == Path(destination).resolve():
         raise DataError('Choose a different ZIP path for the Project Pack.')
@@ -181,7 +218,9 @@ def export_project(source, destination, identifier, progress=lambda _: None):
     packs = base['packs']
     if not any(p['denominations'] or p.get('coins') for p in packs):
         raise DataError('Build at least one banknote or coin before exporting a Project Pack.')
-    namespace = 'CurrencyFrameworkProject_' + identifier
+    display_name = display_name or identifier
+    slug = re.sub(r'[^a-z0-9_-]+', '-', display_name.lower()).strip('-_')[:32]
+    namespace = 'CurrencyFrameworkProject_' + (slug + '_' if slug and slug != identifier else '') + identifier
     root = MOD + 'Projects/' + identifier + '/'
     progress(f'Exporting Project Pack {identifier}')
     with package_io.open_package(source) as archive, tempfile.TemporaryDirectory() as temp:
@@ -191,7 +230,7 @@ def export_project(source, destination, identifier, progress=lambda _: None):
                    if not name.endswith('/') and (name.startswith(tuple(active))
                                                     or name.startswith(MOD + 'CollectionFrames/'))}
         payload[root + 'project.lua'] = (
-            'return {schema_version=1,id=' + quote(identifier) + ',currencies={'
+            'return {schema_version=1,id=' + quote(identifier) + ',name=' + quote(display_name) + ',currencies={'
             + ','.join(quote(p['id']) for p in packs) + '}}\n'
         ).encode()
         for label, prefix in (('Frames', frame_assets.PREFIX), ('Stories', story_assets.PREFIX)):
@@ -212,4 +251,4 @@ def export_project(source, destination, identifier, progress=lambda _: None):
         virtual_path = f'CashCleanerSimulator/Config/Tags/{namespace}.ini'
         payload[NATIVE + pak_name] = _tag_pak(repak, work, pak_name, virtual_path, owned)
     return _write_zip(destination, payload, root + 'project-manifest.json',
-                      {'kind': PROJECT_KIND, 'schema_version': 1, 'id': identifier})
+                      {'kind': PROJECT_KIND, 'schema_version': 1, 'id': identifier, 'name': display_name})

@@ -70,7 +70,8 @@ local function readProject(root,id)
   for _,coin in ipairs(data.coins or{})do coins[coin.tag:lower()]=true end
  end
  assert(next(bills)or next(coins),'No currency denominations enabled')
- return {rows=rows,tags=seenTags,bills=bills,coins=coins}
+ return {rows=rows,ids=seenIds,tags=seenTags,bills=bills,coins=coins,
+         name=type(project.name)=='string'and project.name or id}
 end
 
 local function count(tags,native)
@@ -83,46 +84,76 @@ local function count(tags,native)
 end
 
 function P.select(directory,config,snapshot)
- local ids={}
+ local ids,candidates={},{}
  for id,node in pairs(directory)do
-  if validId(id)and type(node)=='table'and type(node.__absolute_path)=='string'then ids[#ids+1]=id end
+  if validId(id)and type(node)=='table'and type(node.__absolute_path)=='string'then
+   ids[#ids+1]=id
+   local ok,project=pcall(readProject,node.__absolute_path:gsub('\\','/'),id)
+   candidates[id]={ok=ok,project=project,name=ok and project.name:lower()or id}
+  end
  end
  table.sort(ids,function(a,b)
   local pa,pb=config.priority[a]or math.huge,config.priority[b]or math.huge
   if pa~=pb then return pa<pb end
+  if candidates[a].name~=candidates[b].name then return candidates[a].name<candidates[b].name end
   return a<b
  end)
- local rows,tags,loaded={},{},{}
+ local rows,loaded,rejected={},{},{}
+ local function skip(id,reason)
+  rejected[id]=tostring(reason);U.log('PROJECT_SKIPPED '..id..' '..rejected[id])
+ end
  local banknotes,coins,billAdded,coinAdded=0,0,0,0
- local native,stopped
+ local native
+ -- Unreal mounts native assets before Lua runs. Neither pack can safely use a
+ -- cooked asset whose path may have been overridden by another installed pack.
+ local owners={ids={},tags={}}
+ local conflicts={}
  for _,id in ipairs(ids)do
-  if stopped then
-   U.log('PROJECT_SKIPPED '..id..' after capacity was reached by '..stopped)
-  else
-   local ok,project=pcall(readProject,directory[id].__absolute_path:gsub('\\','/'),id)
-   if ok then
-    for tag in pairs(project.tags)do
-     if tags[tag]then ok=false;project='Currency tag already supplied by '..tags[tag]..': '..tag;break end
+  local candidate=candidates[id]
+  if candidate.ok then
+   for _,kind in ipairs({'ids','tags'})do
+    for identity in pairs(candidate.project[kind])do
+     local first=owners[kind][identity]
+     if first then
+      local label=kind=='ids' and 'Currency folder ID ' or 'Currency tag '
+      conflicts[id]=label..identity..' is also supplied by '..first
+      conflicts[first]=label..identity..' is also supplied by '..id
+     else owners[kind][identity]=id end
     end
    end
-   if not ok then U.log('PROJECT_SKIPPED '..id..' '..tostring(project))
+  end
+ end
+ for _,id in ipairs(ids)do
+   local candidate=candidates[id]
+   local ok,project=candidate.ok,candidate.project
+   if not ok then skip(id,project)
+   elseif conflicts[id] then skip(id,conflicts[id])
    else
     native=native or snapshot()
     local b,db=count(project.bills,native.bills)
     local c,dc=count(project.coins,native.coins)
     if banknotes+b>config.banknotes or coins+c>config.coins or native.billCount+billAdded+db>P.maximum or native.coinCount+coinAdded+dc>P.maximum then
-     stopped=id
-     U.log(('PROJECT_SKIPPED %s capacity authored bills=%d/%d coins=%d/%d; complete palette bills=%d/%d coins=%d/%d'):format(
-      id,banknotes+b,config.banknotes,coins+c,config.coins,native.billCount+billAdded+db,P.maximum,native.coinCount+coinAdded+dc,P.maximum))
+     skip(id,('capacity authored bills=%d/%d coins=%d/%d; complete palette bills=%d/%d coins=%d/%d'):format(
+      banknotes+b,config.banknotes,coins+c,config.coins,native.billCount+billAdded+db,P.maximum,native.coinCount+coinAdded+dc,P.maximum))
     else
      banknotes=banknotes+b;coins=coins+c;billAdded=billAdded+db;coinAdded=coinAdded+dc
-     for tag in pairs(project.tags)do tags[tag]=id end
      for _,row in ipairs(project.rows)do rows[#rows+1]=row end
      loaded[#loaded+1]={id=id,bills=b,coins=c}
     end
    end
-  end
  end
- return rows,loaded
+ return rows,loaded,rejected
+end
+
+function P.writeStatus(root,loaded,rejected,failed)
+ local file,err=io.open(root..'/project-status.tsv','w')
+ if not file then U.log('Project status unavailable: '..tostring(err));return end
+ for _,pack in ipairs(loaded or{})do
+  file:write(pack.id,failed and '\tFailed\tRuntime registration failed\n' or '\tLoaded\t\n')
+ end
+ for id,reason in pairs(rejected or{})do
+  file:write(id,'\tRejected\t',(reason:gsub('%c',' ')),'\n')
+ end
+ file:close()
 end
 return P

@@ -384,7 +384,8 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         for suffix in('.pak','.utoc','.ucas'):
             old=stage/'Content/Paks/~mods'/(frame_assets.PREFIX+suffix)
             if old.exists():old.unlink()
-        for resource in frame_assets.build(all_packs,work/'FrameAssets',tool('retoc.exe'),progress,custom_regular_frames=custom_regular_frames,custom_groups=custom_groups):shutil.copy2(resource,stage/'Content/Paks/~mods'/resource.name)
+        framed_packs = [pack for pack in all_packs if not pack.get('frames_disabled')]
+        for resource in frame_assets.build(framed_packs,work/'FrameAssets',tool('retoc.exe'),progress,custom_regular_frames=custom_regular_frames,custom_groups=custom_groups):shutil.copy2(resource,stage/'Content/Paks/~mods'/resource.name)
         for suffix in('.pak','.utoc','.ucas'):
             old=stage/'Content/Paks/~mods'/(story_assets.PREFIX+suffix)
             if old.exists():old.unlink()
@@ -423,7 +424,7 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         manifest.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
         if project_pack_id is not None:
             from modular_exports import export_project
-            archive=export_project(stage,output/(release_name+'.zip'),project_pack_id,progress)
+            archive=export_project(stage,output/(release_name+'.zip'),project_pack_id,progress,display_name=release_name)
             result={'zip':str(archive),'sha256':sha(archive),'base_sha256':base['sha256'],**summary,'game_tested':False,'history':str(work)}
             (work/'result.json').write_text(json.dumps(result,indent=2),encoding='utf-8')
             progress('Done: '+archive.name)

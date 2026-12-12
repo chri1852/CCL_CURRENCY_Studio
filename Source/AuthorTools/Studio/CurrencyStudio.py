@@ -14,6 +14,7 @@ import tkinter as tk
 from tkinter import ttk,filedialog,messagebox,colorchooser
 from PIL import Image,ImageTk,ImageOps
 import custom_frame_generation
+from modular_exports import new_project_id
 import custom_frame_layout
 from builder import base_info,validate_project,composition_summary,pile_capacity,selected_base,selected_new,sha,MOD,FRONT,BACK,RIBBON
 from studio_version import VERSION,CREATOR
@@ -119,6 +120,8 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.is_vertical={side:tk.BooleanVar(value=False) for side in FACE_SETTINGS}
         self.no_uv=tk.BooleanVar(value=True);self.base_path=tk.StringVar();self.output=tk.StringVar(value=str(workspace()/'StudioBuilds'));self.release=tk.StringVar(value='CurrencyFramework-Custom');self.status=tk.StringVar(value="Add a currency or open a saved project.");self.counts=tk.StringVar(value='')
         self.base_display=tk.StringVar();self.base_path.trace_add('write',self.update_base_display)
+        self.pack_id=new_project_id()
+        self.build_format=tk.StringVar(value='ZIP')
         style=ttk.Style(self);style.theme_use('clam')
         style.configure('.',font=('Segoe UI',10),background='#eef3f5',foreground='#182e3b')
         style.configure('TFrame',background='#eef3f5');style.configure('Card.TFrame',background='white')
@@ -155,6 +158,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         ttk.Label(brand,text='Custom currencies for Cash Cleaner Simulator',style='Muted.TLabel').pack(anchor='w')
         ttk.Button(top,text='About',command=self.about).pack(side='right',padx=(8,0))
         ttk.Button(top,text="Open project",command=self.open_project).pack(side='right')
+        ttk.Button(top,text="Import ZIPs…",command=lambda:self.guarded(self.import_pack_archives)).pack(side='right',padx=8)
         ttk.Button(top,text="Save project",command=self.save_project).pack(side='right',padx=8)
         ttk.Button(top,text='New package',command=lambda:self.guarded(self.new_package)).pack(side='right',padx=8)
         paths=ttk.Frame(self,padding=(24,0,24,14));paths.pack(fill='x');paths.columnconfigure(1,weight=1)
@@ -179,7 +183,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         body.bind('<Configure>',keep_sidebar_visible)
         self.composition_tab=ttk.Frame(self.tabs,padding=18);self.currency_tab=ttk.Frame(self.tabs);self.notes_tab=ttk.Frame(self.tabs,padding=18);self.quests_tab=ttk.Frame(self.tabs,padding=18);self.build_tab=ttk.Frame(self.tabs,padding=24)
         self.collection_frame_tab = ttk.Frame(self.tabs, padding=18)
-        for frame,title in((self.composition_tab,"  Package contents  "),(self.currency_tab,"  Currency  "),(self.notes_tab,"  Banknotes & ribbons  "),(self.collection_frame_tab,"  Collection Frame  "),(self.quests_tab,'  Quests  '),(self.build_tab,"  Build folder  ")):self.tabs.add(frame,text=title)
+        for frame,title in((self.composition_tab,"  Package contents  "),(self.currency_tab,"  Currency  "),(self.notes_tab,"  Banknotes & ribbons  "),(self.collection_frame_tab,"  Collection Frame  "),(self.quests_tab,'  Quests  '),(self.build_tab,"  Build  ")):self.tabs.add(frame,text=title)
         self.frame_canvas=tk.Canvas(self.collection_frame_tab,bg='#eef3f5',highlightthickness=0)
         frame_scroll=ttk.Scrollbar(self.collection_frame_tab,orient='vertical',command=self.frame_canvas.yview)
         frame_scroll.pack(side='right',fill='y');self.frame_canvas.pack(side='left',fill='both',expand=True)
@@ -194,6 +198,8 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                         variable=self.collection_frame_generation, value='existing').pack(anchor='w')
         ttk.Radiobutton(self.frame_content, text='Custom generation',
                         variable=self.collection_frame_generation, value='custom').pack(anchor='w', pady=(6, 0))
+        ttk.Radiobutton(self.frame_content, text='No collection frames',
+                        variable=self.collection_frame_generation, value='none').pack(anchor='w', pady=(6, 0))
         _, self.frame_layout = custom_frame_generation.editor(self.frame_content, self.collection_frame_generation, lambda: self.frame_sets, self.frame_member_previews)
         self.currency_canvas=tk.Canvas(self.currency_tab,bg='#eef3f5',highlightthickness=0)
         currency_scroll=ttk.Scrollbar(self.currency_tab,orient='vertical',command=self.currency_canvas.yview)
@@ -355,11 +361,14 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         ttk.Button(form,text="Choose…",command=self.choose_output).grid(row=1,column=1,padx=(8,0))
         ttk.Label(form,text="Package name").grid(row=2,column=0,columnspan=2,sticky='w',pady=(12,5))
         ttk.Entry(form,textvariable=self.release).grid(row=3,column=0,columnspan=2,sticky='ew')
-        description=ttk.Label(form,text="Builds the open project as a Project Pack ZIP and updates the Core ZIP when needed.",style='Muted.TLabel',wraplength=400)
+        description=ttk.Label(form,text="Builds Core and the open Project Pack in the selected format.",style='Muted.TLabel',wraplength=400)
         description.grid(row=4,column=0,columnspan=2,sticky='w',pady=12)
-        buttons=ttk.Frame(form);buttons.grid(row=5,column=0,columnspan=2,sticky='w',pady=(0,8))
+        formats=ttk.Frame(form);formats.grid(row=5,column=0,columnspan=2,sticky='w',pady=(0,8))
+        ttk.Label(formats,text='Output format').pack(side='left',padx=(0,8))
+        ttk.Combobox(formats,textvariable=self.build_format,values=('ZIP','Folder','Both'),state='readonly',width=12).pack(side='left')
+        buttons=ttk.Frame(form);buttons.grid(row=6,column=0,columnspan=2,sticky='w',pady=(0,8))
         ttk.Button(buttons,text="Validate data",command=self.check).pack(side='left')
-        self.build_button=ttk.Button(buttons,text="Build folder",command=self.build_zip,style='Accent.TButton');self.build_button.pack(side='left',padx=10)
+        self.build_button=ttk.Button(buttons,text="Build",command=self.build_zip,style='Accent.TButton');self.build_button.pack(side='left',padx=10)
         self.reserve_card=ttk.LabelFrame(f,text='Pile rendering',padding=14);self.reserve_card.grid(row=1,column=1,sticky='new')
         self.reserve_title=tk.StringVar();self.reserve_reference=tk.StringVar()
         title=ttk.Label(self.reserve_card,textvariable=self.reserve_title,font=('Segoe UI Semibold',11),wraplength=400);title.pack(anchor='w',fill='x')
@@ -447,6 +456,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
 
     def new_package(self):
         core=core_template()
+        self.pack_id=new_project_id()
         self.currencies=[];self.base_edits={};self.editing_base=None;self.current=None;self.note_index=None;self.frame_sets={}
         self.coin_editor.load(None)
         self.base_selection={};self.story_choices={};self.story_widgets={};self.loaded_base_path=None
@@ -469,7 +479,10 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                 p['coins']=coin_assets.import_sources(original,z,MOD,cache/'Coins')
                 import coin_roll_artwork
                 coin_roll_artwork.import_currency(p,original,z,MOD,cache/'Coins')
-                custom_frame_generation.import_artwork(p, z, MOD, cache)
+                if original.get('frames_disabled'):
+                    p['collection_frame'] = {'mode': 'none'}
+                else:
+                    custom_frame_generation.import_artwork(p, z, MOD, cache)
                 if original.get('icon'):
                     icon=cache/'CurrencyIcon.png';icon.write_bytes(z.read(MOD+'/CurrencyPacks/'+id+'/'+original['icon']));p['icon_image']=str(icon)
                 for d in original['denominations']:
@@ -1191,7 +1204,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             except Exception:
                 text='Original game UV artwork'if row and note['keep_native_uv']and not note['no_uv']else'No UV artwork'if row and note['no_uv']else'Image unavailable'if note.get('uv_atlas'if row else'atlas')or note.get(side)else'Choose an image'
                 label.configure(image='',text=text,height=6,cursor='')
-    def project(self):self.store_currency();self.store_quests();return {'schema_version':1,'currencies':copy.deepcopy(self.currencies),'base_selection':copy.deepcopy(self.base_selection),'base_edits':copy.deepcopy(self.base_edits),'story_quests':copy.deepcopy(self.story_choices),'frame_sets':copy.deepcopy(self.frame_sets)}
+    def project(self):self.store_currency();self.store_quests();return {'schema_version':1,'project_id':self.pack_id,'build_format':self.build_format.get(),'currencies':copy.deepcopy(self.currencies),'base_selection':copy.deepcopy(self.base_selection),'base_edits':copy.deepcopy(self.base_edits),'story_quests':copy.deepcopy(self.story_choices),'frame_sets':copy.deepcopy(self.frame_sets)}
     def check(self):
         def run():
             self.store_currency();self.load_base(silent=True);p=self.project();result=validate_project(p,self.base);self.status.set('Validated: ZIP includes '+str(result['total_currencies'])+' currencies and '+str(result['slots'])+' denominations; '+str(result['slots'])+'/'+str(pile_capacity(self.base))+' pile slots used.');return p
@@ -1230,6 +1243,8 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         def run():
             from project_files import load_project
             p=load_project(name)
+            self.pack_id=p.get('project_id') or new_project_id()
+            self.build_format.set(p.get('build_format','ZIP'))
             self.frame_sets=p.get('frame_sets',{})
             self.currencies=p['currencies'];self.base_edits=p.get('base_edits',{});self.editing_base=None;self.base_selection=p.get('base_selection',{});self.story_choices=p.get('story_quests',{});self.story_widgets={};self.current=None;self.note_index=None;self.loaded_base_path=None
             self.base_path.set(p.get('base_zip') or str(core_template()))
@@ -1241,6 +1256,50 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             self.load_base(silent=True);self.tabs.select(self.composition_tab)
             self.status.set("Project opened: "+Path(name).name)
         self.guarded(run)
+    def open_package_source(self, source, identifier=None, name=None):
+        self.new_package()
+        self.base_path.set(str(source))
+        self.load_base()
+        if identifier:
+            self.pack_id=identifier
+        if name:
+            self.release.set(name)
+
+    def choose_import_version(self, existing, incoming, source):
+        answer=messagebox.askyesnocancel('Currency conflict',
+            f'{currency_label(existing)} ({existing["id"]}) conflicts with '
+            f'{currency_label(incoming)} ({incoming["id"]}) from {source.name}.\n\n'
+            'Yes replaces the current version. No keeps the current version.',parent=self)
+        return 'cancel' if answer is None else 'replace' if answer else 'keep'
+
+    def import_pack_archives(self):
+        import modular_game
+        sources=filedialog.askopenfilenames(parent=self,title='Import combined or Project Pack ZIPs',filetypes=[('Mod ZIP','*.zip')])
+        if not sources:
+            return
+        bases=[modular_game.archive_base(source,self.game_cache)[0] for source in sources]
+        self.import_package_bases(bases)
+
+    def import_package_bases(self, bases, *, new_workspace=False):
+        import zip_import
+        self.store_currency()
+        self.store_quests()
+        result=zip_import.merge(core_template() if new_workspace else self.base_path.get(), bases,
+            self.game_cache/'StudioImportCache', self.choose_import_version,
+            reserved=() if new_workspace else self.currencies, allow_identity_replacement=True)
+        if result is None:
+            return
+        if new_workspace:
+            self.open_package_source(result['zip'])
+            return
+        self.currencies=[row for row in self.currencies if row['id'] not in result['replaced_drafts']]
+        for identifier in (*result['replaced'], *result['replaced_drafts']):
+            for settings in (self.base_selection,self.base_edits,self.story_choices,self.story_widgets):
+                settings.pop(identifier,None)
+        self.current=None;self.editing_base=None;self.note_index=None;self.loaded_base_path=None
+        self.base_path.set(result['zip'])
+        self.refresh_list();self.table.delete(*self.table.get_children());self.clear_note();self.editing_enabled(False)
+        self.load_base();self.tabs.select(self.composition_tab)
     def build_zip(self):
         if self._game_busy:return
         p=self.check()
@@ -1255,9 +1314,10 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         def worker():
             try:
                 progress=lambda s:self.events.put(('progress',s))
-                result=build_modular(p,archive,output,release,progress)
+                result=build_modular(p,archive,output,release,progress,output_format=p['build_format'])
                 if auto:
                     try:result['installation']=modular_game.deploy(game,(result['core_zip'],result['zip']),self.game_cache,progress)
+                    except modular_game.PackConflict as e:result['install_conflict']=e
                     except Exception as e:result['install_error']=str(e)
                 self.events.put(('done',result))
             except Exception as e:self.events.put(('error',str(e)))
@@ -1272,6 +1332,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                     self.progress.stop();self.set_game_busy(False)
                     if kind=='done':self.finished_build(data)
                     elif kind=='game-done':self.finished_game(data)
+                    elif kind=='pack-conflict':self.resolve_install_conflict(*data)
                     else:self.status.set(data);self.log.insert('end',"Error: "+data+'\n');messagebox.showerror("Build failed",data,parent=self)
         except queue.Empty:pass
         self.after(100,self._events)

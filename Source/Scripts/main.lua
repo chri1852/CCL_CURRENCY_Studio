@@ -7,12 +7,12 @@ A.everyFrames(30,function()
  if initialized then return true end
  local gi=H.GetGameInstance();if not U.valid(gi)then return end
  initialized=true
- local empty=false
+ local empty=false;local P,config,projects,rejected
  local ok,err=xpcall(function()
-  local P=require('CFProjects');local config=P.settings(root);local rows,projects
+  P=require('CFProjects');config=P.settings(root);local rows
   local world=gi:GetWorld()
   if config then
-   rows,projects=P.select(P.discover(),config,function()return R.projectPalette(world)end)
+   rows,projects,rejected=P.select(P.discover(),config,function()return R.projectPalette(world)end)
    if #rows==0 then empty=true;U.log('PROJECTS_READY 0 projects');return end
    R.projectMode=true
   end
@@ -22,6 +22,7 @@ A.everyFrames(30,function()
    U.log(('PROJECT_LOADED %s bills=%d coins=%d'):format(project.id,project.bills,project.coins))
   end end
  end,debug.traceback)
+ if config then P.writeStatus(root,projects,rejected,not ok)end
  if not ok then U.log('DISABLED: '..err);return true end
  if empty then return true end
  -- Wait for complete palettes to settle at startup, without inspecting piles.
