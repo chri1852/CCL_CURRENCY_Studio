@@ -1,7 +1,7 @@
 -- Experimental startup-only material/model binding. No per-pile callbacks.
 local U=require('CFUtil');local A=require('CFAssets')
 local X={}
-function X.install(world,system,R,material)
+function X.install(world,system,R,material,palette)
  local meshCount
  for i=1,system.EmitterHandles:GetArrayNum()do local e=system.EmitterHandles[i].VersionedInstance.Emitter
   if U.valid(e)then for v=1,e.VersionData:GetArrayNum()do local r=e.VersionData[v].RendererProperties
@@ -9,7 +9,7 @@ function X.install(world,system,R,material)
   end end
  end
  assert(meshCount,'Missing selected mesh lookup')
- local tags={};for tag,index in pairs(R.billPalette(world))do assert(index<meshCount,'Full native palette exceeds mesh lookup');tags[index]=tag end
+ local tags={};for tag,index in pairs(palette or R.billPalette(world))do assert(index<meshCount,'Full native palette exceeds mesh lookup');tags[index]=tag end
  local visual=A.load('/Game/Core/Objects/System/FL_Visual.FL_Visual_C'):GetCDO()
  local byIndex={};for _,d in ipairs(R.order)do assert(d.pileIndex<meshCount,'Mesh lookup too small');byIndex[d.pileIndex]=d end
  -- The visual function is hooked by CFVisuals. A reskinned USD10 returns a

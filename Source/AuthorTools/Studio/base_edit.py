@@ -28,18 +28,25 @@ def expanded(original,edit):
    if n.get('collectible'):row['collectible']=True
   scanner_colors.copy(n,row)
   rows.append(row)
-  if n.get('ribbon_image')or n.get('custom_ribbon'):row['custom_ribbon']=True
-  else:row.pop('custom_ribbon',None)
+  row.pop('custom_ribbon',None)
+  row.pop('use_base_game_strap',None)
+  if n.get('use_base_game_strap'):row['use_base_game_strap']=True
+  elif n.get('ribbon_image')or n.get('custom_ribbon'):row['custom_ribbon']=True
   if pack.get('native'):row['keep_native_uv']=bool(n.get('keep_native_uv',row.get('keep_native_uv',False)))
   old=row.get('tape')if n.get('collectible')else original.get('pack_tapes',{}).get(n.get('value'))
-  donor=n.get('tape_donor')or {5:'GBP.5',10:'USD.10',20:'USD.20',50:'USD.50',100:'USD.100'}.get(n.get('value'),'USD.10')
-  if old and donor==old['tag'].split('Denomination.')[-1]and(n.get('tape_color')or'').lower()==(ribbon_hex(old['color'])if'color'in old else''):
+  from builder import DONORS,tape_settings
+  from native_currencies import CATALOG
+  value=n.get('value')
+  native_donor=pack['code']+'.'+str(value) if (pack.get('native') and n.get('tape_base_color')
+      and not n.get('tape_color') and value in CATALOG[pack['code']]['values']) else None
+  donor=n.get('tape_donor')or native_donor or DONORS.get(value,'USD.10')
+  colors=(('tape_color','color'),('tape_base_color','base_color'))
+  if old and donor==old['tag'].split('Denomination.')[-1]and all(
+      (n.get(field)or'').lower()==(ribbon_hex(old[key])if key in old else'') for field,key in colors):
    if n.get('collectible'):row['tape']=copy.deepcopy(old)
    else:tapes[row['value']]=copy.deepcopy(old)
-  elif not(pack.get('native')and not n.get('tape_donor')and not n.get('tape_color')):
-   from builder import linear_color
-   tape={'tag':'Object.Property.Denomination.'+donor}
-   if n.get('tape_color'):tape['color']=linear_color(n['tape_color'])
+  elif not pack.get('native') or n.get('tape_donor') or any(n.get(field) for field,_ in colors):
+   tape=tape_settings(n,donor)
    if n.get('collectible'):row['tape']=tape
    else:tapes[row['value']]=tape
  if seen!=set(source):raise DataError('Keep existing base banknotes in the project; use Include to exclude them')

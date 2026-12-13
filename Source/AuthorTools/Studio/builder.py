@@ -29,6 +29,7 @@ SLOTS=PILE_CAPACITY
 FRONT=(8,6,1016,436);BACK=(8,446,1016,876)
 # SM_MoneyPack LOD0 ribbon UVs: wrapped U 627.25..967.5625, V 891..1004.
 RIBBON=(627,891,968,1005)
+DEFAULT_RIBBON_BASE='#F6EDBB'
 DONORS={5:'GBP.5',10:'USD.10',20:'USD.20',50:'USD.50',100:'USD.100'}
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -155,8 +156,23 @@ def composition_summary(project,base):
             'coins':sum(len(p.get('_coin_drafts',p.get('coins',[])))for p in kept)+sum(len([c for c in p.get('coins',[])if c.get('enabled',True)])for p in new),
             'total_currencies':len(kept)+len(new),'slots':sum(banknotes.slot_count(p['denominations'])for p in kept)+sum(banknotes.slot_count(p['notes'])for p in new)}
 
+def strap_image(note):
+    if not isinstance(note.get('use_base_game_strap',False),bool):
+        raise DataError('Use base-game strap texture must be a boolean')
+    if note.get('use_base_game_strap'):
+        if not note.get('base_game_strap_image'):
+            raise DataError('Choose the extracted base-game strap PNG in Pack ribbon.')
+        return note['base_game_strap_image']
+    return note.get('ribbon_image')
+
 def validate_art(note):
-    if note.get('ribbon_image'):_image(note['ribbon_image'],'ribbon artwork')
+    strap=strap_image(note)
+    if strap:
+        path=_image(strap,'ribbon artwork')
+        if note.get('use_base_game_strap'):
+            with Image.open(path)as mask:
+                if mask.format!='PNG' or mask.size!=(341,114):
+                    raise DataError('The base-game strap PNG must be 341 × 114 pixels.')
     if note.get('atlas'):
         with Image.open(_image(note['atlas'],'prepared atlas'))as im:
             if im.size!=(1024,1024)or im.mode!='RGB':raise DataError('A prepared atlas must be a 1024×1024 RGB PNG')
@@ -213,8 +229,7 @@ def validate_project(project,base):
             scanner_colors.copy(n,rows[-1])
             validate_art(n)
             donor=n.get('tape_donor')or DONORS.get(value,'USD.10')
-            entry={'tag':'Object.Property.Denomination.'+donor}
-            if n.get('tape_color'):entry['color']=linear_color(n['tape_color'])
+            entry=tape_settings(n,donor)
             tapes[value]=entry
         pack={'schema_version':1,'id':p.get('id',''),'code':p.get('code',''),'native':p.get('native',False),'name':p.get('name',''),'symbol':p.get('symbol',''),'usd_rate':p.get('usd_rate',0),'tag':currency_tag(p),'denominations':rows,'pack_tapes':tapes,'fake_uv':'Textures/Fake.png'}
         if not rows and coins:
@@ -235,6 +250,13 @@ def linear_color(color):
         result[key]=v/12.92 if v<=.04045 else((v+.055)/1.055)**2.4
     return {**result,'A':1.0}
 
+def tape_settings(note, donor):
+    tape={'tag':'Object.Property.Denomination.'+donor}
+    for field,key in (('tape_color','color'),('tape_base_color','base_color')):
+        if note.get(field):
+            tape[key]=linear_color(note[field])
+    return tape
+
 def _paste(atlas,path,box):
     with Image.open(path)as im:
         im=ImageOps.exif_transpose(im).convert('RGB').resize((box[2]-box[0],box[3]-box[1]),Image.Resampling.LANCZOS)
@@ -252,12 +274,17 @@ def make_atlases(note,bc,uv):
                 for y in range(1,tile.height,4):draw.line((0,y,tile.width,y),fill='#9e9b8e')
                 atlas.paste(tile,box[:2])
         atlas.save(bc)
-    if note.get('ribbon_image'):
+    strap=strap_image(note)
+    if strap:
         with Image.open(bc)as source:atlas=source.convert('RGB')
-        with Image.open(note['ribbon_image'])as source:
-            image=ImageOps.exif_transpose(source).convert('RGBA')
-            paper=Image.new('RGBA',image.size,'white');paper.alpha_composite(image)
-            mask=ImageOps.grayscale(paper).convert('RGB').resize((RIBBON[2]-RIBBON[0],RIBBON[3]-RIBBON[1]),Image.Resampling.LANCZOS)
+        with Image.open(strap)as source:
+            if note.get('use_base_game_strap'):
+                mask=source.convert('RGB')
+                if mask.size!=(341,114):raise DataError('The base-game strap PNG must be 341 × 114 pixels.')
+            else:
+                image=ImageOps.exif_transpose(source).convert('RGBA')
+                paper=Image.new('RGBA',image.size,'white');paper.alpha_composite(image)
+                mask=ImageOps.grayscale(paper).convert('RGB').resize((RIBBON[2]-RIBBON[0],RIBBON[3]-RIBBON[1]),Image.Resampling.LANCZOS)
         atlas.paste(mask,RIBBON[:2]);atlas.save(bc)
     if note.get('no_uv',True)or note.get('keep_native_uv',False):Image.new('RGB',(1024,1024),'black').save(uv)
     elif note.get('uv_atlas'):shutil.copy2(note['uv_atlas'],uv)
@@ -343,14 +370,16 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
                 make_atlases(note,bc,uv)
                 row={'value':n,'tag':pack['tag']+'.'+str(n),'texture':'Textures/'+bc.name,'uv':'Textures/'+uv.name}
                 if note.get('collectible'):row['collectible']=True
-                if note.get('ribbon_image')or note.get('custom_ribbon'):row['custom_ribbon']=True
+                if note.get('use_base_game_strap'):row['use_base_game_strap']=True
+                elif note.get('ribbon_image')or note.get('custom_ribbon'):row['custom_ribbon']=True
                 if pack.get('native')and note.get('keep_native_uv'):row['keep_native_uv']=True
                 scanner_colors.copy(note,row)
                 pack['denominations'].append(row)
-                tape={'tag':'Object.Property.Denomination.'+(note.get('tape_donor')or DONORS.get(n,'USD.10'))}
-                if note.get('tape_color'):tape['color']=linear_color(note['tape_color'])
+                native_donor=p['code']+'.'+str(n) if (pack.get('native') and note.get('tape_base_color')
+                    and not note.get('tape_color') and n in native_currencies.CATALOG[p['code']]['values']) else None
+                tape=tape_settings(note,note.get('tape_donor')or native_donor or DONORS.get(n,'USD.10'))
                 if note.get('collectible'):row['tape']=tape
-                elif not pack.get('native')or note.get('tape_donor')or note.get('tape_color'):pack['pack_tapes'][n]=tape
+                elif not pack.get('native')or note.get('tape_donor')or 'color' in tape or 'base_color' in tape:pack['pack_tapes'][n]=tape
             Image.new('RGB',(1024,1024),'black').save(textures/'Fake_NoUV.png')
             pack['coins']=coin_assets.stage(pack,p,dest)
             import coin_roll_artwork
