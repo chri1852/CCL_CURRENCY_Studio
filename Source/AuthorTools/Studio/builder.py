@@ -30,6 +30,7 @@ FRONT=(8,6,1016,436);BACK=(8,446,1016,876)
 # SM_MoneyPack LOD0 ribbon UVs: wrapped U 627.25..967.5625, V 891..1004.
 RIBBON=(627,891,968,1005)
 DEFAULT_RIBBON_BASE='#F6EDBB'
+DEFAULT_STOCK_STRAP=Path(__file__).resolve().parent/'RibbonTemplate/BaseGameStrap.png'
 DONORS={5:'GBP.5',10:'USD.10',20:'USD.20',50:'USD.50',100:'USD.100'}
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -160,9 +161,9 @@ def strap_image(note):
     if not isinstance(note.get('use_base_game_strap',False),bool):
         raise DataError('Use base-game strap texture must be a boolean')
     if note.get('use_base_game_strap'):
-        if not note.get('base_game_strap_image'):
-            raise DataError('Choose the extracted base-game strap PNG in Pack ribbon.')
-        return note['base_game_strap_image']
+        path=note.get('base_game_strap_image') or str(DEFAULT_STOCK_STRAP)
+        if not Path(path).is_file():raise DataError('The bundled stock strap is missing. Extract the complete Studio distribution.')
+        return path
     return note.get('ribbon_image')
 
 def validate_art(note):

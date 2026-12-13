@@ -1,7 +1,5 @@
-# Validation — Currency Studio2.0.1 Beta
+# Validation — Studio2.0.2 Beta / Core0.14.1
 
-See validation-summary.json for focused source, compiled EXE and wrapped/flat
-ZIP/Folder export/import/install checks. All ten existing packs plus Core pass
-payload equality, manifests/native containers and dummy deployment. Runtime Lua
-and native pile chunks match2.0.0. No new game launch or Vortex UI deployment
-was performed; real game files/saves were unchanged. See NEXUS_REVIEW.md.
+Source, compiled standalone, bundled-mask and two isolated full39-mod game
+checks PASS. See validation-summary.json and RELEASE_NOTES.md for scope.
+Full quest/performance suites and antivirus certification are outside this check.

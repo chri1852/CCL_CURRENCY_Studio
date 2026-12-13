@@ -30,6 +30,7 @@ def main():
  command=[sys.executable,'-m','nuitka','--mode='+args.mode,'--msvc=latest','--enable-plugin=tk-inter','--windows-console-mode=disable','--assume-yes-for-downloads','--jobs='+str(args.jobs),'--output-filename=CurrencyStudio.exe','--output-dir='+str(out),'--report='+str(run/'compilation-report.xml'),'--user-package-configuration-file='+str(config),'--include-data-dir='+str(SOURCE/'Template')+'=Template','--include-data-dir='+str(SOURCE/'StoryTemplate')+'=StoryTemplate','--include-data-dir='+str(SOURCE/'FrameTemplate')+'=FrameTemplate','--include-data-files='+str(SOURCE.parent/'Bin/*LICENSE*')+'=Bin/','--nofollow-import-to=numpy,pandas,IPython,pytest,matplotlib','--company-name=Crazy Metal','--product-name=Currency Studio','--file-version='+version,'--product-version='+version]
  for script in sorted((ROOT/'Source/Scripts').glob('*.lua')):
   command.append('--include-data-files='+str(script)+'=FrameRuntime/'+script.name)
+ if (SOURCE/'RibbonTemplate').is_dir():command.append('--include-data-dir='+str(SOURCE/'RibbonTemplate')+'=RibbonTemplate')
  if (SOURCE/'CoinTemplate').is_dir():command.append('--include-data-dir='+str(SOURCE/'CoinTemplate')+'=CoinTemplate')
 
  if (SOURCE/'CoinRollTemplate').is_dir():command.append('--include-data-dir='+str(SOURCE/'CoinRollTemplate')+'=CoinRollTemplate')

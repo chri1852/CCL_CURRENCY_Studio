@@ -1,17 +1,10 @@
-# Nexus Mods source review — Currency Studio 2.0.1-beta
+# Nexus source review — Currency Studio 2.0.2-beta
 
 Creator: Crazy Metal with Codex/GPT.
+Exact source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v2.0.2-beta
+Core runtime: 0.14.1-beta. Python3.12/Nuitka4.3.4 standalone distribution.
 
-- Exact source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v2.0.1-beta
-- Application: 39 Python modules, Python3.12/Nuitka4.3.4.
-- Core runtime:0.14.0 Beta,20 readable Lua modules, unchanged since2.0.0.
-- Standalone ZIP:`CurrencyStudio-2.0.1-beta-Standalone.zip`.
-- ZIP SHA-256:`82c14d5f96693b165951a3c2c3f20205c96e3dbc9225d855fc9b077acc26d356`.
-- EXE SHA-256:`57fb78131800ec4a4d7a7eb76dc823347d0af1f202609dc29098d7b697648524`.
-- Core ZIP:`CurrencyFramework-Core-0.14.0-beta.zip`.
-- Core ZIP SHA-256:`19635ebcdd2dac963aea7ff145fe1bd01b443dbbf9432511ae214a156ea4b64a`.
-
-## Build the tagged source
+## Build from source
 
 ```powershell
 py -3.12 -m venv .venv
@@ -23,42 +16,26 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe -B Tools/test_review_exe.py --mode standalone
 ```
 
-README.md lists compiler requirements, pinned tool sources and licenses. The
-submitted EXE was built with --development, tested, and bound to these exact source
-and resource hashes. Tagged source builds can omit that flag. Compiler paths,
-timestamps and versions can change whole-EXE hashes; byte-identical rebuilding is
-not claimed. The source-only archive has no executables, user currency artwork,
-saves, release ZIPs or diagnostic outputs.
+README.md lists compiler requirements, tool sources and licenses. The submitted
+EXE was compiled using --development and bound to these exact source/resource
+hashes. The final tag can build without that flag. Whole-EXE byte-identical
+reproducibility is not claimed because compiler paths/timestamps may differ.
 
-## Packaging changes
+## Included changes and checks
 
-Modular game ZIPs now start with CashCleanerSimulator/. Manifests retain paths
-relative to the inner game directory. Studio normalizes both wrapped and flat
-ZIPs/folders before validation/installation. Internal editable bases remain flat.
-Unsafe paths, mixed roots and case-insensitive duplicates are rejected. See
-docs/MODULAR-PACKS.md and RELEASE_NOTES.md for manual/Vortex/Studio installation.
+See RELEASE_NOTES.md and validation-summary.json. PR9 palette fixes apply during
+startup, without per-pile Lua scans. Ribbon paper color defaults to #F6EDBB.
+The native atlas ribbon crop is an inspectable PNG in RibbonTemplate; Studio
+bundles it as ordinary data, not an embedded archive. Project input images are
+validated before use. Tests cover the real compiled stock-mask build, source
+and compiled package workflows, two full39-mod isolated game checks and clean
+exit. User game files/saves were not modified by these checks.
 
-## Verification performed
+## Distribution behavior
 
-Focused source and actual compiled EXE tests PASS. The EXE exports wrapped Core
-and Project Pack ZIPs/folders, builds legacy/custom/native packages, reopens native
-changes and installs into a dummy game. Tests verify exact Lua, artwork/UV/frames,
-96/96 defaults, one GUI process, local temporary files and operation without an
-external Python installation. Dedicated checks cover old flat archives, wrapped
-folders, Core reuse, editable bases and bad archive paths. All ten existing
-currency packs plus Core retain every logical payload byte after wrapping and
-pass manifest/native-container/co-extraction and dummy-install checks.
-
-No new game launch or Vortex application deployment was run for2.0.1. Runtime Lua
-hashes and uncompressed native pile chunks match2.0.0, whose retained isolated
-full39-mod game checks passed. Packaging tests leave real game files/saves unchanged.
-No full gameplay suite, performance benchmark or antivirus certification is claimed.
-
-## Inspectable application behavior
-
-One real top-level EXE with ordinary DLL/data files. No startup self-extraction or
-nested Core ZIP. Modules/resources remain under CashStudioData/App; settings,
-cache, temporary files and backups stay under CashStudioData. No updater, telemetry,
-credential collection, service or scheduled task is added. User-directed packaging
-invokes repak/retoc; install/cleanup targets Framework-owned files with backups.
-Imported Lua data is parsed as literal data. Publication scripts are not bundled.
+One top-level EXE, DLLs and CashStudioData/App resources. No startup archive
+self-extraction, nested Core ZIP, updater, telemetry, credentials, service or
+scheduled task. repak/retoc run for user-directed package builds. Installation
+and cleanup target Framework-owned files with backups. Imported Lua data is
+parsed as literal data. Source ZIP excludes binaries, user artwork and saves.
+No antivirus certification or broad gameplay-suite claim is made.

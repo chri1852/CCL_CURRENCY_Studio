@@ -17,7 +17,7 @@ from PIL import Image,ImageTk,ImageOps
 import custom_frame_generation
 from modular_exports import new_project_id
 import custom_frame_layout
-from builder import base_info,validate_project,composition_summary,pile_capacity,selected_base,selected_new,sha,MOD,FRONT,BACK,RIBBON,DEFAULT_RIBBON_BASE
+from builder import base_info,validate_project,composition_summary,pile_capacity,selected_base,selected_new,sha,MOD,FRONT,BACK,RIBBON,DEFAULT_RIBBON_BASE,DEFAULT_STOCK_STRAP
 from studio_version import VERSION,CREATOR
 import story_data,banknotes,pile_budget,coin_data
 from currency_data import currency_tag,currency_label
@@ -318,7 +318,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         strap_controls=ttk.Frame(ribbon);strap_controls.grid(row=3,column=1,sticky='w',pady=(6,0))
         ttk.Checkbutton(strap_controls,text='Use base-game strap texture',variable=self.use_base_game_strap,
                         command=self.toggle_stock_strap).pack(side='left')
-        self.stock_strap_browse=ttk.Button(strap_controls,text='Choose stock PNG…',command=self.choose_stock_strap,
+        self.stock_strap_browse=ttk.Button(strap_controls,text='Override PNG…',command=self.choose_stock_strap,
                                          style='Compact.TButton')
         ttk.Label(ribbon,text='Ribbon image (optional)',style='Muted.TLabel').grid(row=4,column=0,sticky='w',padx=(0,10),pady=(8,0))
         upload=ttk.Frame(ribbon);upload.grid(row=4,column=1,sticky='ew',pady=(8,0));upload.columnconfigure(0,weight=1)
@@ -1183,7 +1183,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
     def stock_strap_path(self):
         picked=self.vars['base_game_strap_image'].get()
         cached=workspace()/'StudioBaseCache'/'BaseGameStrap.png'
-        return picked or (str(cached) if cached.is_file() else '')
+        return picked or (str(cached) if cached.is_file() else str(DEFAULT_STOCK_STRAP))
 
     def effective_strap_path(self):
         return self.stock_strap_path() if self.use_base_game_strap.get() else self.vars['ribbon_image'].get()
@@ -1199,7 +1199,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.update_ribbon_preview()
 
     def choose_stock_strap(self):
-        path=filedialog.askopenfilename(title='Choose the extracted base-game strap PNG',filetypes=[('PNG image','*.png')],parent=self)
+        path=filedialog.askopenfilename(title='Override the bundled stock strap PNG',filetypes=[('PNG image','*.png')],parent=self)
         if path:
             self.vars['base_game_strap_image'].set(path)
             self.update_ribbon_preview()

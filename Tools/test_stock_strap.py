@@ -22,8 +22,9 @@ def main():
         ui.workspace = lambda: work
         cache = work / 'StudioBaseCache'
         cache.mkdir()
-        stock = cache / 'BaseGameStrap.png'
-        Image.new('RGBA', (341, 114), (238, 236, 222, 255)).save(stock)
+        stock = builder.DEFAULT_STOCK_STRAP
+        assert stock.is_file()
+        assert builder.strap_image({'use_base_game_strap':True}) == str(stock)
         custom = work / 'custom.png'
         Image.new('RGB', (341, 114), 'black').save(custom)
         art = work / 'bill.png'
