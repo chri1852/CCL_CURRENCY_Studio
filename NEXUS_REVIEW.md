@@ -1,8 +1,8 @@
-# Nexus source review — Currency Studio 2.0.2-beta
+# Nexus source review — Currency Studio 2.0.3-beta
 
 Creator: Crazy Metal with Codex/GPT.
-Exact source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v2.0.2-beta
-Core runtime: 0.14.1-beta. Python3.12/Nuitka4.3.4 standalone distribution.
+Exact source: https://github.com/ekibanu4/CCL_CURRENCY_Studio/tree/v2.0.3-beta
+Core runtime: 0.14.2-beta. Python3.12/Nuitka4.3.4 standalone distribution.
 
 ## Build from source
 
@@ -23,13 +23,15 @@ reproducibility is not claimed because compiler paths/timestamps may differ.
 
 ## Included changes and checks
 
-See RELEASE_NOTES.md and validation-summary.json. PR9 palette fixes apply during
-startup, without per-pile Lua scans. Ribbon paper color defaults to #F6EDBB.
-The native atlas ribbon crop is an inspectable PNG in RibbonTemplate; Studio
-bundles it as ordinary data, not an embedded archive. Project input images are
-validated before use. Tests cover the real compiled stock-mask build, source
-and compiled package workflows, two full39-mod isolated game checks and clean
-exit. User game files/saves were not modified by these checks.
+See RELEASE_NOTES.md and validation-summary.json. This release restores complete
+native Niagara pack-material bindings and uses renderer texture/color constants
+with immutable donor materials. Niagara owns per-component instances; no new
+per-pile Lua scans or bill-list traversal are introduced. Studio includes the
+updated Core for future builds and exports. Source/package, actual compiled
+standalone and dummy-install checks pass. Native probes retain all 39 installed
+mods and copied saves. Dirt/goo/ink render separately and exit cleanly; the clean
+control's first render-target picture remains inconclusive. The user confirmed
+dirt and ink in normal play. No broad gameplay-suite claim is made.
 
 ## Distribution behavior
 

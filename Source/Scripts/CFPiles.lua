@@ -33,11 +33,57 @@ local function material(world,d,donor,mode)
  if mode=='Pack'then require('CFVisuals').applyPackTape(world,m,d)end
  materialCache[key]=m;return m
 end
+-- UAssetAPI does not preserve FNiagaraVariableBase names/type handles in
+-- cloned renderer exports. Borrow the complete valid structs from a stock
+-- renderer in the same cooked system, before any actors create their MIDs.
+local function stockMaterialBindings(system)
+ local result={}
+ for i=1,system.EmitterHandles:GetArrayNum()do
+  local e=system.EmitterHandles[i].VersionedInstance.Emitter
+  if U.valid(e)then for v=1,e.VersionData:GetArrayNum()do
+   local renderers=e.VersionData[v].RendererProperties
+   for j=1,renderers:GetArrayNum()do local r=renderers[j]
+    if r.RendererVisibility<10000 and r:GetClass():GetFName():ToString()=='NiagaraMeshRendererProperties'then
+     local bindings=r.MaterialParameters.AttributeBindings
+     for n=1,bindings:GetArrayNum()do local b=bindings[n]
+      if b.NiagaraVariable.Name:ToString():sub(1,5)=='User.'then result[b.MaterialParameterName:ToString()]=b end
+     end
+    end
+   end
+  end end
+ end
+ return result
+end
+local function restoreMaterialBindings(renderer,stock)
+ local bindings=renderer.MaterialParameters.AttributeBindings
+ for i=1,bindings:GetArrayNum()do local binding=bindings[i]
+  local reference=assert(stock[binding.MaterialParameterName:ToString()],'Missing native pile material binding')
+  binding.NiagaraVariable=reference.NiagaraVariable
+  binding.ResolvedNiagaraVariable=reference.ResolvedNiagaraVariable
+  binding.NiagaraChildVariable=reference.NiagaraChildVariable
+  assert(binding.NiagaraVariable.Name:ToString()==reference.NiagaraVariable.Name:ToString(),'Pile material binding copy failed')
+ end
+end
+local function packRendererParameters(world,renderer,d)
+ -- Niagara owns the per-component MID. A shared MID in ExplicitMat makes
+ -- one pile's user-parameter updates change every other pile using that MID.
+ local reference=require('CFVisuals').material(world,d,'Pack',false)
+ local parameters=renderer.MaterialParameters
+ local textures,vectors={},{}
+ for _,name in ipairs({'Money BaseColor','MoneyFactoryMark'})do
+  textures[#textures+1]={MaterialParameterName=FName(name),Texture=reference:K2_GetTextureParameterValue(FName(name))}
+ end
+ for _,name in ipairs({'TapeColorA','TapeColorB'})do
+  vectors[#vectors+1]={MaterialParameterName=FName(name),Value=reference:K2_GetVectorParameterValue(FName(name))}
+ end
+ parameters.TextureParameters=textures;parameters.VectorParameters=vectors
+end
 local function extend(world,path,mode)
  local system=require('CFPileLibrary').select(mode,P.palette);local count=0;local visited={}
  if mode=='Bill'then
   require('CFMeshArray').install(world,system,R,material,P.palette);P.systems[mode]=system;return
  end
+ local stockBindings=mode=='Pack'and stockMaterialBindings(system)or nil
  for i=1,system.EmitterHandles:GetArrayNum()do
   local emitter=system.EmitterHandles[i].VersionedInstance.Emitter
   if U.valid(emitter)then
@@ -68,12 +114,13 @@ local function extend(world,path,mode)
       end
      end
      if d and mesh then
+      if stockBindings then restoreMaterialBindings(renderer,stockBindings);packRendererParameters(world,renderer,d)end
       renderer.RendererVisibility=d.pileIndex
       A.retain(renderer)
       for slot=1,renderer.OverrideMaterials:GetArrayNum()do
        local donor=renderer.OverrideMaterials[slot].ExplicitMat
        assert(U.valid(donor),'Pile renderer has no material donor')
-       renderer.OverrideMaterials[slot].ExplicitMat=material(world,d,donor,mode)
+       if mode~='Pack'then renderer.OverrideMaterials[slot].ExplicitMat=material(world,d,donor,mode)end
       end
       count=count+1
       P.renderers[#P.renderers+1]={renderer=renderer,denomination=d,mode=mode,system=system}

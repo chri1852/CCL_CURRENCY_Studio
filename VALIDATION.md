@@ -1,5 +1,7 @@
-# Validation — Studio2.0.2 Beta / Core0.14.1
+# Validation — Studio 2.0.3 Beta / Core 0.14.2
 
-Source, compiled standalone, bundled-mask and two isolated full39-mod game
-checks PASS. See validation-summary.json and RELEASE_NOTES.md for scope.
-Full quest/performance suites and antivirus certification are outside this check.
+Focused Lua, source, compiled standalone/package and dummy-install checks PASS.
+Native contamination checks used all 39 installed mods and copied saves; clean exit 0.
+User confirmed dirt and ink in normal play. Clean first-capture visual control
+remains inconclusive. See validation-summary.json and RELEASE_NOTES.md.
+No full gameplay/performance suite or antivirus certification is claimed.
