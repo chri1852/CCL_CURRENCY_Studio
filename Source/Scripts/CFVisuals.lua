@@ -6,6 +6,8 @@ local topFields={denomination='TopDenomination',rare='TopRare',material='TopMate
 local bottomFields={denomination='BottomDenomination',rare='BottomRare',material='BottomMaterial',fake='BottomFake'}
 local billFields={denomination='BillDenomination',rare='BillRare',material='TopMaterial',fake='BillFake'}
 local packSides={topFields,bottomFields}
+-- sRGB #F6EDBB converted to Unreal's linear color space.
+local defaultTapeBase={R=0.9215818562772946,G=0.846873231509858,B=0.4969329950608704,A=1}
 local function native(world,tag,mode,fake,rare)
  resolving=resolving+1
  local ok,result=pcall(function()
@@ -30,7 +32,10 @@ function V.material(world,d,mode,fake)
  if d.keep_native_uv and d.native_existing and not fake then
   if mode~='Bill'then m:SetTextureParameterValue(FName('MoneyFactoryMark'),V.material(world,d,'Bill',false):K2_GetTextureParameterValue(FName('MoneyFactoryMark')))end
  else m:SetTextureParameterValue(FName('MoneyFactoryMark'),A.texture(world,d.pack.root..'/'..(fake and d.pack.fake_uv or d.uv)))end
- if mode=='Pack'and d.pack_tape_color then m:SetVectorParameterValue(FName('TapeColorB'),d.pack_tape_color)end
+ if mode=='Pack'then
+  m:SetVectorParameterValue(FName('TapeColorA'),d.pack_tape_base_color or defaultTapeBase)
+  if d.pack_tape_color then m:SetVectorParameterValue(FName('TapeColorB'),d.pack_tape_color)end
+ end
  V.cache[key]=m;return m
 end
 function V.applyPackTape(world,m,d)

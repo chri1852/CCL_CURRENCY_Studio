@@ -1,4 +1,5 @@
 """Windows desktop currency editor. Run with Python 3.10+ and Pillow."""
+import re
 import copy,json,os,queue,shutil,sys,threading,tempfile,hashlib,io,zipfile
 from pathlib import Path
 from ui_widgets import widget_under_pointer
@@ -16,7 +17,7 @@ from PIL import Image,ImageTk,ImageOps
 import custom_frame_generation
 from modular_exports import new_project_id
 import custom_frame_layout
-from builder import base_info,validate_project,composition_summary,pile_capacity,selected_base,selected_new,sha,MOD,FRONT,BACK,RIBBON
+from builder import base_info,validate_project,composition_summary,pile_capacity,selected_base,selected_new,sha,MOD,FRONT,BACK,RIBBON,DEFAULT_RIBBON_BASE
 from studio_version import VERSION,CREATOR
 import story_data,banknotes,pile_budget,coin_data
 from currency_data import currency_tag,currency_label
@@ -114,9 +115,10 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         super().__init__()
         self.title('Currency Studio · Cash Cleaner Simulator');self.geometry('1280x900');self.minsize(1120,790)
         self.configure(bg='#eef3f5');self.currencies=[];self.current=None;self.note_index=None;self.base=None;self.base_selection={};self.story_choices={};self.story_widgets={};self.loaded_base_path=None;self.events=queue.Queue();self.photos=[];self.composition_photos=[];self.composition_rows={}
-        self.vars={k:tk.StringVar()for k in('id','code','series','name','symbol','icon_image','usd_rate','value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_donor','tape_color','ribbon_image','scanner_band','scanner_background','credits')}
+        self.vars={k:tk.StringVar()for k in('id','code','series','name','symbol','icon_image','usd_rate','value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_donor','tape_color','tape_base_color','ribbon_image','base_game_strap_image','scanner_band','scanner_background','credits')}
         self.base_edits={};self.editing_base=None;self.identity_entries={};self.frame_sets={};self.frame_preview_members={}
         self.collectible=tk.BooleanVar(value=False)
+        self.use_base_game_strap=tk.BooleanVar(value=False)
         self.is_vertical={side:tk.BooleanVar(value=False) for side in FACE_SETTINGS}
         self.no_uv=tk.BooleanVar(value=True);self.base_path=tk.StringVar();self.output=tk.StringVar(value=str(workspace()/'StudioBuilds'));self.release=tk.StringVar(value='CurrencyFramework-Custom');self.status=tk.StringVar(value="Add a currency or open a saved project.");self.counts=tk.StringVar(value='')
         self.base_display=tk.StringVar();self.base_path.trace_add('write',self.update_base_display)
@@ -299,7 +301,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         ribbon=ttk.Frame(settings_inner);self.ribbon_controls=ribbon;ribbon.grid(row=0,column=2,sticky='nw');ribbon.rowconfigure((0,1),minsize=34)
         self.ribbon_label=ttk.Label(ribbon,text="Pack ribbon",style='Muted.TLabel');self.ribbon_label.grid(row=0,column=0,sticky='w',padx=(0,10))
         self.donor=ttk.Combobox(ribbon,textvariable=self.vars['tape_donor'],values=("Auto",'GBP.5','USD.10','USD.20','USD.50','USD.100'),state='readonly',width=14);self.donor.grid(row=0,column=1,sticky='w')
-        self.ribbon_color_label=ttk.Label(ribbon,text='Color',style='Muted.TLabel');self.ribbon_color_label.grid(row=1,column=0,sticky='w',padx=(0,10),pady=(4,0))
+        self.ribbon_color_label=ttk.Label(ribbon,text='Stripe color',style='Muted.TLabel');self.ribbon_color_label.grid(row=1,column=0,sticky='w',padx=(0,10),pady=(4,0))
         color=ttk.Frame(ribbon);color.grid(row=1,column=1,sticky='w',pady=(4,0));self.ribbon_color_controls=color
         self.ribbon_swatch=tk.Canvas(color,width=24,height=26,bg='#e3ebee',highlightthickness=1,highlightbackground='#cbd8df',cursor='hand2');self.ribbon_swatch.grid(row=0,column=0,padx=(0,6));self.ribbon_swatch_mark=self.ribbon_swatch.create_text(12,13,text='A',fill='#637b87');self.ribbon_swatch.bind('<Button-1>',lambda event:self.choose_color())
         hex_field=ttk.Frame(color);hex_field.grid(row=0,column=1,sticky='ns',padx=(0,6))
@@ -308,21 +310,32 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.ribbon_color_hint.bind('<Button-1>',lambda event:self.ribbon_color_entry.focus_set());self.ribbon_color_entry.bind('<FocusIn>',lambda event:self.ribbon_color_hint.place_forget());self.ribbon_color_entry.bind('<FocusOut>',self.update_note_details)
         self.choose_ribbon_color_button=ttk.Button(color,text="Choose…",command=self.choose_color,style='Compact.TButton');self.choose_ribbon_color_button.grid(row=0,column=2,padx=(0,6))
         self.reset_ribbon_color_button=ttk.Button(color,text="Game color",command=lambda:self.vars['tape_color'].set(''),style='Compact.TButton');self.reset_ribbon_color_button.grid(row=0,column=3)
-        ttk.Label(ribbon,text='Ribbon image (optional)',style='Muted.TLabel').grid(row=2,column=0,sticky='w',padx=(0,10),pady=(8,0))
-        upload=ttk.Frame(ribbon);upload.grid(row=2,column=1,sticky='ew',pady=(8,0));upload.columnconfigure(0,weight=1)
+        ttk.Label(ribbon,text='Base color',style='Muted.TLabel').grid(row=2,column=0,sticky='w',padx=(0,10),pady=(4,0))
+        base_color=ttk.Frame(ribbon);base_color.grid(row=2,column=1,sticky='w',pady=(4,0))
+        ttk.Entry(base_color,textvariable=self.vars['tape_base_color'],width=9).pack(side='left')
+        ttk.Button(base_color,text='Choose…',command=lambda:self.choose_color('tape_base_color'),style='Compact.TButton').pack(side='left',padx=6)
+        ttk.Button(base_color,text='Use '+DEFAULT_RIBBON_BASE,command=lambda:self.vars['tape_base_color'].set(''),style='Compact.TButton').pack(side='left')
+        strap_controls=ttk.Frame(ribbon);strap_controls.grid(row=3,column=1,sticky='w',pady=(6,0))
+        ttk.Checkbutton(strap_controls,text='Use base-game strap texture',variable=self.use_base_game_strap,
+                        command=self.toggle_stock_strap).pack(side='left')
+        self.stock_strap_browse=ttk.Button(strap_controls,text='Choose stock PNG…',command=self.choose_stock_strap,
+                                         style='Compact.TButton')
+        ttk.Label(ribbon,text='Ribbon image (optional)',style='Muted.TLabel').grid(row=4,column=0,sticky='w',padx=(0,10),pady=(8,0))
+        upload=ttk.Frame(ribbon);upload.grid(row=4,column=1,sticky='ew',pady=(8,0));upload.columnconfigure(0,weight=1)
         ttk.Entry(upload,textvariable=self.vars['ribbon_image'],width=18).grid(row=0,column=0,sticky='ew')
         ttk.Button(upload,text='Browse…',style='Compact.TButton',command=self.choose_ribbon_image).grid(row=0,column=1,padx=6)
         ttk.Button(upload,text='Clear',style='Compact.TButton',command=self.clear_ribbon_image).grid(row=0,column=2)
-        ttk.Label(ribbon,text='341 × 114 px · 3:1 · Grayscale mask; game applies ribbon colors',style='Muted.TLabel',wraplength=340).grid(row=3,column=1,sticky='w',pady=4)
-        self.ribbon_preview=tk.Label(ribbon,bg='#e0e9ed',text='No custom ribbon image',cursor='hand2');self.ribbon_preview.grid(row=4,column=1,sticky='w')
+        ttk.Label(ribbon,text='341 × 114 px · 3:1 · Grayscale mask; game applies ribbon colors',style='Muted.TLabel',wraplength=340).grid(row=5,column=1,sticky='w',pady=4)
+        self.ribbon_preview=tk.Label(ribbon,bg='#e0e9ed',text='No custom ribbon image',cursor='hand2');self.ribbon_preview.grid(row=6,column=1,sticky='w')
         self.ribbon_preview.bind('<Button-1>',lambda event:self.open_ribbon_image())
-        ttk.Label(ribbon,text='Scanner band color',style='Muted.TLabel').grid(row=5,column=0,sticky='w',pady=(8,0))
-        scanner_colors.field(ribbon,self.vars['scanner_band'],'Scanner band color').grid(row=5,column=1,sticky='w',pady=(8,0))
-        ttk.Label(ribbon,text='Scanner background color',style='Muted.TLabel').grid(row=6,column=0,sticky='w',pady=(4,0))
-        scanner_colors.field(ribbon,self.vars['scanner_background'],'Scanner background color').grid(row=6,column=1,sticky='w',pady=(4,0))
+        ttk.Label(ribbon,text='Scanner band color',style='Muted.TLabel').grid(row=7,column=0,sticky='w',pady=(8,0))
+        scanner_colors.field(ribbon,self.vars['scanner_band'],'Scanner band color').grid(row=7,column=1,sticky='w',pady=(8,0))
+        ttk.Label(ribbon,text='Scanner background color',style='Muted.TLabel').grid(row=8,column=0,sticky='w',pady=(4,0))
+        scanner_colors.field(ribbon,self.vars['scanner_background'],'Scanner background color').grid(row=8,column=1,sticky='w',pady=(4,0))
         self.scanner_default_hint=tk.StringVar()
-        ttk.Label(ribbon,textvariable=self.scanner_default_hint,style='Muted.TLabel',wraplength=340).grid(row=7,column=1,sticky='w',pady=(4,0))
-        self.vars['ribbon_image'].trace_add('write',self.update_ribbon_preview)
+        ttk.Label(ribbon,textvariable=self.scanner_default_hint,style='Muted.TLabel',wraplength=340).grid(row=9,column=1,sticky='w',pady=(4,0))
+        for key in ('ribbon_image','base_game_strap_image'):
+            self.vars[key].trace_add('write',self.update_ribbon_preview)
         artwork=ttk.Frame(editor);artwork.grid(row=1,column=0,columnspan=4,sticky='ew',pady=(8,4));artwork.columnconfigure((0,1),weight=1,uniform='artwork')
         self.artwork_cards={};self.artwork_entries={};self.note_previews={}
         for key,title,row,column,box in ARTWORK_SIDES:
@@ -493,12 +506,19 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                             for side,box in(('front',FRONT),('back',BACK)):
                                 crop=cache/(banknotes.stem(d['value'],d.get('collectible',False))+'_'+key+'_'+side+'.png');im.crop(box).save(crop);note[('uv_'if key=='uv_atlas'else'')+side]=str(crop)
                     tape=d.get('tape',{})if d.get('collectible')else original.get('pack_tapes',{}).get(d['value'],{})
-                    if d.get('custom_ribbon'):
-                        with Image.open(io.BytesIO(z.read(MOD+'/CurrencyPacks/'+original['id']+'/'+d['texture'])))as im:
-                            crop=cache/(banknotes.stem(d['value'],d.get('collectible',False))+'_ribbon.png');im.crop(RIBBON).save(crop);note['ribbon_image']=str(crop)
+                    if d.get('use_base_game_strap') or d.get('custom_ribbon'):
+                        stock=d.get('use_base_game_strap',False)
+                        field='base_game_strap_image' if stock else 'ribbon_image'
+                        note['use_base_game_strap']=stock
+                        with Image.open(note['atlas']) as image:
+                            crop=cache/(banknotes.stem(d['value'],d.get('collectible',False))+'_'+field+'.png')
+                            image.crop(RIBBON).save(crop)
+                            note[field]=str(crop)
                     scanner_colors.copy(d,note)
                     note['tape_donor']=tape.get('tag','').split('Denomination.')[-1]
-                    note['tape_color']=base_edit.ribbon_hex(tape['color'])if'color'in tape else'';p['notes'].append(note)
+                    note['tape_color']=base_edit.ribbon_hex(tape['color']) if 'color' in tape else ''
+                    note['tape_base_color']=base_edit.ribbon_hex(tape['base_color']) if 'base_color' in tape else ''
+                    p['notes'].append(note)
                 if 'collection_frame' in p:
                     custom_frame_layout.import_layouts(p, z, MOD+'/CurrencyPacks/'+id+'/CollectionFrames')
             custom_frame_generation.migrate_currency(p, self.frame_sets)
@@ -1071,10 +1091,11 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.update_native_controls()
     def clear_note(self):
         self.scanner_default_hint.set('')
+        self.use_base_game_strap.set(False)
         self.value_entry.state(['!disabled'])
         self.collectible.set(False);self.collectible_toggle.state(['!disabled'])
         for vertical in self.is_vertical.values():vertical.set(False)
-        for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','ribbon_image','scanner_band','scanner_background'):self.vars[key].set('')
+        for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','tape_base_color','ribbon_image','base_game_strap_image','scanner_band','scanner_background'):self.vars[key].set('')
         self.vars['tape_donor'].set("Auto");self.no_uv.set(True);self.keep_native_uv.set(False);self.preview()
     def add_note(self):
         if self.editing_currency()is None:self.add_currency()
@@ -1096,7 +1117,10 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         if p is None or self.note_index is None:return
         n=p['notes'][self.note_index]
         previous=banknotes.key(n,currency_tag(p))
-        for key in('front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','ribbon_image'):n[key]=self.vars[key].get().strip()
+        for key in('front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','tape_base_color','ribbon_image','base_game_strap_image'):n[key]=self.vars[key].get().strip()
+        n['use_base_game_strap']=self.use_base_game_strap.get()
+        if n['use_base_game_strap']:
+            n['base_game_strap_image']=self.stock_strap_path()
         scanner_colors.store_note(n,p['notes'],self.vars['scanner_band'].get().strip(),self.vars['scanner_background'].get().strip())
         try:n['value']=n['value']if n.get('base_tag')else int(self.vars['value'].get())
         except ValueError:n['value']=0
@@ -1111,11 +1135,12 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         n['keep_native_uv']=bool(p.get('native')and n['value']in CATALOG[p['code']]['values']and self.keep_native_uv.get()and not n['no_uv'])
     def show_note(self,index):
         self.note_index=index;n=self.editing_currency()['notes'][index]
+        self.use_base_game_strap.set(n.get('use_base_game_strap',False))
         self.value_entry.state(['disabled']if n.get('base_tag')else['!disabled'])
         self.collectible.set(n.get('collectible',False));self.collectible_toggle.state(['disabled']if n.get('base_tag')else['!disabled'])
         for side,settings in FACE_SETTINGS.items():
             self.is_vertical[side].set(n.get(settings,{}).get('isVertical',False))
-        for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','ribbon_image'):self.vars[key].set(str(n.get(key,'')))
+        for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','tape_base_color','ribbon_image','base_game_strap_image'):self.vars[key].set(str(n.get(key,'')))
         colors=scanner_colors.note_colors(n,self.editing_currency()['notes'])
         self.vars['scanner_band'].set(colors.get('border',''))
         self.vars['scanner_background'].set(colors.get('background',''))
@@ -1148,9 +1173,37 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             with Image.open(path)as image:self.icon_photo=ImageTk.PhotoImage(image.resize((55,55),Image.Resampling.LANCZOS))
             self.icon_preview.configure(image=self.icon_photo,text='')
         except Exception:self.icon_preview.configure(image='',text='Icon preview')
-    def choose_color(self):
-        result=colorchooser.askcolor(color=self.vars['tape_color'].get()or'#65ad80',title="Ribbon stripe color",parent=self)
-        if result[1]:self.vars['tape_color'].set(result[1])
+    def choose_color(self, field='tape_color'):
+        is_base=field=='tape_base_color'
+        color=self.vars[field].get()
+        if not re.fullmatch(r'#[0-9a-fA-F]{6}',color):
+            color=DEFAULT_RIBBON_BASE if is_base else '#65ad80'
+        _, selected=colorchooser.askcolor(color=color,title='Ribbon base color' if is_base else 'Ribbon stripe color',parent=self)
+        if selected:self.vars[field].set(selected)
+    def stock_strap_path(self):
+        picked=self.vars['base_game_strap_image'].get()
+        cached=workspace()/'StudioBaseCache'/'BaseGameStrap.png'
+        return picked or (str(cached) if cached.is_file() else '')
+
+    def effective_strap_path(self):
+        return self.stock_strap_path() if self.use_base_game_strap.get() else self.vars['ribbon_image'].get()
+
+    def toggle_stock_strap(self):
+        if not self.use_base_game_strap.get():
+            currency=self.editing_currency()
+            if (currency and self.note_index is not None
+                    and currency['notes'][self.note_index].get('base_tag')
+                    and currency['notes'][self.note_index].get('use_base_game_strap')
+                    and self.vars['front'].get() and self.vars['back'].get()):
+                self.vars['atlas'].set('')
+        self.update_ribbon_preview()
+
+    def choose_stock_strap(self):
+        path=filedialog.askopenfilename(title='Choose the extracted base-game strap PNG',filetypes=[('PNG image','*.png')],parent=self)
+        if path:
+            self.vars['base_game_strap_image'].set(path)
+            self.update_ribbon_preview()
+
     def choose_ribbon_image(self):
         path=filedialog.askopenfilename(title='Optional ribbon mask · 341 × 114 px · PNG',filetypes=[('PNG image','*.png')],parent=self)
         if path:self.vars['ribbon_image'].set(path)
@@ -1159,13 +1212,16 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         if self.vars['front'].get()and self.vars['back'].get():self.vars['atlas'].set('')
     def update_ribbon_preview(self,*args):
         if not hasattr(self,'ribbon_preview'):return
-        path=self.vars['ribbon_image'].get()
+        stock=self.use_base_game_strap.get()
+        path=self.effective_strap_path()
+        if stock:self.stock_strap_browse.pack(side='left',padx=6)
+        else:self.stock_strap_browse.pack_forget()
         try:
             with Image.open(path)as raw:image=ImageOps.grayscale(ImageOps.exif_transpose(raw)).convert('RGB')
             image.thumbnail((240,80));self.ribbon_photo=ImageTk.PhotoImage(image);self.ribbon_preview.configure(image=self.ribbon_photo,text='')
-        except (OSError,ValueError):self.ribbon_photo=None;self.ribbon_preview.configure(image='',text='Image unavailable'if path else'No custom ribbon image')
+        except (OSError,ValueError):self.ribbon_photo=None;self.ribbon_preview.configure(image='',text='Image unavailable' if path else 'Choose the stock PNG' if stock else 'No custom ribbon image')
     def open_ribbon_image(self):
-        path=self.vars['ribbon_image'].get()
+        path=self.effective_strap_path()
         if path:
             with Image.open(path)as image:ArtworkViewer(self,ImageOps.grayscale(image).convert('RGB'),'Ribbon mask')
     def import_atlases(self):
@@ -1188,6 +1244,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
             else:self.ribbon_color_hint.place_forget()
 
     def preview(self):
+        self.update_ribbon_preview()
         if self._preview_job is not None:self.after_cancel(self._preview_job);self._preview_job=None
         self.update_note_details()
         self.photos=[];self.note_images={}
@@ -1222,7 +1279,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                 for note in currency['notes']:
                     for settings in FACE_SETTINGS.values():
                         note.setdefault(settings,{}).setdefault('isVertical',False)
-                    for key in('front','back','uv_front','uv_back','atlas','uv_atlas','ribbon_image'):
+                    for key in('front','back','uv_front','uv_back','atlas','uv_atlas','ribbon_image','base_game_strap_image'):
                         if note.get(key)and Path(note[key]).is_file():
                             src=Path(note[key]);dest=assets/(sha(src)[:20]+src.suffix.lower())
                             if src.resolve()!=dest.resolve():shutil.copy2(src,dest)

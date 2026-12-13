@@ -17,7 +17,7 @@ def load_project(name):
   scanner_colors.migrate(currency)
   if currency.get('icon_image')and not Path(currency['icon_image']).is_absolute():currency['icon_image']=str((path.parent/currency['icon_image']).resolve())
   for note in currency['notes']:
-   for key in('front','back','uv_front','uv_back','atlas','uv_atlas','ribbon_image'):
+   for key in('front','back','uv_front','uv_back','atlas','uv_atlas','ribbon_image','base_game_strap_image'):
     if note.get(key)and not Path(note[key]).is_absolute():note[key]=str((path.parent/note[key]).resolve())
  resolve_paths(p,path.parent)
  import coin_artwork

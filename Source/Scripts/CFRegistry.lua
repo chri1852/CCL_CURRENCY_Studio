@@ -50,8 +50,11 @@ function R.load(root,projectRows)
    local tape=d.tape or(p.pack_tapes and p.pack_tapes[d.value])
    if tape then
     assert(type(tape.tag)=='string'and(p.native or not tape.tag:find('^'..p.tag:gsub('%.','%%.')..'%.')),'Tape donor must be a native denomination')
-    d.pack_tape_tag=tape.tag;d.pack_tape_color=tape.color
-    if tape.color then for _,channel in ipairs({'R','G','B','A'})do local value=tape.color[channel];assert(type(value)=='number'and value>=0 and value<=1,'Invalid tape colour channel')end end
+    d.pack_tape_tag=tape.tag;d.pack_tape_color=tape.color;d.pack_tape_base_color=tape.base_color
+    for _,key in ipairs({'color','base_color'})do
+     local color=tape[key]
+     if color then for _,channel in ipairs({'R','G','B','A'})do local value=color[channel];assert(type(value)=='number'and value>=0 and value<=1,'Invalid tape colour channel')end end
+    end
    end
    for _,path in ipairs({d.texture,d.uv})do
     assert(not path:find('..',1,true)and not path:match('^[/\\]')and not path:find(':',1,true),'Unsafe texture path')

@@ -122,6 +122,7 @@ def validate_pack(pack):
         n=d.get('value');tag=d.get('tag','')
         rare=d.get('collectible',False)
         if type(rare)is not bool:raise DataError('Collectible must be true or false')
+        if type(d.get('use_base_game_strap',False)) is not bool:raise DataError('Invalid base-game strap flag')
         if isinstance(n,bool)or not isinstance(n,int)or n<1 or n>2147483647 or(n,rare)<=previous:raise DataError('Use one regular and one collectible version per value, sorted by denomination and rarity')
         if not tag.startswith(root+'.')or(tag,rare)in seen:raise DataError("Invalid or duplicate banknote identity "+tag)
         previous=(n,rare);seen.add((tag,rare))
@@ -135,9 +136,12 @@ def validate_pack(pack):
     for entry in list(tapes.values())+[d['tape']for d in rows if 'tape'in d]:
         tag=entry.get('tag','')
         if not re.fullmatch(r'Object\.Property\.Denomination\.(USD|EUR|JPY|GBP)\.[0-9]+',tag):raise DataError("Choose a native game denomination as the ribbon donor")
-        if 'color'in entry:
+        for field in ('color','base_color'):
+            if field not in entry:continue
+            color=entry[field]
+            if not isinstance(color,dict):raise DataError("Invalid ribbon color")
             for c in('R','G','B','A'):
-                v=entry['color'].get(c)
+                v=color.get(c)
                 if not isinstance(v,(int,float))or not math.isfinite(v)or not 0<=v<=1:raise DataError("Invalid ribbon color")
     return pack
 
@@ -165,10 +169,12 @@ def dump_pack(p):
         if d.get('tape'):
             from story_data import lua
             tape+=',tape='+lua(d['tape'])
-        rows.append('  {tag='+quote(d['tag'])+',value='+str(d['value'])+',texture='+quote(d['texture'])+',uv='+quote(d['uv'])+(',collectible=true'if d.get('collectible')else'')+tape+(',keep_native_uv=true'if d.get('keep_native_uv')else'')+(',custom_ribbon=true'if d.get('custom_ribbon')else'')+'},')
+        flags=''.join(','+key+'=true' for key in ('keep_native_uv','custom_ribbon','use_base_game_strap') if d.get(key))
+        rows.append('  {tag='+quote(d['tag'])+',value='+str(d['value'])+',texture='+quote(d['texture'])+',uv='+quote(d['uv'])+(',collectible=true'if d.get('collectible')else'')+tape+flags+'},')
     rows+=[' },',' pack_tapes = {']
     for n,t in p.get('pack_tapes',{}).items():
-        color=',color={'+','.join(c+'='+repr(t['color'][c])for c in('R','G','B','A'))+'}'if 'color'in t else''
+        color=''.join(','+field+'={'+','.join(c+'='+repr(t[field][c])for c in('R','G','B','A'))+'}'
+                      for field in ('color','base_color') if field in t)
         rows.append('  ['+str(n)+']={tag='+quote(t['tag'])+color+'},')
     rows+=[' },',' fake_uv = '+quote(p['fake_uv'])+',']
     if p.get('coins'):
