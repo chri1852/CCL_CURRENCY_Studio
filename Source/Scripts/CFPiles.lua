@@ -1,5 +1,27 @@
 local U=require('CFUtil');local A=require('CFAssets');local R=require('CFRegistry')
 local P={systems={},renderers={},suppressed=0};local materialCache={}
+local function materialTag(material)
+ if not U.valid(material)then return end
+ local name=material:GetFName():ToString()
+ local code,value=name:match('^MI_MoneyBill_(%u%u%u)(%d+)$')
+ if not code then code,value=name:match('^MI_MoneyPack_(%u%u%u)(%d+)$')end
+ if code then return 'Object.Property.Denomination.'..code..'.'..tonumber(value) end
+end
+local function stockTag(renderer)
+ for i=1,renderer.OverrideMaterials:GetArrayNum()do
+  local tag=materialTag(renderer.OverrideMaterials[i].ExplicitMat)
+  if tag then return tag end
+ end
+ for i=1,renderer.meshes:GetArrayNum()do
+  local mesh=renderer.meshes[i].Mesh
+  if U.valid(mesh) then
+   for j=1,mesh.StaticMaterials:GetArrayNum()do
+    local tag=materialTag(mesh.StaticMaterials[j].MaterialInterface)
+    if tag then return tag end
+   end
+  end
+ end
+end
 local function material(world,d,donor,mode)
  local key=donor:GetFullName()..'/'..d.tag..'/'..mode
  if U.valid(materialCache[key])then return materialCache[key]end
@@ -14,7 +36,7 @@ end
 local function extend(world,path,mode)
  local system=require('CFPileLibrary').select(mode,P.palette);local count=0;local visited={}
  if mode=='Bill'then
-  require('CFMeshArray').install(world,system,R,material);P.systems[mode]=system;return
+  require('CFMeshArray').install(world,system,R,material,P.palette);P.systems[mode]=system;return
  end
  for i=1,system.EmitterHandles:GetArrayNum()do
   local emitter=system.EmitterHandles[i].VersionedInstance.Emitter
@@ -32,13 +54,18 @@ local function extend(world,path,mode)
      -- intact. Native pile palettes are per denomination, not per rarity.
      if d and d.collectible and d.native_existing then d=nil end
      local mesh=renderer:GetClass():GetFName():ToString()=='NiagaraMeshRendererProperties'
-     if mesh and slot<=0 and P.replaced[renderer.RendererVisibility]then
-      -- A stock reskin shares its native tag/index. Only its decorated renderer
-      -- may draw; leaving the original enabled renders the same bills twice.
-      -- Leave renderer topology/enabled flags intact: this cooked system's
-      -- compiled layout assumes them. An unused visibility ID suppresses only
-      -- this donor draw, also avoiding collisions with baked New Banknotes slots.
-      renderer.RendererVisibility=20000+renderer.RendererVisibility;P.suppressed=P.suppressed+1
+     if mesh and slot<=0 then
+      -- Cooked stock renderers carry the old indices. Resolve their materials'
+      -- denominations against the same palette used for the authored renderers.
+      local visibility=renderer.RendererVisibility
+      local tag=stockTag(renderer)
+      local index=visibility
+      if tag then index=P.palette[tag]end
+      if index==nil or P.replaced[index]then
+       renderer.RendererVisibility=20000+visibility;P.suppressed=P.suppressed+1
+      else
+       renderer.RendererVisibility=index
+      end
      end
      if d and mesh then
       renderer.RendererVisibility=d.pileIndex
