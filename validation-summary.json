@@ -1,7 +1,7 @@
 {
-  "version": "2.0.2-beta",
-  "runtime_version": "0.14.1-beta",
-  "validation_date": "2026-12-13",
+  "version": "2.0.3-beta",
+  "runtime_version": "0.14.2-beta",
+  "validation_date": "2026-12-14",
   "source_tests": "PASS",
   "compiled_tests": {
     "result": "PASS",
@@ -24,38 +24,10 @@
     "core_budget_96": true,
     "vortex_game_root_wrapper": true
   },
-  "bundled_mask": {
-    "result": "PASS",
-    "compiled": true,
-    "no_external_mask_path": true,
-    "bundled_mask_pixels_match": true,
-    "exe_sha256": "67f02c4d083fb4b03fd8dd574e762ffbd7bbfa651b7b47e7391e3ae7c4e0703d"
-  },
-  "native_runs": [
-    {
-      "fixture": "authored USD10",
-      "result": "PASS",
-      "installed_mods": 39,
-      "bill_identities": 64,
-      "piles": 4,
-      "bills_per_pile": 200,
-      "usd1_usd2_usd10_uah_artwork": "PASS",
-      "ribbon_colors": "PASS",
-      "clean_exit_code": 0
-    },
-    {
-      "fixture": "vanilla USD10",
-      "result": "PASS",
-      "installed_mods": 39,
-      "bill_identities": 63,
-      "piles": 4,
-      "bills_per_pile": 200,
-      "usd1_usd2_usd10_uah_artwork": "PASS",
-      "ribbon_colors": "PASS",
-      "clean_exit_code": 0
-    }
-  ],
   "all_installed_mods": 39,
-  "game_and_saves_preserved": true,
-  "full_game_suite_run": false
+  "native_checks": "Restored perfect 100-bill UAH pack piles; distinct dirt/goo/ink material states and rendered captures; clean process exit 0.",
+  "user_checks": "Dirt and ink confirmed; no goo available for user retest.",
+  "limitation": "Clean control actor active with zero contamination, but first capture blank; clean visual control inconclusive.",
+  "full_game_suite_run": false,
+  "installed_pack_and_save_hashes_preserved": true
 }
