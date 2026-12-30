@@ -28,7 +28,7 @@ local function material(world,d,donor,mode)
  local m=StaticFindObject('/Script/Engine.Default__KismetMaterialLibrary'):CreateDynamicMaterialInstance(world,donor,FName('CFPile_'..d.pack.code..'_'..d.index..'_'..mode),0)
  A.retain(m)
  m:SetTextureParameterValue(FName('Money BaseColor'),A.texture(world,d.pack.root..'/'..d.texture))
- local uv=d.keep_native_uv and d.native_existing and require('CFVisuals').material(world,d,'Bill',false):K2_GetTextureParameterValue(FName('MoneyFactoryMark'))or A.texture(world,d.pack.root..'/'..d.uv)
+ local uv=d.keep_native_uv and (d.native_art_tag or d.native_existing) and require('CFVisuals').material(world,d,'Bill',false):K2_GetTextureParameterValue(FName('MoneyFactoryMark'))or A.texture(world,d.pack.root..'/'..d.uv)
  m:SetTextureParameterValue(FName('MoneyFactoryMark'),uv)
  if mode=='Pack'then require('CFVisuals').applyPackTape(world,m,d)end
  materialCache[key]=m;return m

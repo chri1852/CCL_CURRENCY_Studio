@@ -115,7 +115,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         super().__init__()
         self.title('Currency Studio · Cash Cleaner Simulator');self.geometry('1280x900');self.minsize(1120,790)
         self.configure(bg='#eef3f5');self.currencies=[];self.current=None;self.note_index=None;self.base=None;self.base_selection={};self.story_choices={};self.story_widgets={};self.loaded_base_path=None;self.events=queue.Queue();self.photos=[];self.composition_photos=[];self.composition_rows={}
-        self.vars={k:tk.StringVar()for k in('id','code','series','name','symbol','icon_image','usd_rate','value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_donor','tape_color','tape_base_color','ribbon_image','base_game_strap_image','scanner_band','scanner_background','credits')}
+        self.vars={k:tk.StringVar()for k in('id','code','series','name','symbol','icon_image','usd_rate','value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_donor','tape_color','tape_base_color','ribbon_image','base_game_strap_image','scanner_band','scanner_background','credits','collectible_label')}
         self.base_edits={};self.editing_base=None;self.identity_entries={};self.frame_sets={};self.frame_preview_members={}
         self.collectible=tk.BooleanVar(value=False)
         self.use_base_game_strap=tk.BooleanVar(value=False)
@@ -297,6 +297,15 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.value_entry=ttk.Entry(denomination,textvariable=self.vars['value'],width=10);self.value_entry.grid(row=1,column=0,sticky='nsew',pady=(4,0))
         self.collectible_toggle=ttk.Checkbutton(denomination,text='Collectible',variable=self.collectible)
         self.collectible_toggle.grid(row=2,column=0,sticky='w',pady=(8,0))
+        label_fields=ttk.Frame(denomination)
+        label_fields.grid(row=3,column=0,sticky='w',pady=(8,0))
+        ttk.Label(label_fields,text='Collectible label (optional)').pack(side='left',padx=(0,6))
+        collectible_label=ttk.Entry(label_fields,textvariable=self.vars['collectible_label'],width=24)
+        collectible_label.pack(side='left')
+        def update_label_state(*_):
+            collectible_label.state(['!disabled'] if self.collectible.get() else ['disabled'])
+        self.collectible.trace_add('write',update_label_state)
+        update_label_state()
         tk.Frame(settings_inner,bg='#dce5ea',width=1).grid(row=0,column=1,sticky='ns',padx=(0,16))
         ribbon=ttk.Frame(settings_inner);self.ribbon_controls=ribbon;ribbon.grid(row=0,column=2,sticky='nw');ribbon.rowconfigure((0,1),minsize=34)
         self.ribbon_label=ttk.Label(ribbon,text="Pack ribbon",style='Muted.TLabel');self.ribbon_label.grid(row=0,column=0,sticky='w',padx=(0,10))
@@ -499,19 +508,19 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
                 if original.get('icon'):
                     icon=cache/'CurrencyIcon.png';icon.write_bytes(z.read(MOD+'/CurrencyPacks/'+id+'/'+original['icon']));p['icon_image']=str(icon)
                 for d in original['denominations']:
-                    note={'value':d['value'],'collectible':d.get('collectible',False),'base_tag':d['tag'],'no_uv':False,'keep_native_uv':d.get('keep_native_uv',False)}
+                    note={'value':d['value'],'collectible':d.get('collectible',False),'base_tag':d['tag'],'collectible_design_id':banknotes.design(d),'collectible_label':d.get('collectible_label',''),'no_uv':False,'keep_native_uv':d.get('keep_native_uv',False)}
                     for key,image_key in(('atlas','texture'),('uv_atlas','uv')):
                         dest=cache/Path(d[image_key]).name;dest.write_bytes(z.read(MOD+'/CurrencyPacks/'+id+'/'+d[image_key]));note[key]=str(dest)
                         with Image.open(dest)as im:
                             for side,box in(('front',FRONT),('back',BACK)):
-                                crop=cache/(banknotes.stem(d['value'],d.get('collectible',False))+'_'+key+'_'+side+'.png');im.crop(box).save(crop);note[('uv_'if key=='uv_atlas'else'')+side]=str(crop)
+                                crop=cache/(banknotes.stem(d['value'],d.get('collectible',False),banknotes.design(d))+'_'+key+'_'+side+'.png');im.crop(box).save(crop);note[('uv_'if key=='uv_atlas'else'')+side]=str(crop)
                     tape=d.get('tape',{})if d.get('collectible')else original.get('pack_tapes',{}).get(d['value'],{})
                     if d.get('use_base_game_strap') or d.get('custom_ribbon'):
                         stock=d.get('use_base_game_strap',False)
                         field='base_game_strap_image' if stock else 'ribbon_image'
                         note['use_base_game_strap']=stock
                         with Image.open(note['atlas']) as image:
-                            crop=cache/(banknotes.stem(d['value'],d.get('collectible',False))+'_'+field+'.png')
+                            crop=cache/(banknotes.stem(d['value'],d.get('collectible',False),banknotes.design(d))+'_'+field+'.png')
                             image.crop(RIBBON).save(crop)
                             note[field]=str(crop)
                     scanner_colors.copy(d,note)
@@ -1095,7 +1104,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.value_entry.state(['!disabled'])
         self.collectible.set(False);self.collectible_toggle.state(['!disabled'])
         for vertical in self.is_vertical.values():vertical.set(False)
-        for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','tape_base_color','ribbon_image','base_game_strap_image','scanner_band','scanner_background'):self.vars[key].set('')
+        for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','tape_base_color','ribbon_image','base_game_strap_image','scanner_band','scanner_background','collectible_label'):self.vars[key].set('')
         self.vars['tape_donor'].set("Auto");self.no_uv.set(True);self.keep_native_uv.set(False);self.preview()
     def add_note(self):
         if self.editing_currency()is None:self.add_currency()
@@ -1125,6 +1134,8 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         try:n['value']=n['value']if n.get('base_tag')else int(self.vars['value'].get())
         except ValueError:n['value']=0
         if not n.get('base_tag'):n['collectible']=self.collectible.get()
+        banknotes.assign_design(n,p['notes'])
+        n['collectible_label']=self.vars['collectible_label'].get().strip() if n.get('collectible') else ''
         for side,settings in FACE_SETTINGS.items():
             n.setdefault(settings,{})['isVertical']=self.is_vertical[side].get()
         if self.editing_base and not n.get('base_tag')and p['id']in self.base_selection:
@@ -1140,7 +1151,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.collectible.set(n.get('collectible',False));self.collectible_toggle.state(['disabled']if n.get('base_tag')else['!disabled'])
         for side,settings in FACE_SETTINGS.items():
             self.is_vertical[side].set(n.get(settings,{}).get('isVertical',False))
-        for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','tape_base_color','ribbon_image','base_game_strap_image'):self.vars[key].set(str(n.get(key,'')))
+        for key in('value','front','back','uv_front','uv_back','atlas','uv_atlas','tape_color','tape_base_color','ribbon_image','base_game_strap_image','collectible_label'):self.vars[key].set(str(n.get(key,'')))
         colors=scanner_colors.note_colors(n,self.editing_currency()['notes'])
         self.vars['scanner_band'].set(colors.get('border',''))
         self.vars['scanner_background'].set(colors.get('background',''))
@@ -1154,7 +1165,7 @@ class Studio(NativeCurrencyMixin,GameStudioMixin,tk.Tk):
         self.table.delete(*self.table.get_children())
         p=self.editing_currency()
         if p is None:return
-        for i,n in enumerate(p['notes']):self.table.insert('','end',iid=str(i),values=(str(n['value'])+(' ★'if n.get('collectible')else''),))
+        for i,n in enumerate(p['notes']):self.table.insert('','end',iid=str(i),values=(str(n['value'])+(' ★'if n.get('collectible')else'')+(' · '+n['collectible_label'] if n.get('collectible_label') else ''),))
         self.refresh_list()
     def apply_note(self):
         self.store_note();self.refresh_notes();self.preview();self.status.set("Banknote updated in the project.")

@@ -130,10 +130,10 @@ function F.install()
  F.byCode={};F.byTag={};F.byVariant={};F.frames={}
  local sets,order={},{}
  local function addFrames(p,regular,collectible)
-  if #regular>0 then
+  if #regular>0 and (not customFrames or customFrames.enabled(p,'regular'))then
    F.frames[#F.frames+1]={id=p.id,code=p.code,tag=p.tag,name=p.name,root=p.root,artwork_dir=p.artwork_dir,frame_denominations=regular}
   end
-  if #collectible>0 then
+  if #collectible>0 and (not customFrames or customFrames.enabled(p,'collectible'))then
    F.frames[#F.frames+1]={id=p.id,code=p.code,tag=p.tag,name=p.name,root=p.root,artwork_dir=p.artwork_dir,frame_collectible=true,frame_denominations=collectible}
   end
  end
@@ -171,7 +171,7 @@ function F.install()
    if not p.frame_collectible then F.byCode[p.code]=F.byCode[p.code]or class;if p.tag then F.byTag[p.tag]=class end end
    local storeName=p.frame_collectible and ('Art Compendium: '..p.name) or (p.name..' Banknote Compendium')
    k:SetTextPropertyByName(class:GetCDO(),FName('ObjectName'),FText(storeName))
-   k:SetTextPropertyByName(class:GetCDO(),FName('ObjectDescription'),FText('Wall collection frame for '..p.name..'. Insert one '..(p.frame_collectible and'collectible'or'regular')..' banknote of each included denomination.'))
+   k:SetTextPropertyByName(class:GetCDO(),FName('ObjectDescription'),FText('Wall collection frame for '..p.name..'. Insert '..(customFrames and customFrames.isDoubleSided(p) and 'two ' or 'one ')..(p.frame_collectible and'collectible'or'regular')..' banknote of each included denomination.'))
    A.hook(path..':CanHandleCombination',function(ctx,subject,parameters)return F.allowed(U.unwrap(ctx),U.unwrap(subject))end)
    A.hook(path..':Find Component By Denomination',function(ctx,denom,side,component)
     local s=F.state(U.unwrap(ctx));local tag=U.tagName(denom)

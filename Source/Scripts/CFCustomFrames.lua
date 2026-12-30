@@ -30,6 +30,10 @@ local function artworkPath(pack)
  return existingPath(artworkDirectory(pack)..'/'..kind..'.png')
 end
 
+function C.enabled(pack,kind)
+ return existingPath(artworkDirectory(pack)..'/'..kind..'-disabled.lua')==nil
+end
+
 function C.storeIcon(world,pack,k)
  local kind=pack.frame_collectible and 'collectible' or 'regular'
  local stem=artworkDirectory(pack)..'/'..kind..'-icon'
@@ -39,7 +43,8 @@ function C.storeIcon(world,pack,k)
 end
 
 function C.isDoubleSided(pack)
- return not pack.frame_collectible and artworkPath(pack)~=nil
+ if not artworkPath(pack)then return false end
+ return not pack.frame_collectible or existingPath(artworkDirectory(pack)..'/collectible-double-sided.lua')~=nil
 end
 
 -- The stock SM_AllCompendium's front panel maps these texture coordinates
@@ -68,19 +73,21 @@ function C.billSlots(actor,pack,denominations,add)
   return layouts[currency.root]
  end
  local mathLib=StaticFindObject('/Script/Engine.Default__KismetMathLibrary')
- local count=#denominations
+ local doubleSided=C.isDoubleSided(pack)
+ local count=#denominations*(pack.frame_collectible and doubleSided and 2 or 1)
  local columns=count>1 and 2 or 1
  local height=76/(pack.frame_collectible and math.ceil(count/columns) or count)
  for i,d in ipairs(denominations)do
-  local positions=layoutFor(d.pack or pack)[d.value] or {}
-  for side=1,pack.frame_collectible and 1 or 2 do
+  local positions=layoutFor(d.pack or pack)[d.collectible_design_id or d.value] or {}
+  for side=1,doubleSided and 2 or 1 do
    local entry=positions[side==1 and 'front' or 'back'] or {}
    local slot=add('StaticMeshComponent')
    slot:SetStaticMesh(actor.USD10.StaticMesh);slot:SetCollisionEnabled(0);slot:SetVisibility(false,false)
    local location={X=4.85,Y=side==1 and 24 or -24,Z=23-(i-1)*height}
    if pack.frame_collectible then
-    local row=math.floor((i-1)/columns)
-    local column=(i-1)%columns
+    local index=doubleSided and (i-1)*2+side-1 or i-1
+    local row=math.floor(index/columns)
+    local column=index%columns
     local inRow=math.min(columns,count-row*columns)
     location={X=4.85,Y=((inRow-1)/2-column)*(96/columns),Z=23-row*height}
    end

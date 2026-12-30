@@ -8,7 +8,7 @@ from datetime import datetime
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1];sys.path[:0]=[str(ROOT/'Source/AuthorTools/Studio'),str(ROOT/'Tools')]
 from PIL import Image
-import builder,custom_frame_generation as frames,custom_frame_layout as layout,package_io
+import banknotes,builder,custom_frame_generation as frames,custom_frame_layout as layout,package_io
 from build_tools import core_template
 from project_files import load_project
 
@@ -76,6 +76,83 @@ def main():
    sets={};frames.import_sets(z,builder.MOD,run/'ImportCache',sets);assert key in sets
   return dict(result='PASS',folder=str(r['folder']))
  check('shared_custom_generation',shared)
+ def creation_options():
+  for disabled in (('regular',),('collectible',),('regular','collectible')):
+   draft=copy.deepcopy(custom)
+   for kind in disabled:
+    draft['frame_sets'][key][frames.CREATE_FIELDS[kind]]=False
+    draft['frame_sets'][key].pop(kind)
+   stem='Skip'+''.join(kind.title() for kind in disabled)
+   result=buildcase(stem,draft)
+   for kind in disabled:
+    assert load_project(run/(stem+'.json'))['frame_sets'][key][frames.CREATE_FIELDS[kind]] is False
+   def verify(result):
+    with package_io.open_package(result['folder']) as archive:
+     names=set(archive.namelist())
+     prefix=builder.MOD+'/CollectionFrames/'+key+'/'
+     sets={};frames.import_sets(archive,builder.MOD,run/'ImportCache',sets)
+     for kind in frames.ARTWORK:
+      assert (prefix+frames.disabled_filename(kind) in names)==(kind in disabled)
+      assert (prefix+kind+'.png' in names)==(kind not in disabled)
+      assert sets[key][frames.CREATE_FIELDS[kind]]==(kind not in disabled)
+     history=Path(result['history'])/'FrameAssets/frames.json'
+     rows=json.loads(history.read_text()) if history.is_file() else []
+     assert {('collectible' if row['collectible'] else 'regular') for row in rows}==set(frames.ARTWORK)-set(disabled)
+   verify(result)
+   if disabled==('regular',):
+    verify(buildcase(stem+'Rebuild',{'schema_version':1,'currencies':[]},result['zip']))
+ check('custom_frame_creation_options',creation_options)
+ def double_sided():
+  from frame_assets import SINGLE_BILL_COMPLETION, TWO_BILL_COMPLETION, name
+  draft=copy.deepcopy(custom)
+  draft['frame_sets'][key]['collectible_double_sided']=True
+  first=draft['currencies'][0]
+  first['notes'][-1]['collectible_label']='Anniversary'
+  first['notes'][-1]['back_settings']={'isVertical':True}
+  variant=copy.deepcopy(first['notes'][-1])
+  variant.update(front=str(run/'uv.png'),collectible_label='Festival')
+  first['notes'].append(variant)
+  banknotes.assign_design(variant,first['notes'])
+  design=variant['collectible_design_id']
+  variant_identity=banknotes.key(variant,'Object.Property.Denomination.PRA')
+  banknotes.assign_design(variant,first['notes'])
+  assert banknotes.key(variant,'Object.Property.Denomination.PRA')==variant_identity
+  first['collection_frame']['collectible_positions']={'10':{
+   'front':{'x':'100','y':'200'},'back':{'x':'800','y':'200'}},design:{
+   'front':{'x':'100','y':'800'},'back':{'x':'800','y':'800'}}}
+  r=buildcase('DoubleSidedCollectibles',draft)
+  assert load_project(run/'DoubleSidedCollectibles.json')['frame_sets'][key]['collectible_double_sided']
+  loaded=builder.base_info(r['zip'])['packs'][0]
+  notes=[note for note in loaded['denominations'] if note.get('collectible')]
+  assert [note['collectible_label'] for note in notes]==['Anniversary','Festival']
+  assert [note['value'] for note in notes]==[10,10]
+  assert notes[0]['tag']=='Object.Property.Denomination.PRA.10'
+  assert banknotes.key(notes[1])==variant_identity
+  assert banknotes.slot_count(loaded['denominations'])==3
+  assert len({note['texture'] for note in notes})==2
+  records=json.loads((Path(r['history'])/'FrameAssets/frames.json').read_text())
+  assert next(row for row in records if row['collectible'])['denominations']==[10,design]
+  filename=name({'id':key,'code':key,'frame_collectible':True})+'.uexp'
+  def blueprint(result):
+   return (Path(result['history'])/'FrameAssets/Assets/CashCleanerSimulator/Content/CurrencyFramework/Frames'/filename).read_bytes()
+  assert SINGLE_BILL_COMPLETION in blueprint(results['Shared-fixture'])
+  assert TWO_BILL_COMPLETION in blueprint(r)
+  directory=builder.MOD+'/CurrencyPacks/'+first['id']+'/CollectionFrames'
+  path=directory+'/collectible-layout.lua'
+  with package_io.open_package(r['folder']) as z:
+   assert b'back={vertical=true,x=800,y=200}' in z.read(path)
+   assert f'["{design}"]={{front={{x=100,y=800}},back={{vertical=true,x=800,y=800}}}}'.encode() in z.read(path)
+   assert len({z.read(builder.MOD+'/CurrencyPacks/PR3Alpha/'+note['texture']) for note in notes})==2
+   assert builder.MOD+'/CollectionFrames/'+key+'/'+layout.DOUBLE_SIDED_FILE in z.namelist()
+   sets={};frames.import_sets(z,builder.MOD,run/'EditCache',sets)
+   assert sets[key]['collectible_double_sided']
+   imported=copy.deepcopy(first)
+   imported['collection_frame']={}
+   layout.import_layouts(imported,z,directory)
+   assert imported['collection_frame']['collectible_positions']==first['collection_frame']['collectible_positions']
+  rebuilt=buildcase('DoubleSidedRebuilt',{'schema_version':1,'currencies':[]},r['zip'])
+  assert TWO_BILL_COMPLETION in blueprint(rebuilt)
+ check('double_sided_collectible_frame_and_label',double_sided)
  def rebuild():
   base=results['Shared-fixture']['folder'];r=buildcase('Rebuilt',{'schema_version':1,'currencies':[]},base)
   with package_io.open_package(base)as before,package_io.open_package(r['folder'])as after:

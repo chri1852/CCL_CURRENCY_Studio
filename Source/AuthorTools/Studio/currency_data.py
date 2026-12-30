@@ -117,16 +117,26 @@ def validate_pack(pack):
     if pack.get('coin_roll_markings'):safe_relative(pack['coin_roll_markings'])
     if pack.get('source_coin_roll_image'):safe_relative(pack['source_coin_roll_image'])
     if not isinstance(rows,list)or(not rows and not coins):raise DataError("Add at least one banknote or coin denomination")
-    previous=(0,False);seen=set()
+    from banknotes import identity, tag as note_tag
+    previous=(0,False,'');seen=set();designs=set()
     for d in rows:
         n=d.get('value');tag=d.get('tag','')
         rare=d.get('collectible',False)
+        if not isinstance(d.get('collectible_label', ''), str):raise DataError('Invalid collectible label')
         if type(rare)is not bool:raise DataError('Collectible must be true or false')
         if type(d.get('use_base_game_strap',False)) is not bool:raise DataError('Invalid base-game strap flag')
-        if isinstance(n,bool)or not isinstance(n,int)or n<1 or n>2147483647 or(n,rare)<=previous:raise DataError('Use one regular and one collectible version per value, sorted by denomination and rarity')
+        design=d.get('collectible_design_id','')
+        if not isinstance(design,str)or (design and (not rare or not re.fullmatch(r'[0-9a-f]{32}',design))):
+            raise DataError('Invalid collectible design ID')
+        if isinstance(n,bool)or not isinstance(n,int)or n<1 or n>2147483647 or identity(d)<=previous:
+            raise DataError('Banknotes must have unique identities sorted by denomination and rarity')
+        if design:
+            if design in designs or tag!=note_tag({'value':n,'collectible':True,'collectible_design_id':design},root):
+                raise DataError('Collectible design must have a unique ID and matching tag')
+            designs.add(design)
         if not tag.startswith(root+'.')or(tag,rare)in seen:raise DataError("Invalid or duplicate banknote identity "+tag)
-        previous=(n,rare);seen.add((tag,rare))
-        if pack.get('native')and tag!=root+'.'+str(n):raise DataError('Keep the native denomination tag and value unchanged')
+        previous=identity(d);seen.add((tag,rare))
+        if pack.get('native')and not design and tag!=root+'.'+str(n):raise DataError('Keep the native denomination tag and value unchanged')
         scanner_colors.settings(d)
         if d.get('keep_native_uv')and not pack.get('native'):raise DataError('Only game currencies can keep native UV artwork')
         for key in('texture','uv'):safe_relative(d.get(key,''))
@@ -169,6 +179,8 @@ def dump_pack(p):
         if d.get('tape'):
             from story_data import lua
             tape+=',tape='+lua(d['tape'])
+        if d.get('collectible_design_id'):tape+=',collectible_design_id='+quote(d['collectible_design_id'])
+        if d.get('collectible_label'):tape+=',collectible_label='+quote(d['collectible_label'])
         flags=''.join(','+key+'=true' for key in ('keep_native_uv','custom_ribbon','use_base_game_strap') if d.get(key))
         rows.append('  {tag='+quote(d['tag'])+',value='+str(d['value'])+',texture='+quote(d['texture'])+',uv='+quote(d['uv'])+(',collectible=true'if d.get('collectible')else'')+tape+flags+'},')
     rows+=[' },',' pack_tapes = {']

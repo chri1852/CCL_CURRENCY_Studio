@@ -45,6 +45,7 @@ function R.load(root,projectRows)
   for i,d in ipairs(p.denominations)do
    local identity=d.tag..'/'..tostring(d.collectible==true)
    assert(d.tag:sub(1,#p.tag+1)==p.tag..'.'and not variantSeen[identity],'Invalid/duplicate banknote identity')
+   if d.collectible_design_id then assert(d.collectible and d.tag==p.tag..'.'..tostring(d.value)..'_CF_'..d.collectible_design_id,'Invalid collectible design tag')end
    assert(math.type(d.value)=='integer'and d.value>=previous and d.value>0 and d.value<=2147483647,'Denominations must increase')
    previous=d.value;variantSeen[identity]=true;d.pack=p;d.index=i-1
    local tape=d.tape or(p.pack_tapes and p.pack_tapes[d.value])
@@ -128,6 +129,8 @@ function R.install(world)
    end end
    for _,d in ipairs(p.denominations)do
     d.native_existing=R.nativeSnapshot[d.tag]~=nil
+    local nativeTag=p.tag..'.'..tostring(d.value)
+    if R.nativeSnapshot[nativeTag]then d.native_art_tag=nativeTag end
     if d.native_existing then assert(R.nativeSnapshot[d.tag].value==d.value,'Native denomination value changed')
     else d.index=nextIndex;nextIndex=nextIndex+1 end
     if not d.collectible or not values[d.value]then values[d.value]=d end

@@ -227,7 +227,7 @@ def validate_project(project,base):
         tapes={}
         for n in ds:
             if n.get('keep_native_uv')and(not p.get('native')or n.get('value')not in native_currencies.CATALOG[p['code']]['values']):raise DataError('Provide UV images for new denominations; native UV only exists for game banknotes')
-            value=n.get('value');rows.append({'value':value,'tag':currency_tag(p)+'.'+str(value),'collectible':n.get('collectible',False),'texture':'Textures/B.png','uv':'Textures/U.png'})
+            value=n.get('value');rows.append({'value':value,'tag':banknotes.tag(n,currency_tag(p)),'collectible':n.get('collectible',False),'collectible_design_id':banknotes.design(n),'texture':'Textures/B.png','uv':'Textures/U.png'})
             scanner_colors.copy(n,rows[-1])
             validate_art(n)
             donor=n.get('tape_donor')or DONORS.get(value,'USD.10')
@@ -370,10 +370,13 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
             pack={'schema_version':1,**{k:p[k]for k in('id','code','name','symbol','usd_rate')},'tag':currency_tag(p),'denominations':[],'pack_tapes':{},'fake_uv':'Textures/Fake_NoUV.png'}
             if p.get('native'):pack['native']=True
             for note in sorted(p['notes'],key=banknotes.identity):
-                n=note['value'];name=p['code']+'_'+banknotes.stem(n,note.get('collectible',False));bc=textures/(name+'_BC.png');uv=textures/(name+'_UV.png')
+                n=note['value'];name=p['code']+'_'+banknotes.stem(n,note.get('collectible',False),banknotes.design(note));bc=textures/(name+'_BC.png');uv=textures/(name+'_UV.png')
                 make_atlases(note,bc,uv)
-                row={'value':n,'tag':pack['tag']+'.'+str(n),'texture':'Textures/'+bc.name,'uv':'Textures/'+uv.name}
-                if note.get('collectible'):row['collectible']=True
+                row={'value':n,'tag':banknotes.tag(note,pack['tag']),'texture':'Textures/'+bc.name,'uv':'Textures/'+uv.name}
+                if note.get('collectible'):
+                    row['collectible']=True
+                    if banknotes.design(note):row['collectible_design_id']=banknotes.design(note)
+                    if note.get('collectible_label'):row['collectible_label']=note['collectible_label']
                 if note.get('use_base_game_strap'):row['use_base_game_strap']=True
                 elif note.get('ribbon_image')or note.get('custom_ribbon'):row['custom_ribbon']=True
                 if pack.get('native')and note.get('keep_native_uv'):row['keep_native_uv']=True
@@ -394,7 +397,7 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
         for old in(stage/'Content/Paks/~mods').glob('CurrencyFrameworkCoins_*'):
             if old.is_file()and old.name.startswith(('CurrencyFrameworkVisuals_','CurrencyFrameworkCoins_'))and old.suffix in('.pak','.utoc','.ucas'):old.unlink()
         for resource in coin_assets.build(all_packs,work/'CoinAssets',tool('retoc.exe'),progress):shutil.copy2(resource,stage/'Content/Paks/~mods'/resource.name)
-        custom_regular_frames, custom_groups = custom_frame_generation.stage_artwork(stage/MOD, project, all_packs, selected_by_id)
+        custom_regular_frames, custom_groups, double_sided_collectibles, disabled_frames = custom_frame_generation.stage_artwork(stage/MOD, project, all_packs, selected_by_id)
         for p in all_packs:
             dest=root/p['id']
             draft=project.get('base_edits',{}).get(p['id'])
@@ -418,7 +421,7 @@ def build(project,base_zip,output,release_name='CurrencyFramework-Custom',progre
             old=stage/'Content/Paks/~mods'/(frame_assets.PREFIX+suffix)
             if old.exists():old.unlink()
         framed_packs = [pack for pack in all_packs if not pack.get('frames_disabled')]
-        for resource in frame_assets.build(framed_packs,work/'FrameAssets',tool('retoc.exe'),progress,custom_regular_frames=custom_regular_frames,custom_groups=custom_groups):shutil.copy2(resource,stage/'Content/Paks/~mods'/resource.name)
+        for resource in frame_assets.build(framed_packs,work/'FrameAssets',tool('retoc.exe'),progress,custom_regular_frames=custom_regular_frames,custom_groups=custom_groups,double_sided_collectibles=double_sided_collectibles,disabled_frames=disabled_frames):shutil.copy2(resource,stage/'Content/Paks/~mods'/resource.name)
         for suffix in('.pak','.utoc','.ucas'):
             old=stage/'Content/Paks/~mods'/(story_assets.PREFIX+suffix)
             if old.exists():old.unlink()

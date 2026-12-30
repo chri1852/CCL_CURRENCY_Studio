@@ -20,19 +20,19 @@ local function native(world,tag,mode,fake,rare)
  resolving=resolving-1;if not ok then error(result)end;return result
 end
 local function packParent(world,d,fake)
- return native(world,d.pack_tape_tag or(d.native_existing and d.tag)or'Object.Property.Denomination.USD.10','Pack',fake)
+ return native(world,d.pack_tape_tag or d.native_art_tag or(d.native_existing and d.tag)or'Object.Property.Denomination.USD.10','Pack',fake)
 end
 function V.material(world,d,mode,fake)
  local key=d.tag..'/'..mode..'/'..tostring(fake)..'/'..tostring(d.collectible==true)
  if U.valid(V.cache[key])then return V.cache[key]end
  local donor
- local donorTag=(mode=='Pack'and d.pack_tape_tag)or(d.native_existing and d.tag)or'Object.Property.Denomination.USD.10'
+ local donorTag=(mode=='Pack'and d.pack_tape_tag)or d.native_art_tag or(d.native_existing and d.tag)or'Object.Property.Denomination.USD.10'
  donor=native(world,donorTag,mode,fake,d.collectible and d.native_existing)
  assert(U.valid(donor),'Missing currency material donor')
  local m=StaticFindObject('/Script/Engine.Default__KismetMaterialLibrary'):CreateDynamicMaterialInstance(world,donor,FName('CF_'..d.pack.code..'_'..d.index..'_'..mode..'_'..tostring(fake)),0)
  A.retain(m)
  m:SetTextureParameterValue(FName('Money BaseColor'),A.texture(world,d.pack.root..'/'..d.texture))
- if d.keep_native_uv and d.native_existing and not fake then
+ if d.keep_native_uv and (d.native_art_tag or d.native_existing) and not fake then
   if mode~='Bill'then m:SetTextureParameterValue(FName('MoneyFactoryMark'),V.material(world,d,'Bill',false):K2_GetTextureParameterValue(FName('MoneyFactoryMark')))end
  else m:SetTextureParameterValue(FName('MoneyFactoryMark'),A.texture(world,d.pack.root..'/'..(fake and d.pack.fake_uv or d.uv)))end
  if mode=='Pack'then
@@ -111,7 +111,7 @@ function V.updatePack(a)
    m:SetTextureParameterValue(FName('Money BaseColor'),A.texture(a,d.pack.root..'/'..d.texture))
    rememberPackWrite(m,tag)
    local uv
-   if d.keep_native_uv and d.native_existing and not a[fields.fake]then uv=V.material(a,d,'Bill',false):K2_GetTextureParameterValue(FName('MoneyFactoryMark'))
+   if d.keep_native_uv and (d.native_art_tag or d.native_existing) and not a[fields.fake]then uv=V.material(a,d,'Bill',false):K2_GetTextureParameterValue(FName('MoneyFactoryMark'))
    else uv=A.texture(a,d.pack.root..'/'..(a[fields.fake]and d.pack.fake_uv or d.uv))end
    m:SetTextureParameterValue(FName('MoneyFactoryMark'),uv)
    -- Native Mixed handling owns the neutral tape. Custom colours apply only

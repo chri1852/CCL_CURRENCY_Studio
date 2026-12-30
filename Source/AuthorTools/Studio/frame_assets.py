@@ -21,7 +21,7 @@ def name(pack):
 def class_path(pack):
  stem=name(pack);return '/Game/CurrencyFramework/Frames/'+stem+'.'+stem+'_C'
 
-def build(packs,work,retoc,progress=lambda text:None,*,custom_regular_frames=(),custom_groups=None):
+def build(packs,work,retoc,progress=lambda text:None,*,custom_regular_frames=(),custom_groups=None,double_sided_collectibles=(),disabled_frames=()):
  if not packs:return []
  work=Path(work);assets=work/'Assets/CashCleanerSimulator/Content/CurrencyFramework/Frames';assets.mkdir(parents=True,exist_ok=True)
  # Only these generated classes belong to this build. Reusing a work directory
@@ -35,10 +35,12 @@ def build(packs,work,retoc,progress=lambda text:None,*,custom_regular_frames=(),
  for p in packs:
   if p['id'] not in assigned:
    for rare in (False,True):
+    if (p['id'],'collectible' if rare else 'regular') in disabled_frames:continue
     values=frame_values(p,rare)
     if values:frames.append(({**p,'frame_collectible':rare},values))
  for key,members in custom_groups.items():
   for rare in (False,True):
+   if (key,'collectible' if rare else 'regular') in disabled_frames:continue
    values=[value for p in members for value in frame_values(p,rare)]
    if values:frames.append(({'id':key,'code':key,'frame_collectible':rare},values))
  if not frames:return []
@@ -53,7 +55,7 @@ def build(packs,work,retoc,progress=lambda text:None,*,custom_regular_frames=(),
    if suffix=='.uexp':
     marker=struct.pack('<i',0x43504631);assert raw.count(marker)==1
     raw=raw.replace(marker,struct.pack('<i',count))
-    if not rare and pack['id'] in custom_regular_frames:
+    if pack['id'] in (double_sided_collectibles if rare else custom_regular_frames):
      if raw.count(SINGLE_BILL_COMPLETION)!=1:raise ValueError('Unexpected custom frame completion check in the native seed')
      raw=raw.replace(SINGLE_BILL_COMPLETION,TWO_BILL_COMPLETION)
    (assets/(name(pack)+suffix)).write_bytes(raw)

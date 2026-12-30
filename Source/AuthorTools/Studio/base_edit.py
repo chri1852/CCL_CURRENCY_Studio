@@ -23,9 +23,14 @@ def expanded(original,edit):
    if variant not in source or variant in seen or n.get('value')!=source[variant]['value']:raise DataError('Existing banknote identities must stay unchanged; add a new banknote instead')
    seen.add(variant);row=copy.deepcopy(source[variant])
   else:
-   value=n.get('value');name='Studio_'+banknotes.stem(value,n.get('collectible',False))
-   row={'value':value,'tag':pack['tag']+'.'+str(value),'texture':'Textures/'+name+'_BC.png','uv':'Textures/'+name+'_UV.png'}
+   value=n.get('value');name='Studio_'+banknotes.stem(value,n.get('collectible',False),banknotes.design(n))
+   row={'value':value,'tag':banknotes.tag(n,pack['tag']),'texture':'Textures/'+name+'_BC.png','uv':'Textures/'+name+'_UV.png'}
    if n.get('collectible'):row['collectible']=True
+   if banknotes.design(n):row['collectible_design_id']=banknotes.design(n)
+  if n.get('collectible_label'):
+   row['collectible_label']=n['collectible_label']
+  else:
+   row.pop('collectible_label',None)
   scanner_colors.copy(n,row)
   rows.append(row)
   row.pop('custom_ribbon',None)

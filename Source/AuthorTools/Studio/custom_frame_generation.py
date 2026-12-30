@@ -22,14 +22,35 @@ ICON_SIZE = (256, 256)
 ARTWORK_DIR = 'CollectionFrames'
 SET_LINK = 'frame-set.lua'
 SET_NAME = 'name.lua'
+CREATE_FIELDS = {kind: f'create_{kind}' for kind in ARTWORK}
+
+
+def disabled_filename(kind):
+    return f'{kind}-disabled.lua'
+
+
+def stage_creation_settings(directory, settings):
+    disabled = set()
+    for kind, field in CREATE_FIELDS.items():
+        marker = directory / disabled_filename(kind)
+        if settings is not None:
+            if settings.get(field, True):
+                marker.unlink(missing_ok=True)
+            else:
+                directory.mkdir(exist_ok=True)
+                marker.write_text('return true\n', encoding='utf-8')
+        if marker.is_file():
+            disabled.add(kind)
+    return disabled
 
 
 def editor(parent, mode, get_sets, get_currencies=lambda: ()):
-    from tkinter import StringVar, filedialog, simpledialog, ttk
+    from tkinter import BooleanVar, StringVar, filedialog, simpledialog, ttk
 
     fields = ttk.Frame(parent)
     fields.columnconfigure(1, weight=1)
     images = {}
+    active = StringVar(master=parent)
 
     def choose(variable):
         path = filedialog.askopenfilename(parent=parent, title='Choose a frame PNG',
@@ -62,9 +83,21 @@ def editor(parent, mode, get_sets, get_currencies=lambda: ()):
     ttk.Label(selector, text='Frame set').pack(side='left', padx=(0, 8))
     choice = ttk.Combobox(selector, state='readonly')
     choice.pack(side='left', fill='x', expand=True)
-    active = StringVar(master=parent)
     layout.active_set = active
-    layout.panel.grid(row=row + 1, column=0, columnspan=3, sticky='w')
+    creation = {kind: BooleanVar(master=parent, value=True) for kind in ARTWORK}
+    options = ttk.Frame(fields)
+    options.grid(row=row + 1, column=0, columnspan=3, sticky='w')
+    creation_buttons = {
+        kind: ttk.Checkbutton(options, text=f'Create {label.lower()}', variable=creation[kind])
+        for kind, label in ARTWORK.items()
+    }
+    for button in creation_buttons.values():
+        button.pack(side='left', padx=(0, 12))
+    double_sided = BooleanVar(master=parent, value=False)
+    double_sided_option = ttk.Checkbutton(fields, text='Require a front and back note for each collectible',
+                                          variable=double_sided)
+    double_sided_option.grid(row=row + 2, column=0, columnspan=3, sticky='w')
+    layout.panel.grid(row=row + 3, column=0, columnspan=3, sticky='w')
     image_widgets = [widget for index in range(row) for widget in fields.grid_slaves(row=index)]
     loading = False
 
@@ -82,9 +115,15 @@ def editor(parent, mode, get_sets, get_currencies=lambda: ()):
         selected = sets.get(key)
         for kind, variable in images.items():
             variable.set(selected.get(kind, '') if selected else '')
+        for kind, field in CREATE_FIELDS.items():
+            creation[kind].set(selected.get(field, True) if selected else True)
+            creation_buttons[kind].state(['!disabled'] if selected else ['disabled'])
+        double_sided.set(bool(selected and selected.get('collectible_double_sided')))
+        double_sided_option.state(['!disabled'] if selected else ['disabled'])
         for widget in image_widgets:
             widget.grid() if selected else widget.grid_remove()
         loading = False
+        layout.editors['collectible'].load(layout.editors['collectible'].currency)
 
     def join(_):
         active.set(list(get_sets())[choice.current()])
@@ -103,6 +142,20 @@ def editor(parent, mode, get_sets, get_currencies=lambda: ()):
         if selected is not None and not loading:
             selected.update({kind: variable.get() for kind, variable in images.items()})
 
+    def update_double_sided(*_):
+        selected = get_sets().get(active.get())
+        if selected is not None and not loading:
+            selected['collectible_double_sided'] = double_sided.get()
+        layout.editors['collectible'].set_double_sided(double_sided.get())
+
+    def save_creation_options(*_):
+        selected = get_sets().get(active.get())
+        if selected is not None and not loading:
+            selected.update({field: creation[kind].get() for kind, field in CREATE_FIELDS.items()})
+
+    for variable in creation.values():
+        variable.trace_add('write', save_creation_options)
+    double_sided.trace_add('write', update_double_sided)
     choice.bind('<<ComboboxSelected>>', join)
     ttk.Button(selector, text='Create new set…', command=create).pack(side='left', padx=(8, 0))
     for variable in images.values():
@@ -127,6 +180,10 @@ def read_settings(project):
         raise DataError('Invalid Collection Frame generation mode')
     if any(not isinstance(settings.get(kind, ''), str) for kind in (*IMAGE_FIELDS, 'set_id')):
         raise DataError('Invalid Collection Frame image path')
+    if any(type(settings.get(field, True)) is not bool for field in CREATE_FIELDS.values()):
+        raise DataError('Invalid custom frame creation option')
+    if type(settings.get('collectible_double_sided', False)) is not bool:
+        raise DataError('Invalid collectible frame side setting')
     return settings
 
 
@@ -149,7 +206,7 @@ def migrate_currency(currency, sets):
     identity = currency['id'] + ':' + currency['code']
     key = 'FS' + hashlib.sha256(identity.encode()).hexdigest()[:14].upper()
     sets.setdefault(key, {'name': currency.get('name') or currency['code'],
-                          **{kind: settings.pop(kind) for kind in IMAGE_FIELDS if kind in settings}})
+                          **{kind: settings.pop(kind) for kind in (*IMAGE_FIELDS, *CREATE_FIELDS.values(), 'collectible_double_sided') if kind in settings}})
     settings['set_id'] = key
 
 
@@ -164,6 +221,8 @@ def set_catalog(project):
     for key, record in sets.items():
         if (not valid_set_id(key) or not isinstance(record, dict)
                 or not isinstance(record.get('name'), str) or not record['name'].strip()
+                or any(type(record.get(field, True)) is not bool for field in CREATE_FIELDS.values())
+                or type(record.get('collectible_double_sided', False)) is not bool
                 or any(not isinstance(record.get(kind, ''), str) for kind in IMAGE_FIELDS)):
             raise DataError('Invalid custom frame set')
     return sets
@@ -227,6 +286,11 @@ def import_artwork(currency, package, mod, cache):
     link = f"{mod}/CurrencyPacks/{currency['id']}/{ARTWORK_DIR}/{SET_LINK}"
     if link in files:
         settings['set_id'] = load_lua(package.read(link).decode('utf-8'))
+    if f"{mod}/CurrencyPacks/{currency['id']}/{ARTWORK_DIR}/{custom_frame_layout.DOUBLE_SIDED_FILE}" in files:
+        settings['collectible_double_sided'] = True
+    for kind, field in CREATE_FIELDS.items():
+        if f"{mod}/CurrencyPacks/{currency['id']}/{ARTWORK_DIR}/{disabled_filename(kind)}" in files:
+            settings[field] = False
     if settings:
         currency['collection_frame'] = {'mode': 'custom', **settings}
 
@@ -242,6 +306,9 @@ def import_sets(package, mod, cache, sets):
             continue
         key = parts[0]
         record = {'name': load_lua(package.read(name).decode('utf-8'))}
+        for kind, field in CREATE_FIELDS.items():
+            record[field] = f'{prefix}{key}/{disabled_filename(kind)}' not in files
+        record['collectible_double_sided'] = f'{prefix}{key}/{custom_frame_layout.DOUBLE_SIDED_FILE}' in files
         for kind in IMAGE_FIELDS:
             filename = override_filename(kind.removesuffix('_icon')) if kind in ICON_OVERRIDES else f'{kind}.png'
             source = f'{prefix}{key}/{filename}'
@@ -260,7 +327,7 @@ def import_preview_members(package, mod, packs):
         directory = f"{mod}/CurrencyPacks/{pack['id']}/{ARTWORK_DIR}"
         link = f'{directory}/{SET_LINK}'
         if link in files:
-            currency = {**pack, 'notes': [note.copy() for note in pack['denominations']],
+            currency = {**pack, 'frame_preview_only': True, 'notes': [note.copy() for note in pack['denominations']],
                         'collection_frame': {'mode': 'custom', 'set_id': load_lua(package.read(link).decode('utf-8'))}}
             custom_frame_layout.import_layouts(currency, package, directory)
             result[pack['id']] = currency
@@ -271,6 +338,8 @@ def build_inputs(settings, code):
     images = {}
     if settings.get('mode', 'existing') == 'custom':
         for kind, label in ARTWORK.items():
+            if not settings.get(CREATE_FIELDS[kind], True):
+                continue
             value = settings.get(kind)
             if not value:
                 raise DataError(f'{code}: Choose a PNG image for the {label.lower()}')
@@ -328,7 +397,9 @@ def stage_artwork(mod, project, packs, base_packs):
     legacy = read_settings(project)
     legacy_dir = mod / ARTWORK_DIR
     custom_regular_frames = set()
+    double_sided_collectibles = set()
     groups = {}
+    disabled_frames = set()
     sets = set_catalog(project)
     for pack in packs:
         pack_id = pack['id']
@@ -354,16 +425,27 @@ def stage_artwork(mod, project, packs, base_packs):
             directory.mkdir(exist_ok=True)
             link.write_text('return ' + quote(key) + '\n', encoding='utf-8')
             groups.setdefault(key, []).append(pack)
+            stage_creation_settings(directory, {})
+            record = sets.get(key)
+            disabled = (stage_creation_settings(legacy_dir / key, None) if record is None else
+                        {kind for kind, field in CREATE_FIELDS.items() if not record.get(field, True)})
+            double_sided = (record.get('collectible_double_sided', False) if record is not None else
+                            (legacy_dir / key / custom_frame_layout.DOUBLE_SIDED_FILE).is_file())
+            if double_sided:
+                double_sided_collectibles.add(key)
             for kind, filename in custom_frame_layout.LAYOUT_FILES.items():
                 (directory / f'{kind}.png').unlink(missing_ok=True)
                 stage_icon(directory, kind, pack['code'], None)
-                if settings is not None:
-                    custom_frame_layout.stage(directory / filename, draft, settings, frame_values(pack, kind == 'collectible'),
+                if settings is not None and kind not in disabled:
+                    custom_frame_layout.stage(directory / filename, draft, {**settings, 'collectible_double_sided': double_sided}, frame_values(pack, kind == 'collectible'),
                                               pack['code'], kind)
             continue
+        options = None if settings is None else (settings if settings.get('mode') == 'custom' else {})
+        disabled = stage_creation_settings(directory, options)
+        disabled_frames.update((pack_id, kind) for kind in disabled)
         if settings is not None:
             link.unlink(missing_ok=True)
-            if settings.get('mode') == 'custom' and not any(settings.get(kind) for kind in ARTWORK):
+            if settings.get('mode') == 'custom' and len(disabled) < len(ARTWORK) and not any(settings.get(kind) for kind in ARTWORK):
                 raise DataError(f"{pack['code']}: create or join a custom frame set")
             images = build_inputs(settings, pack['code'])
             for kind in ARTWORK:
@@ -377,17 +459,27 @@ def stage_artwork(mod, project, packs, base_packs):
             for kind in ARTWORK:
                 source = legacy_dir / f'{kind}.png'
                 target = directory / source.name
-                if source.is_file() and not target.is_file():
+                if kind not in disabled and source.is_file() and not target.is_file():
                     directory.mkdir(exist_ok=True)
                     shutil.copy2(source, target)
         for kind, filename in custom_frame_layout.LAYOUT_FILES.items():
             layout_path = directory / filename
+            if kind in disabled:
+                (directory / f'{kind}.png').unlink(missing_ok=True)
             if not (directory / f'{kind}.png').is_file():
                 layout_path.unlink(missing_ok=True)
             elif settings is not None:
                 custom_frame_layout.stage(layout_path, draft, settings, frame_values(pack, kind == 'collectible'),
                                           pack['code'], kind)
             stage_icon(directory, kind, pack['code'], settings)
+        marker = directory / custom_frame_layout.DOUBLE_SIDED_FILE
+        if settings is not None:
+            if settings.get('collectible_double_sided') and (directory / 'collectible.png').is_file():
+                marker.write_text('return true\n', encoding='utf-8')
+            else:
+                marker.unlink(missing_ok=True)
+        if marker.is_file() and (directory / 'collectible.png').is_file():
+            double_sided_collectibles.add(pack_id)
         if (directory / 'regular.png').is_file():
             custom_regular_frames.add(pack_id)
 
@@ -399,7 +491,13 @@ def stage_artwork(mod, project, packs, base_packs):
             (directory / SET_NAME).write_text('return ' + quote(record['name']) + '\n', encoding='utf-8')
         if not (directory / SET_NAME).is_file():
             raise DataError(f"Missing custom frame set {key}")
+        disabled = stage_creation_settings(directory, record)
+        disabled_frames.update((key, kind) for kind in disabled)
         for kind, label in ARTWORK.items():
+            if kind in disabled:
+                (directory / f'{kind}.png').unlink(missing_ok=True)
+                stage_icon(directory, kind, key, None)
+                continue
             needed = any(frame_values(pack, kind == 'collectible') for pack in members)
             target = directory / f'{kind}.png'
             if record is not None and record.get(kind):
@@ -410,8 +508,13 @@ def stage_artwork(mod, project, packs, base_packs):
                 name = record['name'] if record else key
                 raise DataError(f'{name}: choose a PNG image for the {label.lower()}')
             stage_icon(directory, kind, key, record)
+        marker = directory / custom_frame_layout.DOUBLE_SIDED_FILE
+        if key in double_sided_collectibles and 'collectible' not in disabled:
+            marker.write_text('return true\n', encoding='utf-8')
+        else:
+            marker.unlink(missing_ok=True)
         custom_regular_frames.add(key)
 
     for kind in ARTWORK:
         (legacy_dir / f'{kind}.png').unlink(missing_ok=True)
-    return custom_regular_frames, groups
+    return custom_regular_frames, groups, double_sided_collectibles, disabled_frames
